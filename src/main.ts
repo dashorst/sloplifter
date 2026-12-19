@@ -3,7 +3,7 @@ import { grotto } from './grotto'
 import { islanders } from './combat'
 import { createSound } from './audio'
 import { yaw, pads } from './obstacles'
-import { battlefield } from './effects'
+import { battlefield, damageSmoke } from './effects'
 import './style.css'
 import * as T from 'three'
 import { initial, step, dt } from './game'
@@ -22,6 +22,7 @@ const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
 const world = new T.Scene(),
   camera = new T.OrthographicCamera()
 const drawBattle = battlefield(world)
+const smoke = damageSmoke(world)
 const sun = new T.DirectionalLight(0xffebc3, 2.4)
 sun.position.set(6, 10, 5)
 world.add(sun, new T.HemisphereLight(0xfffaff, 0x9397bb, 1.85))
@@ -86,6 +87,7 @@ function change(next: string) {
   volume()
   const flying = mode === 'fly'
   panel.hidden = flying
+  el('health').hidden = false
   el('caves').hidden = next === 'pause'
   document.querySelector('small')!.textContent = f.cave ? '02 / HIGH PASS' : '01 / NORTH SOUND'
   el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
@@ -204,8 +206,8 @@ function frame(now: number) {
           : hint
     if (f.y === 0 && Math.abs(f.x) <= 3.6 && f.aboard) el('guide').textContent = 'UNLOADING'
     if (f.blastWarning)
-      el('guide').textContent = f.flash ? 'BLAST HIT  /  ARMOR ' + f.armor : 'BLAST WAVE'
-    else if (f.flash) el('guide').textContent = 'HIT  /  ARMOR ' + f.armor
+      el('guide').textContent = f.flash ? 'BLAST HIT  /  HEALTH ' + f.armor : 'BLAST WAVE'
+    else if (f.flash) el('guide').textContent = 'HIT  /  HEALTH ' + f.armor
     else if (f.jet.active && f.jet.x < f.x) el('guide').textContent = '← JET   /   CLIMB OR DIVE'
     else if (f.tanks.some(t => t.alive && t.charge >= 0.7))
       el('guide').textContent = '⚠ MOVE  /  TANK LOCK'
@@ -217,14 +219,12 @@ function frame(now: number) {
             ? 'EASE UP'
             : '↓ LAND  /  ' + Math.ceil(f.y * 10) + ' m'
     }
-    el('counts').textContent =
-      '◆'.repeat(f.armor) +
-      '◇'.repeat(3 - f.armor) +
-      '  ABOARD ' +
-      f.aboard +
-      '   SAFE ' +
-      f.saved +
-      '/3'
+    const health = f.end && f.end !== 'Mission complete' && f.casualty < 0 ? 0 : f.armor
+    if (el('health').getAttribute('aria-valuenow') !== String(health)) {
+      el('health').setAttribute('aria-valuenow', String(health))
+      el('hp').textContent = health + '/3'
+    }
+    el('counts').textContent = 'ABOARD ' + f.aboard + '   SAFE ' + f.saved + '/3'
   }
   if (intro || mode === 'fly') spin += elapsed * 23
   heli.rotor.rotation.y = spin
@@ -238,6 +238,7 @@ function frame(now: number) {
   )
   heli.body.rotation.set(0, intro ? -0.42 : yaw(f.facing), intro ? -0.065 : f.bank, 'ZXY')
   heli.body.visible = !f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end
+  smoke(f, mode === 'fly' ? elapsed : 0)
   drawBattle(f, !intro)
   base.position.set(intro ? width * 0.08 + 4 : 0, intro ? -2.6 : 0, 0)
   base.visible = !f.cave && (!intro || !portrait)

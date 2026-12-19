@@ -76,3 +76,50 @@ export function battlefield(world: T.Scene) {
     for (; count < sparks.length; count++) sparks[count].visible = false
   }
 }
+
+// Keep puffs in world space so the wake trails behind a moving helicopter.
+export function damageSmoke(world: T.Scene) {
+  const shape = new T.IcosahedronGeometry(1, 0)
+  const pool = Array.from({ length: 16 }, () => {
+    const mesh = new T.Mesh(
+      shape,
+      new T.MeshBasicMaterial({
+        transparent: true,
+        depthWrite: false,
+      }),
+    )
+    mesh.visible = false
+    world.add(mesh)
+    return { mesh, age: 1 }
+  })
+  let delay = 0,
+    index = 0
+  return (f: Flight, elapsed: number) => {
+    if (f.armor === 3) {
+      if (delay === 0) return
+      for (const p of pool) p.mesh.visible = false
+      delay = 0
+      return
+    }
+    if (!elapsed) return
+    const critical = f.armor <= 1
+    delay -= elapsed
+    if (delay <= 0) {
+      const p = pool[index++ % pool.length]
+      p.age = 0
+      p.mesh.visible = true
+      p.mesh.position.set(f.x - 1.15 * f.facing, f.y + 2, -1)
+      p.mesh.material.color.setHex(critical ? 0x171820 : 0x555966)
+      delay = critical ? 0.07 : 0.15
+    }
+    for (const p of pool) {
+      if (!p.mesh.visible) continue
+      p.age += elapsed
+      p.mesh.visible = p.age < 1
+      p.mesh.position.y += elapsed * 2.7
+      p.mesh.position.x -= elapsed * 0.85
+      p.mesh.scale.setScalar(0.16 + p.age * (critical ? 0.86 : 0.55))
+      p.mesh.material.opacity = (critical ? 0.85 : 0.64) * Math.max(0, 1 - p.age)
+    }
+  }
+}

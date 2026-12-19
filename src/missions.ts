@@ -16,9 +16,8 @@ export function briefing(cave: boolean, seconds: number) {
   return cave
     ? {
         name: 'High Pass',
-        story:
-          'Three hikers are stranded in a mountain cave. Fly east under the low arch, then climb over the ridge to reach their landing pad.',
-        objective: 'Bring all three hikers back to the lookout. No time limit.',
+        story: 'Three hikers are stranded in a cave beyond High Pass.',
+        objective: 'Return all three to the lookout.',
       }
     : {
         name: 'Rising Tide',
@@ -26,7 +25,6 @@ export function briefing(cave: boolean, seconds: number) {
           'Three tourists are trapped on an island beach. The rising tide will sweep them away in ' +
           seconds +
           ' seconds.',
-        objective:
-          'Land on the beach to the right. Shuttle the tourists to the lighthouse. Pick up the last tourist before the water reaches them.',
+        objective: 'Rescue all three and return them to the lighthouse.',
       }
 }

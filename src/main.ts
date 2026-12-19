@@ -98,6 +98,7 @@ function change(next: string) {
   volume()
   const flying = mode === 'fly'
   panel.hidden = flying
+  document.querySelector('footer')!.hidden = next !== 'pause'
   const briefingOpen = next === 'briefing'
   panel.classList.toggle('briefing', briefingOpen)
   el('hangar').hidden = flying || next === 'pause'
@@ -109,6 +110,7 @@ function change(next: string) {
   el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
   if (!flying) {
     panel.classList.add('overlay')
+    message.hidden = false
     if (briefingOpen) {
       const info = briefing(f.cave, rescueSeconds)
       document.querySelector('small')!.textContent = 'MISSION BRIEFING / 0' + (f.cave ? 2 : 1)
@@ -130,27 +132,16 @@ function change(next: string) {
     }
     title.style.fontSize = 'min(8vw,12vh)'
     title.textContent = f.end.split(' · ')[0] || 'Paused'
-    message.textContent =
-      f.end === floodFailure
-        ? 'The tide reached the islanders. Get all three aboard before the beach floods.'
-        : f.end === 'Bomb blast'
-          ? 'Your own bomb destroyed the helicopter. Drop from higher up.'
-          : f.casualty >= 0
-            ? 'An islander was killed by friendly fire. Keep fire clear of the pickup pad.'
-            : f.end === 'Midair collision'
-              ? 'Climb or dive away from the red flight path.'
-              : f.end.includes(' · ')
-                ? 'Impact with the ' + f.end.split(' · ')[1] + '. Keep clear of the scenery.'
-                : f.saved === 3
-                  ? 'All three are safe.'
-                  : f.end === 'Shot down' || f.end === 'Collision'
-                    ? 'Dodge the red line or drop bombs from above.'
-                    : f.end
-                      ? 'Slow down over the yellow pad before landing.'
-                      : 'Release controls to hover.'
+    message.hidden = !f.end
     if (f.end) {
       const earned = reward(f.saved, f.end === 'Mission complete')
-      message.textContent += '  +' + earned + ' credits'
+      const part = f.end.split(' · ')[1]
+      const summary = part
+        ? 'Impact · ' + part
+        : f.casualty >= 0
+          ? 'Civilian casualty'
+          : f.saved + ' of 3 rescued'
+      message.textContent = summary + '   /   +' + earned + ' credits'
     }
     const actions = missionActions(f.cave, f.end)
     el('start').textContent = actions.primary.label
@@ -251,38 +242,19 @@ function frame(now: number) {
       delta = target - f.x
     const destination = f.cave ? 'CAVE → ' : 'BEACH → '
     const altitude = f.y - (target ? 0 : home)
+    const guide = el('guide')
     const direction = target ? destination : '← BASE '
-    const hint =
-      Math.abs(delta) > 3.6
-        ? direction + Math.round(Math.abs(delta) * 10) + ' m'
-        : altitude > 0
-          ? '↓ LAND SLOWLY'
-          : target
-            ? 'BOARDING'
-            : 'UNLOADING'
-    el('guide').textContent =
-      f.exited === 3
-        ? 'WALKING TO SAFETY'
-        : f.y === home && Math.abs(f.x) <= 3.6 && !f.aboard
-          ? '↑ LIFT OFF   /   ' + destination
-          : hint
-    if (f.y === 0 && Math.abs(f.x - 48) <= 3.6 && target === 0)
-      el('guide').textContent = '← RETURN TO BASE'
-    if (f.y === home && Math.abs(f.x) <= 3.6 && f.aboard) el('guide').textContent = 'UNLOADING'
-    if (f.blastWarning)
-      el('guide').textContent = f.flash ? 'BLAST HIT  /  HEALTH ' + f.armor : 'BLAST WAVE'
-    else if (f.flash) el('guide').textContent = 'HIT  /  HEALTH ' + f.armor
-    else if (f.jet.active && f.jet.x < f.x) el('guide').textContent = '← JET   /   CLIMB OR DIVE'
-    else if (f.tanks.some(t => t.alive && t.charge >= 0.7))
-      el('guide').textContent = '⚠ MOVE  /  TANK LOCK'
-    else if (altitude > 0 && Math.abs(delta) <= 3.6) {
-      el('guide').textContent =
-        Math.abs(f.vx) > 6
-          ? 'BRAKE'
-          : f.vy < -5
-            ? 'EASE UP'
-            : '↓ LAND  /  ' + Math.ceil(altitude * 10) + ' m'
+    guide.textContent = direction + Math.round(Math.abs(delta) * 10) + ' m'
+    if (Math.abs(delta) <= 3.6) {
+      if (altitude > 0) guide.textContent = 'ALT ' + Math.ceil(altitude * 10) + ' m'
+      else guide.textContent = target ? 'BOARDING' : f.aboard ? 'UNLOADING' : 'AT BASE'
     }
+    if (f.y === home && Math.abs(f.x) <= 3.6 && f.aboard) guide.textContent = 'UNLOADING'
+    if (f.blastWarning)
+      guide.textContent = f.flash ? 'BLAST HIT  /  HEALTH ' + f.armor : 'BLAST WAVE'
+    else if (f.flash) guide.textContent = 'HIT  /  HEALTH ' + f.armor
+    else if (f.jet.active && f.jet.x < f.x) guide.textContent = '← JET'
+    else if (f.tanks.some(t => t.alive && t.charge >= 0.7)) guide.textContent = '⚠ TANK LOCK'
     const health =
       f.end && f.end !== floodFailure && f.end !== 'Mission complete' && f.casualty < 0
         ? 0

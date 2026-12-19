@@ -83,7 +83,7 @@ for (const engine of [webkit, chromium]) {
     await page.click('#caves')
     await page.getByText(/Three hikers/).waitFor({ timeout: 2000 })
     await page.click('#start')
-    await page.getByText(/LIFT OFF.*CAVE/).waitFor({ timeout: 3000 })
+    await page.getByText(/CAVE → 480/).waitFor({ timeout: 3000 })
     await page.screenshot({ path: '/tmp/' + engine.name() + 'cave.png' })
     await page.keyboard.down('w')
     await page.waitForTimeout(1500)
@@ -99,10 +99,7 @@ for (const engine of [webkit, chromium]) {
     await page.waitForTimeout(1000)
     await page.keyboard.up('w')
     await page.keyboard.down('d')
-    await page
-      .locator('#guide')
-      .filter({ hasText: /LAND|BRAKE/ })
-      .waitFor({ timeout: 13000 })
+    await page.locator('#guide').filter({ hasText: /ALT / }).waitFor({ timeout: 13000 })
     await page.keyboard.up('d')
     await page.screenshot({ path: '/tmp/' + engine.name() + 'beach.png' })
     // This isolated browser context starts with an empty wallet.

@@ -150,11 +150,35 @@ describe('score', () => {
     expect(run.rescued).toBe(6)
   })
 
-  test('casualties reduce the payout but not the score', () => {
+  test('casualties cut the payout and forfeit the completion and time bonus', () => {
     const run = reached('rising-tide')
-    const result = settle(run, flight('rising-tide', { complete: true, delivered: 2, losses: 1 }))
-    expect(result).toMatchObject({ reward: 50, earned: 50, points: 300 })
+    const result = settle(
+      run,
+      flight('rising-tide', { complete: true, delivered: 2, losses: 1, ticksLeft: 5000 }),
+    )
+    expect(result).toMatchObject({ reward: 50, earned: 50, points: 200, bonus: 0 })
+    expect(selectable(run)).toContain('last-light')
   })
+
+  test.each([
+    ['rising-tide', 'tide'],
+    ['last-light', 'deadline'],
+    ['high-pass', 'collapse'],
+    ['below-the-rim', 'no'],
+  ] as const)(
+    'on %s (%s clock) a full rescue outscores any rescue with casualties',
+    (id, _clock) => {
+      const rescue = (lost: number, ticksLeft: number) => {
+        const f = initial(id)
+        const people = f.people.slice(lost)
+        return score(
+          outcome({ ...f, people, saved: people.length, end: 'Mission complete', ticksLeft }),
+        ).points
+      }
+      const fullClock = initial(id).ticksLeft
+      expect(rescue(0, 0)).toBeGreaterThan(rescue(1, fullClock))
+    },
+  )
 })
 
 describe('high scores', () => {

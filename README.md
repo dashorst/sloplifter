@@ -45,11 +45,13 @@ The helicopter starts with one passenger seat. Seats two, three and four cost 40
 
 Each mission pays only the increase over your best previous reward. Repairs still apply on every flight.
 
-A mission scores 100 per civilian delivered and 100 for completing it. A
-completed mission with a clock adds 10 points per whole second left. Rising
-Tide counts the tide time left when the last tourist boarded. Below the Rim has
-no clock and no time bonus. The run score adds each mission's best score, so
-replays can only raise it.
+A mission scores 100 per civilian delivered. A flawless rescue, completing
+the mission without losing a civilian, adds 100 and, on a mission with a clock,
+10 points per whole second left. Rising Tide counts the tide time left when the
+last tourist boarded. Below the Rim has no clock and no time bonus. A completed
+mission with casualties scores only the civilians delivered, but still unlocks
+the next mission. The run score adds each mission's best score, so replays can
+only raise it.
 
 The run saves itself after every flight, purchase and repair. A flight in
 progress is not saved, and reloading returns to the title. Continue resumes at

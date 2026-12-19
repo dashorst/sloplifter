@@ -84,9 +84,11 @@ export function outcome(f: Flight): Outcome {
   }
 }
 
+// Only a flawless rescue earns the completion points and the time bonus.
 export function score(o: Outcome) {
-  const bonus = o.complete && missions[o.mission].clock ? 10 * Math.floor(o.ticksLeft / 60) : 0
-  return { points: 100 * o.delivered + (o.complete ? 100 : 0) + bonus, bonus }
+  const flawless = o.complete && o.losses === 0
+  const bonus = flawless && missions[o.mission].clock ? 10 * Math.floor(o.ticksLeft / 60) : 0
+  return { points: 100 * o.delivered + (flawless ? 100 : 0) + bonus, bonus }
 }
 
 // Applies one finished flight to the run. Call it once, when the flight ends.

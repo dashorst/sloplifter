@@ -340,3 +340,28 @@ test.each([
     expect(f.end).toBe(safe ? '' : 'Hard landing')
   }
 })
+test.each([false, true])('touchdown on a civilian is fatal in either direction, cave=%s', cave => {
+  for (const heading of [-1, 1]) {
+    const f = { ...initial(cave), x: 50, y: 0.01, vy: -1, heading, facing: heading }
+    step(f, 0, 0)
+    expect(f.end).toBe('Skid strike')
+    expect(f.casualty).toBe(0)
+    expect(f.aboard).toBe(0)
+    expect(f.cues).toEqual(['hit'])
+  }
+})
+test('a centered touchdown lets civilians walk under stationary skids', () => {
+  const f = { ...initial(), x: 48, y: 0.01, vy: -1 }
+  for (let i = 0; i < 130; i++) step(f, 0, 0)
+  expect(f.end).toBe('')
+  expect(f.aboard).toBe(2)
+})
+test('touchdown checks walkers on the correct pad and excludes passengers', () => {
+  const f = { ...initial(), x: 0, y: 3.01, vy: -1, exited: 1, aboard: 1 }
+  f.people[0].x = -1
+  step(f, 0, 0)
+  expect(f.casualty).toBe(0)
+  const returning = { ...initial(), x: 50, y: 0.01, vy: -1, aboard: 3 }
+  step(returning, 0, 0)
+  expect(returning.casualty).toBe(-1)
+})

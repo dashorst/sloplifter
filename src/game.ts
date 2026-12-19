@@ -63,7 +63,21 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   if (f.y <= ground && pad >= 0) {
     const maxDrift = f.cave ? 6 : 1.5
     const maxDescent = f.cave ? 5.95 : 2.2
-    if (f.vy < -maxDescent || Math.abs(f.vx) > maxDrift) f.end = 'Hard landing'
+    if (!grounded) {
+      // Check once at touchdown, before anyone starts walking to the door.
+      const nose = f.facing < 0 ? -1 : 1
+      f.casualty = f.people.findIndex((person, i) => {
+        const onPad = pad === 1 ? i >= f.exited + f.aboard : i < f.exited && !person.safe
+        const offset = (person.x - f.x) * nose
+        // Skid extends 1.475 aft and 1.69 forward. Allow for body width.
+        return onPad && offset >= -1.475 - 0.23 && offset <= 1.69 + 0.23
+      })
+      if (f.casualty >= 0) {
+        f.end = 'Skid strike'
+        f.cues.push('hit')
+      }
+    }
+    if (!f.end && (f.vy < -maxDescent || Math.abs(f.vx) > maxDrift)) f.end = 'Hard landing'
     f.y = ground
     f.vy = 0
   } else if (f.y <= ground)

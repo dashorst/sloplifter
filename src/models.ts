@@ -1,0 +1,134 @@
+import * as T from 'three'
+const ink = 0x172d40,
+  gold = 0xffac16,
+  white = 0xfff6cf,
+  red = 0xe24229
+const cube = new T.BoxGeometry()
+function add(
+  parent: T.Object3D,
+  color: number,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  geo: T.BufferGeometry = cube,
+) {
+  const m = new T.Mesh(
+    geo,
+    new T.MeshStandardMaterial({ color, flatShading: true, roughness: 0.82 }),
+  )
+  m.position.set(x, y, z)
+  m.scale.set(w, h, d)
+  parent.add(m)
+  return m
+}
+const round = new T.SphereGeometry(0.5, 16, 10)
+export function helicopter() {
+  const body = new T.Group()
+  add(body, gold, 0, 1.15, 0, 3.55, 1.88, 1.65, round)
+  add(body, ink, 0.12, 0.62, 0, 3.1, 0.98, 1.54, round)
+  add(body, gold, -0.3, 1.94, 0, 2, 0.56, 1.14, round)
+  add(body, ink, -1.16, 1.97, 0, 0.49, 0.35, 0.64)
+  add(body, 0x305672, 0.86, 1.39, 0, 1.85, 1.34, 1.62, round)
+  for (const s of [-1, 1]) {
+    add(body, gold, 0.64, 1.45, s * 0.797, 0.09, 1, 0.05).rotation.z = 0.15
+    add(body, ink, -0.46, 1.37, s * 0.78, 0.89, 0.82, 0.08)
+    add(body, 0x43788c, -0.46, 1.39, s * 0.83, 0.75, 0.66, 0.04)
+    add(body, white, -0.43, 0.78, s * 0.817, 0.4, 0.11, 0.04)
+    add(body, white, -0.43, 0.78, s * 0.817, 0.11, 0.4, 0.04)
+    add(body, ink, 0, 0.06, s * 0.56, 2.95, 0.11, 0.12)
+    add(body, ink, 1.53, 0.125, s * 0.56, 0.32, 0.11, 0.12).rotation.z = 0.48
+    for (const x of [-0.9, 0.85])
+      add(body, ink, x, 0.3, s * 0.56, 0.11, 0.56, 0.11).rotation.z = x * 0.4
+  }
+  add(body, gold, -2.61, 1.56, 0, 3.1, 0.34, 0.36).rotation.z = -0.16
+  add(body, red, -4, 2, 0, 0.41, 1.45, 0.21).rotation.z = 0.31
+  add(body, white, -4.16, 2.53, 0, 0.41, 0.17, 0.22).rotation.z = 0.31
+  for (const x of [-3.35, -3.04])
+    add(body, ink, x, 1.56 - (x + 2.61) * 0.16, 0, 0.14, 0.36, 0.38).rotation.z = -0.16
+  add(body, ink, 0, 2.34, 0, 0.17, 0.51, 0.17)
+  const rotor = add(body, ink, 0, 2.59, 0, 7.36, 0.055, 0.17)
+  const tail = add(body, ink, -4, 1.88, 0.27, 0.12, 1.32, 0.08)
+  add(body, white, -4, 1.88, 0.33, 0.23, 0.23, 0.15, round)
+  return { body, rotor, tail }
+}
+export function island(home: boolean) {
+  const g = new T.Group(),
+    s = home ? -1 : 1
+  add(g, 0x25394a, 0, -1.85, -1, 14, 3.3, 6, new T.DodecahedronGeometry(0.5))
+  add(g, 0x344653, 0, -0.55, -1, 10, 1, 4)
+  add(g, 0xeab35a, 0, -0.1, 0, 7.2, 0.2, 3)
+  for (let i = -3; i <= 3; i++) add(g, ink, i, -0.11, 1.51, 0.45, 0.18, 0.02).rotation.z = 0.35
+  for (const x of [-3.55, 3.55]) add(g, white, x, 0.08, -1, 0.16, 0.17, 0.16)
+  for (let i = 0; i < 9; i++) {
+    const x = s * (4 + i * 0.67),
+      h = 1.7 + ((i * 17) % 7) * 0.38
+    add(g, 0x243b41, x, -1, -4, 3, 2, 3, round)
+    add(g, i % 2 ? 0x20404b : 0x29535b, x, h / 2, -4, 1.85, h, 2, new T.ConeGeometry(0.5, 1, 6))
+  }
+  if (home) {
+    for (let i = 0; i < 5; i++)
+      add(
+        g,
+        i % 2 ? red : white,
+        -5,
+        0.56 + i * 1.1,
+        -2,
+        1.4 - i * 0.1,
+        1.1,
+        1,
+        new T.CylinderGeometry(0.45, 0.5, 1, 10),
+      )
+    add(g, ink, -5, 5.55, -2, 1.7, 0.2, 1.6)
+    add(g, gold, -5, 6, -2, 0.94, 0.8, 1)
+    add(g, red, -5, 6.68, -2, 1.8, 0.65, 1.7, new T.ConeGeometry(0.5, 1, 8))
+  } else {
+    add(g, white, 5, 1, -2, 3, 2, 2)
+    add(g, red, 5, 2.5, -2, 4, 1.4, 3, new T.ConeGeometry(0.5, 1, 4))
+    add(g, ink, 5, 0.75, -0.98, 0.8, 1.5, 0.1)
+  }
+  return g
+}
+export function person() {
+  const p = new T.Group()
+  add(p, ink, 0, 0.25, 0, 0.29, 0.5, 0.3)
+  add(p, red, 0, 0.65, 0, 0.46, 0.55, 0.35)
+  add(p, 0xffcb89, 0, 1, 0, 0.39, 0.39, 0.4, round)
+  add(p, gold, 0, 1.18, 0, 0.46, 0.14, 0.42)
+  add(p, red, -0.29, 0.87, 0, 0.13, 0.55, 0.16).rotation.z = 0.55
+  return p
+}
+export function buoy() {
+  const b = new T.Group()
+  add(b, red, 0, 0, 0, 0.9, 0.45, 0.9, new T.CylinderGeometry(0.3, 0.5, 1, 8))
+  add(b, white, 0, 0.38, 0, 0.22, 0.52, 0.22)
+  add(b, red, 0, 0.7, 0, 0.26, 0.23, 0.26)
+  return b
+}
+
+export function tank() {
+  const body = new T.Group(),
+    gun = new T.Group()
+  add(body, ink, 0, 0.26, 0, 2.95, 0.49, 0.95)
+  for (let i = -2; i <= 2; i++) add(body, 0x768580, i * 0.54, 0.26, 0.49, 0.4, 0.4, 0.12, round)
+  add(body, 0x59644b, 0, 0.62, 0, 2.7, 0.45, 1.05)
+  add(body, red, 0, 0.61, 0.54, 0.32, 0.4, 0.04)
+  add(body, 0x39463d, 0, 1, 0, 1.5, 0.65, 0.95)
+  gun.position.set(0, 0.8, 0.58)
+  add(gun, ink, 0.96, 0, 0, 1.95, 0.18, 0.21)
+  add(gun, red, 1.84, 0, 0, 0.35, 0.28, 0.26)
+  const aim = new T.Group()
+  for (let i = 0; i < 20; i++) add(aim, 0xff4832, 2.4 + i * 0.72, 0, 0, 0.38, 0.07, 0.07)
+  gun.add(aim)
+  body.add(gun)
+  return { body, gun, aim }
+}
+export function causeway() {
+  const g = new T.Group()
+  add(g, 0x354654, 0, -0.28, 0, 10, 0.56, 1)
+  for (const x of [-4, 0, 4]) add(g, ink, x, -1.7, 0, 0.7, 3, 1)
+  for (let x = -4; x <= 4; x++) add(g, gold, x, -0.24, 0.52, 0.33, 0.32, 0.05).rotation.z = 0.34
+  return g
+}

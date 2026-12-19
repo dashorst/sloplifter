@@ -1,0 +1,230 @@
+import { battlefield } from './effects'
+import './style.css'
+import * as T from 'three'
+import { initial, step, dt } from './game'
+import { helicopter, island, person, buoy } from './models'
+import { paint } from './sky'
+const el = (id: string) => document.getElementById(id)!
+const panel = document.querySelector('main')!,
+  title = document.querySelector('h1')!,
+  message = document.querySelector('p')!
+const canvas = el('scene') as HTMLCanvasElement
+if (!canvas.getContext('webgl2', { alpha: true, antialias: true })) {
+  panel.textContent = 'WebGL 2 is unavailable. Enable hardware acceleration or try a newer browser.'
+  throw Error('WebGL 2 unavailable')
+}
+const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
+const world = new T.Scene(),
+  camera = new T.OrthographicCamera()
+const drawBattle = battlefield(world)
+const sun = new T.DirectionalLight(0xffebc3, 2.4)
+sun.position.set(6, 10, 5)
+world.add(sun, new T.HemisphereLight(0xfffaff, 0x9397bb, 1.85))
+const heli = helicopter(),
+  base = island(true),
+  house = island(false)
+house.position.x = 48
+const buoys = [buoy(), buoy(), buoy()]
+world.add(...buoys)
+const people = [person(), person(), person()]
+world.add(heli.body, base, house, ...people)
+let width = 0,
+  height = 0
+function resize() {
+  paint(el('sky') as HTMLCanvasElement)
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio))
+  renderer.setSize(innerWidth, innerHeight, false)
+  height = 22
+  width = (height * innerWidth) / innerHeight
+  Object.assign(camera, {
+    left: -width / 2,
+    right: width / 2,
+    top: 11,
+    bottom: -11,
+    near: 0.1,
+    far: 120,
+  })
+  camera.updateProjectionMatrix()
+}
+resize()
+window.addEventListener('resize', resize)
+let f = initial(),
+  mode = 'intro',
+  muted = true
+let audio: AudioContext | undefined, gain: GainNode | undefined
+function volume() {
+  if (gain && audio)
+    gain.gain.setTargetAtTime(!muted && mode === 'fly' ? 0.035 : 0, audio.currentTime, 0.05)
+}
+el('sound').onclick = () => {
+  if (!audio) {
+    audio = new AudioContext()
+    gain = audio.createGain()
+    gain.gain.value = 0
+    gain.connect(audio.destination)
+    const osc = audio.createOscillator()
+    osc.frequency.value = 54
+    osc.type = 'triangle'
+    osc.connect(gain)
+    osc.start()
+    const pulse = audio.createOscillator(),
+      depth = audio.createGain()
+    pulse.frequency.value = 13
+    depth.gain.value = 12
+    pulse.connect(depth)
+    depth.connect(osc.frequency)
+    pulse.start()
+  }
+  void audio.resume()
+  muted = !muted
+  el('sound').textContent = muted ? 'Sound off' : 'Sound on'
+  volume()
+}
+const keys = new Set<string>()
+function change(next: string) {
+  mode = next
+  keys.clear()
+  volume()
+  const flying = mode === 'fly'
+  panel.hidden = flying
+  el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
+  if (!flying) {
+    panel.classList.add('overlay')
+    title.style.fontSize = 'min(8vw,12vh)'
+    title.textContent = f.end || 'Paused'
+    message.textContent =
+      f.saved === 3
+        ? 'All three islanders are safe.'
+        : f.end === 'Shot down' || f.end === 'Collision'
+          ? 'Dodge the red line or fire down from above.'
+          : f.end
+            ? 'Slow down over the yellow pad before landing.'
+            : 'Release controls to hover.'
+    el('start').textContent = f.end ? 'Fly again →' : 'Resume →'
+  }
+}
+function start() {
+  if (mode !== 'pause') {
+    f = initial()
+  }
+  change('fly')
+}
+el('start').onclick = start
+el('pause').onclick = () => change('pause')
+window.onblur = () => {
+  if (mode === 'fly') change('pause')
+}
+document.onvisibilitychange = () => {
+  if (document.hidden && mode === 'fly') change('pause')
+}
+const key = (e: KeyboardEvent) =>
+  ({ ArrowLeft: 'a', ArrowRight: 'd', ArrowUp: 'w', ArrowDown: 's' })[e.key] || e.key.toLowerCase()
+window.onkeydown = e => {
+  if (e.repeat) return
+  const k = key(e)
+  if (k === 'p' && mode === 'fly') change('pause')
+  else if (k === 'p' && mode === 'pause') start()
+  else if (k === 'r') {
+    mode = 'restart'
+    start()
+  } else if (mode === 'fly') keys.add(k)
+}
+window.onkeyup = e => keys.delete(key(e))
+document.querySelectorAll<HTMLButtonElement>('[data-key]').forEach(b => {
+  b.onpointerdown = e => {
+    b.setPointerCapture(e.pointerId)
+    keys.add(b.dataset.key!)
+  }
+  b.onlostpointercapture = () => keys.delete(b.dataset.key!)
+})
+let last = 0,
+  remaining = 0,
+  spin = 0
+const pressed = (k: string) => Number(keys.has(k))
+function frame(now: number) {
+  const elapsed = Math.min(0.1, (now - last) / 1000)
+  last = now
+  const intro = mode === 'intro',
+    portrait = width < 22
+  if (mode === 'fly') {
+    remaining += elapsed
+    while (remaining >= dt) {
+      step(
+        f,
+        pressed('d') - pressed('a'),
+        pressed('w') - pressed('s'),
+        keys.has(' '),
+        keys.has('f'),
+      )
+      remaining -= dt
+      if (f.end) {
+        change('end')
+        break
+      }
+    }
+
+    const target = f.aboard + f.saved === 3 ? 0 : 48,
+      delta = target - f.x
+    const hint =
+      Math.abs(delta) > 3.6
+        ? (delta > 0 ? 'ISLAND → ' : '← BASE ') + Math.round(Math.abs(delta) * 10) + ' m'
+        : f.y > 0
+          ? '↓ LAND SLOWLY'
+          : target
+            ? 'BOARDING'
+            : 'UNLOADING'
+    el('guide').textContent = f.y === 0 && f.x < 4 && !f.aboard ? '↑ LIFT OFF   /   ISLAND →' : hint
+    if (f.flash) el('guide').textContent = 'HIT  /  ARMOR ' + f.armor
+    else if (f.tanks.some(t => t.alive && t.charge >= 0.7))
+      el('guide').textContent = '⚠ MOVE  /  TANK LOCK'
+    else if (f.y > 0 && Math.abs(delta) <= 3.6) {
+      el('guide').textContent =
+        Math.abs(f.vx) > 6
+          ? 'BRAKE'
+          : f.vy < -5
+            ? 'EASE UP'
+            : '↓ LAND  /  ' + Math.ceil(f.y * 10) + ' m'
+    }
+    el('counts').textContent =
+      '◆'.repeat(f.armor) +
+      '◇'.repeat(3 - f.armor) +
+      '  ABOARD ' +
+      f.aboard +
+      '   SAFE ' +
+      f.saved +
+      '/3'
+  }
+  if (intro || mode === 'fly') spin += elapsed * 23
+  heli.rotor.rotation.y = spin
+  heli.tail.rotation.z = -spin * 2
+  const zoom = intro ? Math.min(2.45, width * 0.086) : Math.min(1, width / 10)
+  heli.body.scale.setScalar(zoom)
+  heli.body.position.set(
+    intro ? (portrait ? 0.06 : 0.255) * width : f.x,
+    intro ? (portrait ? 1.7 : 4) + Math.sin(spin * 0.065) * 0.18 : f.y,
+    0,
+  )
+  heli.body.rotation.set(
+    0,
+    intro ? -0.42 : -Math.PI / 2 + f.facing * 1.42,
+    intro ? -0.065 : f.bank,
+    'ZXY',
+  )
+  heli.body.visible = !f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end
+  drawBattle(f, !intro)
+  base.position.set(intro ? width * 0.08 : 0, intro ? -2.6 : 0, 0)
+  base.visible = !intro || !portrait
+  house.visible = !intro
+  buoys.forEach((b, i) => {
+    b.visible = !intro
+    b.position.set(12 * (i + 1), -0.6 + 0.12 * Math.sin(i + spin * 0.1), 0)
+  })
+  people.forEach((p, i) => {
+    p.visible = !intro && i >= f.saved + f.aboard
+    p.position.set(50 + i * 0.68, 0, 0.8)
+  })
+  camera.position.set(intro ? 0 : f.x, 6 + Math.max(0, f.y - 8) * 0.29, 50)
+  renderer.render(world, camera)
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)

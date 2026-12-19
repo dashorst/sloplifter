@@ -1,0 +1,54 @@
+import * as T from 'three'
+import { tank, causeway } from './models'
+import type { Flight } from './game'
+
+export function battlefield(world: T.Scene) {
+  const group = new T.Group()
+  world.add(group)
+  const patrols = [tank(), tank()]
+  for (const t of patrols) group.add(t.body)
+  const bridges = [causeway(), causeway()]
+  group.add(...bridges)
+  const ball = new T.SphereGeometry(1, 8, 6)
+  const sparks = Array.from({ length: 60 }, () => {
+    const mesh = new T.Mesh(ball, new T.MeshBasicMaterial())
+    group.add(mesh)
+    return mesh
+  })
+  return (f: Flight, visible: boolean) => {
+    group.visible = visible
+    if (!visible) return
+    f.tanks.forEach((t, i) => {
+      bridges[i].position.x = t.center
+      const { body, gun, aim } = patrols[i]
+      body.visible = t.alive
+      body.position.x = t.x
+      gun.rotation.z = t.angle
+      aim.visible = t.charge >= 0.7
+    })
+    let count = 0
+    function spark(x: number, y: number, r: number, color: number) {
+      const mesh = sparks[count++]
+      if (!mesh) return
+      mesh.visible = true
+      mesh.position.set(x, y, 1.3)
+      mesh.scale.setScalar(r)
+      mesh.material.color.setHex(color)
+    }
+    for (const s of f.shots) {
+      spark(s.x, s.y, s.enemy ? 0.23 : 0.14, s.enemy ? 0xff3521 : 0xfff783)
+      spark(s.x - s.vx * 0.012, s.y - s.vy * 0.012, 0.09, 0xff8722)
+    }
+    for (const b of f.bursts) {
+      const radius = 2 - 3 * b.life
+      for (let i = 0; i < 10; i++)
+        spark(
+          b.x + radius * Math.cos(i * 2.4),
+          b.y + radius * Math.sin(i * 2.4),
+          b.life,
+          i % 2 ? 0xffcf39 : 0xff4521,
+        )
+    }
+    for (; count < sparks.length; count++) sparks[count].visible = false
+  }
+}

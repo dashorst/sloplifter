@@ -29,6 +29,6 @@ export function briefing(cave: boolean, seconds: number) {
           'Three tourists are trapped on an island beach. The rising tide will sweep them away in ' +
           seconds +
           ' seconds.',
-        objective: 'Rescue all three and return them to the lighthouse.',
+        objective: 'Rescue all three and fly them over the lighthouse to the city dock.',
       }
 }

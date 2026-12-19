@@ -1,9 +1,9 @@
+import { beach, lighthouse, quayEdge } from './coast'
 import { baseHeight } from './tide'
 import { rock } from './cave'
 import type { Flight } from './game'
 
-export const pads = [0, 48]
-export const tower = -9,
+export const lookoutX = -9,
   cottage = 10
 export const trees = Array.from({ length: 6 }, (_, i) => ({
   x: 12.5 + i * 0.67,
@@ -11,8 +11,8 @@ export const trees = Array.from({ length: 6 }, (_, i) => ({
 }))
 
 // Skyline in the flight plane, measured from the level of the skids.
-function obstacle(x: number, y: number) {
-  const dx = Math.abs(x - tower)
+function obstacle(x: number, y: number, cave: boolean) {
+  const dx = Math.abs(x - (cave ? lookoutX : lighthouse))
   if (
     (dx < 0.7 && y <= 5.55) ||
     (dx < 0.85 && y >= 5.45 && y <= 5.65) ||
@@ -20,10 +20,14 @@ function obstacle(x: number, y: number) {
     (dx < 0.9 && y >= 6.35 && y <= 7.005 - (dx * 0.65) / 0.9)
   )
     return 'Lighthouse'
-  const house = Math.abs(x - pads[1] - cottage)
+  const house = Math.abs(x - beach - cottage)
   if ((house <= 1.5 && y <= 2) || (house <= 1.42 && y <= 3.2 - house * 0.98)) return 'House'
-  const distance = x < 0 ? -x : x - pads[1]
-  if (distance > 11.5 && trees.some(t => y <= t.height * (1 - Math.abs(distance - t.x) / 0.925)))
+  const distance = x < 0 ? -x : x - beach
+  if (
+    (cave || x > 0) &&
+    distance > 11.5 &&
+    trees.some(t => y <= t.height * (1 - Math.abs(distance - t.x) / 0.925))
+  )
     return 'Tree'
 }
 
@@ -39,10 +43,12 @@ export function collision(f: Flight) {
   function check(x: number, y: number, part: string) {
     const px = f.x + c * x - s * y,
       py = f.y + s * x + c * y
-    if (!f.cave && px <= 5 && f.x > 5 && py < 3) return 'Cliff · ' + part
+    if (!f.cave && px <= quayEdge && f.x > quayEdge && py < 3) return 'Seawall · ' + part
     if (f.sealed && px >= 15) return 'Rock wall · ' + part
     const hit =
-      f.cave && px > 0 ? rock(px, py) : obstacle(px, px <= 5 ? py - baseHeight(f.cave) : py)
+      f.cave && px > 0
+        ? rock(px, py)
+        : obstacle(px, px <= quayEdge ? py - baseHeight(f.cave) : py, f.cave)
     if (hit) return (f.cave && hit === 'Lighthouse' ? 'Lookout' : hit) + ' · ' + part
   }
   // Check the swept rotor discs independently of blade animation speed.

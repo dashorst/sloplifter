@@ -1,7 +1,8 @@
+import { quayEdge, shoreline, lighthouse } from './coast'
 import type { Flight } from './game'
 import { passage } from './cave'
 import { terrainHeight } from './tide'
-import { tower, cottage } from './obstacles'
+import { cottage } from './obstacles'
 
 // The camera sweeps a continuous interval during each sortie.
 export function exploration() {
@@ -48,7 +49,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
     for (let i = Math.max(0, Math.ceil(x(left))); i < Math.min(w, x(right)); i++) {
       const pos = (i * (f.pickup + 30)) / w - 14
       const level = y(terrainHeight(f, pos))
-      const sea = !f.cave && pos > 5 && pos < 42
+      const sea = !f.cave && pos > quayEdge && pos < shoreline
       ctx.fillStyle = sea ? '#216995' : '#407775'
       ctx.fillRect(i, level, 1, h)
       ctx.fillStyle = sea ? '#62ceff' : '#83d6be'
@@ -62,7 +63,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
       ctx.lineTo(x(107), 0)
       ctx.fill()
     } else {
-      ctx.fillRect(x(tower) - 5, y(10), 10, 70)
+      ctx.fillRect(x(lighthouse) - 5, y(10), 10, 70)
       ctx.fillRect(x(f.pickup + cottage) - 9, y(3), 18, 30)
     }
     ctx.fillStyle = '#ffdc70'

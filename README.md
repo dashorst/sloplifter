@@ -8,7 +8,7 @@ A clone of the venerable early 80's game: Choplifter, but fully vibe coded.
 - [x] instrumentarium: more central and bigger in view, add altitude measure and add a place for a on-screen map (which only
       shows what you already have seen), also the health situation and the time remaining should be in the instrumentation panel
 - [x] Steel skid braces raise horizontal and vertical landing limits by 50% for 300 credits.
-- [ ] coastal rescue: animate the birds in the sky, make the flight 1.5x longer, the dock where you have to land part of a city scape (to the left) such that it not a drilling island or such, make the landing spot go behind the light tower so you have to fly over it
+- [x] coastal rescue: animate the birds in the sky, make the flight 1.5x longer, the dock where you have to land part of a city scape (to the left) such that it not a drilling island or such, make the landing spot go behind the light tower so you have to fly over it
 - [ ] animate the civilians that need rescuing (waving hands?)
 - [ ] add shortcut keys for start (s) etc, esc should pause the game, double escape return to main, main menu <enter> or s should start the game
 - [ ] perhaps not have 2 capacity at the start just 1 and increase time for each level
@@ -22,10 +22,10 @@ A clone of the venerable early 80's game: Choplifter, but fully vibe coded.
 ## Sloplifter — playable first mission
 
 Run `npm ci` and `npm run dev`, then open the local URL in a WebGL 2 browser.
-Use WASD, arrows or touch controls. Lift off first, then fly right. Release the
+Use WASD, arrows or touch controls. Climb above the lighthouse, then fly right. Release the
 controls to slow down and hover. Tap down over the yellow pad to land gently.
-The starter helicopter seats two. Return to the lighthouse to drop off passengers,
-then fly back for the third tourist. P pauses, R restarts and M toggles sound.
+The starter helicopter seats two. Fly over the lighthouse to the city dock to drop off passengers,
+then fly back for the third tourist. The tide reaches the beach after 90 seconds, or 120 seconds with a one-seat cabin. P pauses, R restarts and M toggles sound.
 
 Run `npm test` for the flight simulation. Build with `npm run build` and serve
 `dist/` over HTTP with `npm run preview`. With preview running on port 4173,

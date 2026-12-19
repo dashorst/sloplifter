@@ -58,12 +58,12 @@ test.each([loadout(), loadout(['armor']), loadout(['seats', 'armor'])])(
     }
     for (let trip = 0; trip < Math.ceil(3 / specs.capacity); trip++) {
       for (const dir of [1, -1]) {
-        fly(dir === 1 ? 30 : 60, 0, 1)
-        fly(417, dir)
+        fly(dir === 1 ? 85 : 115, 0, 1)
+        fly(609, dir)
         // Brake horizontally, then arrest the descent with a short lift input.
-        fly(47, -dir, -1)
-        fly(dir === 1 ? 38 : 5, 0, -1)
-        fly(dir === 1 ? 25 : 22, 0, 1)
+        fly(47, -dir)
+        fly(dir === 1 ? 141 : 111, 0, -1)
+        fly(26, 0, 1)
         fly(110)
         expect(f.aboard, f.end).toBe(
           dir === 1 ? Math.min(specs.capacity, 3 - trip * specs.capacity) : 0,
@@ -71,6 +71,8 @@ test.each([loadout(), loadout(['armor']), loadout(['seats', 'armor'])])(
       }
     }
     fly(200)
+    expect(f.ticksLeft).toBeGreaterThan(30 * 60)
+    expect(f.armor).toBe(specs.maxHealth)
     expect(f.saved).toBe(3)
     expect(f.end).toBe('Mission complete')
   },

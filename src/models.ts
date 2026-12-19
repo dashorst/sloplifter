@@ -1,4 +1,5 @@
-import { tower, cottage, trees } from './obstacles'
+import { lighthouse } from './coast'
+import { lookoutX, cottage, trees } from './obstacles'
 import * as T from 'three'
 const ink = 0x172d40,
   gold = 0xffac16,
@@ -58,28 +59,15 @@ export function helicopter() {
 export function island(home: boolean, shelter = false, alpine = false) {
   const g = new T.Group(),
     s = home ? -1 : 1
-  add(g, 0x25394a, 0, -1.85, -1, 14, 3.3, 6, new T.DodecahedronGeometry(0.5))
+  const tower = alpine ? lookoutX : lighthouse
+  if (!home || alpine) add(g, 0x25394a, 0, -1.85, -1, 14, 3.3, 6, new T.DodecahedronGeometry(0.5))
   add(g, 0x344653, 0, -0.55, -1, 10, 1, 4)
-  add(g, 0xeab35a, 0, -0.1, 0, 7.2, 0.2, 3)
-  for (let i = -3; i <= 3; i++) add(g, ink, i, -0.11, 1.51, 0.45, 0.18, 0.02).rotation.z = 0.35
+  const face = home && !alpine ? 1.72 : 1.5
+  add(g, 0xeab35a, 0, -0.1, 0, 7.2, 0.2, 2 * face)
+  for (let i = -3; i <= 3; i++)
+    add(g, ink, i, -0.11, face + 0.01, 0.45, 0.18, 0.02).rotation.z = 0.35
   for (const x of [-3.55, 3.55]) add(g, white, x, 0.08, -1, 0.16, 0.17, 0.16)
   if (shelter) return g
-  if (home && !alpine) {
-    add(g, 0x243849, -5, -4, -1, 20, 7, 3)
-    for (let i = 0; i < 8; i++) {
-      add(
-        g,
-        i % 2 ? 0x304558 : 0x344c5f,
-        3.7 - i * 2.5,
-        -4,
-        -0.4,
-        2.4,
-        7,
-        2,
-        new T.DodecahedronGeometry(0.55),
-      )
-    }
-  }
   if (!home) {
     add(g, 0xe3aa60, 2, -1.7, 1.65, 14, 3.32, 0.2)
     add(g, 0xffdb94, 2, -0.26, 1.68, 14, 0.4, 0.21)
@@ -97,13 +85,14 @@ export function island(home: boolean, shelter = false, alpine = false) {
       )
     }
   }
-  for (let i = 0; i < trees.length; i++) {
-    const x = s * trees[i].x,
-      h = trees[i].height
-    add(g, 0x243b41, x, -1, -4, 3, 2, 3, round)
-    add(g, i % 2 ? 0x20404b : 0x29535b, x, h / 2, -4, 1.85, h, 2, new T.ConeGeometry(0.5, 1, 6))
-  }
-  add(g, 0x344653, s * 9.5, -0.6, -2, 12, 1.2, 3)
+  if (!home || alpine)
+    for (let i = 0; i < trees.length; i++) {
+      const x = s * trees[i].x,
+        h = trees[i].height
+      add(g, 0x243b41, x, -1, -4, 3, 2, 3, round)
+      add(g, i % 2 ? 0x20404b : 0x29535b, x, h / 2, -4, 1.85, h, 2, new T.ConeGeometry(0.5, 1, 6))
+    }
+  if (!home || alpine) add(g, 0x344653, s * 9.5, -0.6, -2, 12, 1.2, 3)
   if (alpine) {
     for (const side of [-1, 1]) {
       add(g, ink, tower + side * 0.49, 2.4, -2, 0.22, 4.8, 0.4)

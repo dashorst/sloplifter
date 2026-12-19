@@ -15,7 +15,7 @@ test('altitude reference follows the tide, pads and sloping cave floor', () => {
   const f = initial(),
     cave = initial(true)
   expect(terrainHeight(f, 0)).toBe(f.y)
-  expect(terrainHeight(f, 24)).toBe(seaLevel(f.ticksLeft))
+  expect(terrainHeight(f, 24)).toBe(seaLevel(f))
   expect(terrainHeight(f, f.pickup)).toBe(0)
   expect(terrainHeight(cave, 32.5)).toBeCloseTo(6.4)
   expect(terrainHeight(cave, cave.pickup)).toBe(0)

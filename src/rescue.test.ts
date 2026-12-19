@@ -4,7 +4,7 @@ import { allPickedUp } from './rescue'
 import { loadout, reward } from './upgrades'
 
 test.each([false, true])('a skid casualty still allows a reduced payout, cave=%s', cave => {
-  const f = { ...initial(cave, loadout(['seats'])), x: cave ? 98 : 50, y: 0.004, vy: -0.4 }
+  const f = { ...initial(cave, loadout(['seats'])), x: cave ? 98 : 74, y: 0.004, vy: -0.4 }
   for (let i = 0; i < 140; i++) step(f, 0, 0)
   expect(f.aboard).toBe(cave ? 3 : 2)
   expect(allPickedUp(f)).toBe(true)
@@ -24,7 +24,7 @@ test('late loss reduces the payout for earlier deliveries', () => {
   expect(reward(f.saved, true, 3 - f.people.length)).toBe(50)
 })
 test('multiple losses allow one rescue but no survivors means failure', () => {
-  const f = { ...initial(), x: 47, y: 1 }
+  const f = { ...initial(), x: 71, y: 1 }
   function shoot() {
     f.shots.push({ x: f.people[0].x, y: 0.6, vx: 0, vy: 0, enemy: false })
     step(f, 0, 0)

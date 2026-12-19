@@ -1,12 +1,12 @@
 import { loadout } from './upgrades'
 import { expect, test } from 'vitest'
 import { initial, step } from './game'
-import { floodFailure, tideTicks } from './tide'
+import { floodFailure, tideTicks, seaLevel } from './tide'
 
 test('two alerts precede the flood, without damaging the helicopter', () => {
   const f = initial()
   const warnings: number[] = []
-  for (let i = 0; i < tideTicks; i++) {
+  for (let i = 0; i < tideTicks(2); i++) {
     step(f, 0, 0)
     if (f.cues.includes('alert')) warnings.push(f.ticksLeft)
   }
@@ -14,10 +14,10 @@ test('two alerts precede the flood, without damaging the helicopter', () => {
   expect(f.end).toBe(floodFailure)
   expect(f.cues).toEqual(['alert'])
   expect(f.armor).toBe(3)
-  expect(initial().ticksLeft).toBe(tideTicks)
+  expect(initial().ticksLeft).toBe(tideTicks(2))
 })
 test('one islander left behind is still in danger', () => {
-  const f = { ...initial(), aboard: 2, x: 48, y: 4, ticksLeft: 1 }
+  const f = { ...initial(), aboard: 2, x: 72, y: 4, ticksLeft: 1 }
   step(f, 0, 0)
   expect(f.end).toBe('')
   expect(f.people).toHaveLength(2)
@@ -27,12 +27,12 @@ test('boarding the last person on the final tick beats the tide', () => {
   const f = {
     ...initial(false, loadout(['seats'])),
     aboard: 2,
-    x: 48,
+    x: 72,
     y: 0,
     timer: 17,
     ticksLeft: 1,
   }
-  f.people[2].x = 47.54
+  f.people[2].x = 71.54
   step(f, 0, 0)
   expect(f.aboard).toBe(3)
   for (let i = 0; i < 60; i++) step(f, 0, 1)
@@ -41,8 +41,8 @@ test('boarding the last person on the final tick beats the tide', () => {
 })
 test('High Pass runs on its own longer deadline', () => {
   const f = initial(true)
-  for (let i = 0; i <= tideTicks; i++) step(f, 0, 0)
-  expect(f.ticksLeft).toBe(tideTicks - 1)
+  for (let i = 0; i <= tideTicks(2); i++) step(f, 0, 0)
+  expect(f.ticksLeft).toBe(120 * 60 - tideTicks(2) - 1)
   expect(f.end).toBe('')
 })
 test('the raised pad stays dry and Rising Tide has no patrols', () => {
@@ -61,8 +61,19 @@ test('rising water catches low helicopters in open water', () => {
   step(f, 0, 0)
   expect(f.end).toBe('Lost at sea')
 })
-test('a low return approach strikes the cliff', () => {
-  const f = { ...initial(), x: 6, y: 1, heading: -1, facing: -1 }
+test('a low return approach strikes the seawall', () => {
+  const f = { ...initial(), x: 14, y: 0, heading: 1, facing: 1 }
   step(f, 0, 0)
-  expect(f.end).toContain('Cliff')
+  expect(f.end).toContain('Seawall')
+})
+
+test('one seat extends the deadline without changing the initial or final waterline', () => {
+  for (const specs of [loadout(['armor']), loadout(), loadout(['seats'])]) {
+    const f = initial(false, specs)
+    expect(f.pickup).toBe(72)
+    expect(f.ticksLeft / 60).toBe(specs.capacity === 1 ? 120 : 90)
+    expect(seaLevel(f)).toBe(-2.5)
+    f.ticksLeft = 0
+    expect(seaLevel(f)).toBe(1.25)
+  }
 })

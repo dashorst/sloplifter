@@ -57,17 +57,6 @@ export function paint(canvas: HTMLCanvasElement) {
     c.fillStyle = Math.abs(x - 0.79) < rand() * 0.14 ? '#ffcd9077' : '#98dddd35'
     c.fillRect(w * x, h * (0.66 + t * 0.34), rand() * w * 0.055, 1 + t * 2)
   }
-  for (let i = 0; i < 7; i++) {
-    const x = w * (0.52 + rand() * 0.17),
-      y = h * (0.16 + rand() * 0.12)
-    c.strokeStyle = '#284655'
-    c.lineWidth = 1.6
-    c.beginPath()
-    c.moveTo(x - 7, y - 3)
-    c.lineTo(x, y)
-    c.lineTo(x + 6, y - 4)
-    c.stroke()
-  }
 }
 
 // A continuous alpine panorama, painted only on mission changes and resize.

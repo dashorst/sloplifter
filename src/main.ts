@@ -1,3 +1,5 @@
+import { harbor, gulls } from './harbor'
+import { beach, quayEdge } from './coast'
 import { wreckage } from './wreck'
 import { intensity } from './quake'
 import { cavePickup } from './cave'
@@ -5,11 +7,11 @@ import { instruments } from './instruments'
 import { allPickedUp } from './rescue'
 import { hangar } from './hangar'
 import { reward, repairCost } from './upgrades'
-import { rescueSeconds, baseHeight, seaLevel } from './tide'
+import { baseHeight, seaLevel } from './tide'
 import { briefing, missionActions } from './missions'
 import { grotto, rockfalls } from './grotto'
 import { createSound } from './audio'
-import { yaw, pads } from './obstacles'
+import { yaw } from './obstacles'
 import { battlefield, damageSmoke, surf, searchlight } from './effects'
 import './style.css'
 import * as T from 'three'
@@ -40,13 +42,17 @@ world.add(sun, new T.HemisphereLight(0xfffaff, 0x9397bb, 1.85))
 const heli = helicopter(),
   base = island(true),
   house = island(false)
-house.position.x = pads[1]
+const city = harbor(),
+  birds = gulls()
+base.add(city)
+world.add(birds.flock)
+house.position.x = beach
 const lookout = island(true, false, true),
   cave = grotto(),
   shelter = island(false, true)
 shelter.position.x = cavePickup
 world.add(cave, shelter, lookout)
-const buoys = [buoy(), buoy(), buoy()]
+const buoys = Array.from({ length: 4 }, () => buoy())
 world.add(...buoys)
 const people = Array.from({ length: Math.max(...Object.values(civilianCounts)) }, () => person())
 const wreck = wreckage(world, heli)
@@ -128,7 +134,7 @@ function change(next: string) {
     panel.classList.add('overlay')
     message.hidden = false
     if (briefingOpen) {
-      const info = briefing(f.cave, rescueSeconds)
+      const info = briefing(f.cave, f.ticksLeft / 60)
       document.querySelector('small')!.textContent = 'MISSION BRIEFING / 0' + (f.cave ? 2 : 1)
       title.style.fontSize = 'clamp(28px,6vw,64px)'
       title.textContent = info.name
@@ -303,7 +309,7 @@ function frame(now: number) {
   const zoom = intro ? Math.min(2.45, width * 0.086) : Math.min(1, width / 10)
   heli.body.scale.setScalar(zoom)
   heli.body.position.set(
-    intro ? (portrait ? 0.06 : 0.255) * width : f.x,
+    intro ? (portrait ? 0.06 : 0.29) * width : f.x,
     intro ? (portrait ? 1.7 : 4) + Math.sin(spin * 0.065) * 0.18 : f.y,
     0,
   )
@@ -314,16 +320,17 @@ function frame(now: number) {
   smoke(f, mode === 'fly' ? elapsed : 0)
   drawRocks(f)
   drawBattle(f, !intro)
-  const level = seaLevel(f.ticksLeft)
+  const level = seaLevel(f)
   drawSurf(!intro && !f.cave, level, spin / 23)
-  base.position.set(intro ? width * 0.08 + 4 : 0, intro ? -2.6 : baseHeight(f.cave), 0)
-  base.visible = !f.cave && (!intro || !portrait)
+  base.position.y = baseHeight(false)
+  base.visible = !f.cave && !intro
+  birds.flock.visible = !f.cave
   lookout.visible = f.cave
   house.visible = !intro && !f.cave
   cave.visible = shelter.visible = f.cave
   buoys.forEach((b, i) => {
     b.visible = !intro && !f.cave
-    b.position.set(12 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)
+    b.position.set(quayEdge + 11 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)
   })
   people.forEach((p, i) => {
     const waiting = i >= f.exited + f.aboard
@@ -337,7 +344,11 @@ function frame(now: number) {
   // Keep both the cabin and the walkers in frame on narrow screens.
   const escort = f.exited > 0 && f.y === baseHeight(f.cave) && Math.abs(f.x) <= 3.6
   const focus = escort ? Math.max(0, 8 + f.x - width / 2) : 0
-  const lookAhead = f.cave ? Math.min(3, width * 0.1) * Math.max(0, 1 - f.x / 22) : 0
+  const lookAhead = f.cave
+    ? Math.min(3, width * 0.1) * Math.max(0, 1 - f.x / 22)
+    : escort
+      ? 0
+      : Math.min(width * 0.21, Math.max(0, 10 - width / 2)) * f.facing
   camera.position.set(
     intro ? 0 : f.x + lookAhead - Math.min(width * 0.28, focus),
     6 + Math.max(0, f.y - 8) * 0.29,
@@ -348,6 +359,7 @@ function frame(now: number) {
     camera.position.x += amplitude * Math.sin(f.shake * 0.82)
     camera.position.y += amplitude * 0.75 * Math.sin(f.shake * 1.17)
   }
+  if (!f.cave) birds.animate(spin / 23, camera.position.x, width)
   if (mode === 'fly') updateDials(f, camera.position.x, width)
   renderer.render(world, camera)
   requestAnimationFrame(frame)

@@ -55,7 +55,7 @@ for (const engine of [webkit, chromium]) {
     await page.keyboard.down('d')
     await page
       .locator('#guide')
-      .filter({ hasText: /BEACH → 3/ })
+      .filter({ hasText: /BEACH → 5/ })
       .waitFor({ timeout: 8000 })
     await page.locator('.dial.unsafe').filter({ hasText: 'SPEED' }).waitFor({ timeout: 2000 })
     await page.keyboard.down('Space')
@@ -80,12 +80,12 @@ for (const engine of [webkit, chromium]) {
     await page.keyboard.down('w')
     await page.waitForTimeout(380)
     await page.keyboard.up('w')
-    await page.keyboard.down('a')
+    await page.keyboard.down('d')
     await page.locator('#scene[data-mode="crash"]').waitFor({ timeout: 5000 })
     await page.waitForTimeout(420)
     await page.screenshot({ path: '/tmp/' + engine.name() + 'wreck.png' })
     await page.getByRole('heading', { name: 'Lighthouse' }).waitFor({ timeout: 6000 })
-    await page.keyboard.up('a')
+    await page.keyboard.up('d')
     await page.setViewportSize({ width: 980, height: 600 })
     await page.click('#caves')
     await page
@@ -109,13 +109,13 @@ for (const engine of [webkit, chromium]) {
     await page.keyboard.press('Escape')
     await page.locator('#tide').waitFor({ timeout: 2000 })
     await page.keyboard.down('w')
-    await page.waitForTimeout(1000)
+    await page.waitForTimeout(1900)
     await page.keyboard.up('w')
     await page.keyboard.down('d')
     await page
       .locator('#instruments #guide')
       .filter({ hasText: 'OVER BEACH' })
-      .waitFor({ timeout: 13000 })
+      .waitFor({ timeout: 20000 })
     await page.keyboard.up('d')
     await page.screenshot({ path: '/tmp/' + engine.name() + 'beach.png' })
     // This isolated browser context starts with an empty wallet.
@@ -147,7 +147,9 @@ for (const engine of [webkit, chromium]) {
     await page.getByText('Hangar · 0 cr').waitFor({ timeout: 3000 })
     await page.click('#start')
     await page
-      .getByText('Rescue all three and return them to the lighthouse.', { exact: true })
+      .getByText('Rescue all three and fly them over the lighthouse to the city dock.', {
+        exact: true,
+      })
       .waitFor({ timeout: 3000 })
     await page.screenshot({ path: '/tmp/' + engine.name() + 'brief.png' })
     await page.click('#hangar')

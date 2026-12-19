@@ -116,6 +116,7 @@ export const missions: Record<MissionId, Mission> = {
     reach: galleryPickup,
     passengers: 3,
     lighting: 'dusk',
+    dark: shaft.left,
     clock: { kind: 'deadline', ticks: 120 * 60, failure: 'Nightfall' },
     hud: { ...alpine, timer: countdown('DUSK') },
   },

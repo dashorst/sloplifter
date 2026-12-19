@@ -30,6 +30,7 @@ import { missions, numberOf, missionIds, type MissionId } from './missions'
 import { banner, debrief, fleet, guide, progress, record, timer } from './hud'
 import { grotto, rockfalls, lastLight, nightGallery } from './grotto'
 import { createSound } from './audio'
+import { darkness } from './nightLight'
 import { yaw } from './obstacles'
 import { battlefield, damageSmoke, surf, searchlight } from './effects'
 import './style.css'
@@ -548,12 +549,9 @@ function frame(now: number) {
   shelter.position.set(m.pickup.x, m.pickup.y, 0)
   drawDusk(f)
   const nightBeam = drawNight(f)
-  sun.intensity =
-    m.lighting === 'night'
-      ? 0.65
-      : m.lighting === 'dusk'
-        ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32))
-        : 2.4
+  const daylight =
+    m.lighting === 'dusk' ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32)) : 2.4
+  sun.intensity = m.lighting === 'night' ? 0.65 : daylight + (0.65 - daylight) * darkness(m, f.x)
   buoys.forEach((b, i) => {
     b.visible = !intro && !cave && quayEdge + 11 * (i + 1) < shoreline(m.pickup.x)
     b.position.set(quayEdge + 11 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)

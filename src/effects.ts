@@ -2,6 +2,7 @@ import * as T from 'three'
 import { interceptor, tank, causeway } from './models'
 import type { Flight } from './game'
 import { terrainHeight } from './tide'
+import { darkness } from './nightLight'
 
 export function battlefield(world: T.Scene) {
   const group = new T.Group()
@@ -205,9 +206,12 @@ export function searchlight(world: T.Scene) {
   world.add(beam, lamp)
   return (f: Flight) => {
     lamp.visible = f.armor > 0
-    const night = f.mission.lighting === 'night'
-    beam.visible = !night && lamp.visible && (f.mission.setting === 'cave' || f.specs.light)
-    lamp.position.set(f.x + 1.5 * f.facing, f.y + 0.7, f.mission.dark === undefined ? 1.4 : 8.4)
+    const ahead = f.x + 1.5 * f.facing
+    // Where the darkness mask takes over it draws the beam itself.
+    beam.material.opacity = 1 - darkness(f.mission, ahead)
+    beam.visible =
+      beam.material.opacity > 0 && lamp.visible && (f.mission.setting === 'cave' || f.specs.light)
+    lamp.position.set(ahead, f.y + 0.7, f.mission.dark === undefined ? 1.4 : 8.4)
     if (!beam.visible) return
     beam.position.copy(lamp.position)
     const angle = Math.atan2(-0.95 + 0.56 * Math.abs(f.facing), f.facing) + f.bank

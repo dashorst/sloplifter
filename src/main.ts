@@ -1,9 +1,10 @@
+import { floodFailure, tideTicks } from './tide'
 import { missionActions } from './missions'
 import { grotto } from './grotto'
 import { islanders } from './combat'
 import { createSound } from './audio'
 import { yaw, pads } from './obstacles'
-import { battlefield, damageSmoke } from './effects'
+import { battlefield, damageSmoke, surf } from './effects'
 import './style.css'
 import * as T from 'three'
 import { initial, step, dt } from './game'
@@ -23,6 +24,7 @@ const world = new T.Scene(),
   camera = new T.OrthographicCamera()
 const drawBattle = battlefield(world)
 const smoke = damageSmoke(world)
+const drawSurf = surf(world)
 const sun = new T.DirectionalLight(0xffebc3, 2.4)
 sun.position.set(6, 10, 5)
 world.add(sun, new T.HemisphereLight(0xfffaff, 0x9397bb, 1.85))
@@ -88,6 +90,7 @@ function change(next: string) {
   const flying = mode === 'fly'
   panel.hidden = flying
   el('health').hidden = false
+  el('tide').hidden = !flying || f.cave || f.aboard + f.exited === 3
   el('caves').hidden = next === 'pause'
   document.querySelector('small')!.textContent = f.cave ? '02 / HIGH PASS' : '01 / NORTH SOUND'
   el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
@@ -96,21 +99,23 @@ function change(next: string) {
     title.style.fontSize = 'min(8vw,12vh)'
     title.textContent = f.end.split(' · ')[0] || 'Paused'
     message.textContent =
-      f.end === 'Bomb blast'
-        ? 'Your own bomb destroyed the helicopter. Drop from higher up.'
-        : f.casualty >= 0
-          ? 'An islander was killed by friendly fire. Keep fire clear of the pickup pad.'
-          : f.end === 'Midair collision'
-            ? 'Climb or dive away from the red flight path.'
-            : f.end.includes(' · ')
-              ? 'Impact with the ' + f.end.split(' · ')[1] + '. Keep clear of the scenery.'
-              : f.saved === 3
-                ? 'All three islanders are safe.'
-                : f.end === 'Shot down' || f.end === 'Collision'
-                  ? 'Dodge the red line or drop bombs from above.'
-                  : f.end
-                    ? 'Slow down over the yellow pad before landing.'
-                    : 'Release controls to hover.'
+      f.end === floodFailure
+        ? 'The tide reached the islanders. Get all three aboard before the beach floods.'
+        : f.end === 'Bomb blast'
+          ? 'Your own bomb destroyed the helicopter. Drop from higher up.'
+          : f.casualty >= 0
+            ? 'An islander was killed by friendly fire. Keep fire clear of the pickup pad.'
+            : f.end === 'Midair collision'
+              ? 'Climb or dive away from the red flight path.'
+              : f.end.includes(' · ')
+                ? 'Impact with the ' + f.end.split(' · ')[1] + '. Keep clear of the scenery.'
+                : f.saved === 3
+                  ? 'All three islanders are safe.'
+                  : f.end === 'Shot down' || f.end === 'Collision'
+                    ? 'Dodge the red line or drop bombs from above.'
+                    : f.end
+                      ? 'Slow down over the yellow pad before landing.'
+                      : 'Release controls to hover.'
     const actions = missionActions(f.cave, f.end)
     el('start').textContent = actions.primary.label
     el('caves').textContent = actions.secondary.label
@@ -187,9 +192,13 @@ function frame(now: number) {
     }
 
     sound?.fly(f.vx, f.vy)
+    const seconds = Math.ceil(f.ticksLeft / 60)
+    el('tide').hidden = mode !== 'fly' || f.cave || f.aboard + f.exited === 3
+    el('tide').textContent = 'RISING TIDE  0:' + String(seconds).padStart(2, '0')
+    el('tide').classList.toggle('urgent', seconds <= 10)
     const target = f.aboard + f.exited === 3 ? 0 : 48,
       delta = target - f.x
-    const destination = f.cave ? 'CAVE → ' : 'ISLAND → '
+    const destination = f.cave ? 'CAVE → ' : 'BEACH → '
     const hint =
       Math.abs(delta) > 3.6
         ? (delta > 0 ? destination : '← BASE ') + Math.round(Math.abs(delta) * 10) + ' m'
@@ -219,7 +228,10 @@ function frame(now: number) {
             ? 'EASE UP'
             : '↓ LAND  /  ' + Math.ceil(f.y * 10) + ' m'
     }
-    const health = f.end && f.end !== 'Mission complete' && f.casualty < 0 ? 0 : f.armor
+    const health =
+      f.end && f.end !== floodFailure && f.end !== 'Mission complete' && f.casualty < 0
+        ? 0
+        : f.armor
     if (el('health').getAttribute('aria-valuenow') !== String(health)) {
       el('health').setAttribute('aria-valuenow', String(health))
       el('hp').textContent = health + '/3'
@@ -240,6 +252,7 @@ function frame(now: number) {
   heli.body.visible = !f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end
   smoke(f, mode === 'fly' ? elapsed : 0)
   drawBattle(f, !intro)
+  drawSurf(!intro && !f.cave, 1 - f.ticksLeft / tideTicks, spin / 23)
   base.position.set(intro ? width * 0.08 + 4 : 0, intro ? -2.6 : 0, 0)
   base.visible = !f.cave && (!intro || !portrait)
   lookout.visible = f.cave

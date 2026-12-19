@@ -64,6 +64,23 @@ export function island(home: boolean, shelter = false, alpine = false) {
   for (let i = -3; i <= 3; i++) add(g, ink, i, -0.11, 1.51, 0.45, 0.18, 0.02).rotation.z = 0.35
   for (const x of [-3.55, 3.55]) add(g, white, x, 0.08, -1, 0.16, 0.17, 0.16)
   if (shelter) return g
+  if (!home) {
+    add(g, 0xe3aa60, 2, -1.7, 1.65, 14, 3.32, 0.2)
+    add(g, 0xffdb94, 2, -0.26, 1.68, 14, 0.4, 0.21)
+    add(g, 0xe3aa60, -5.7, -2.14, 1.65, 3, 3.3, 0.19).rotation.z = 0.5
+    for (let i = 0; i < 16; i++) {
+      add(
+        g,
+        0xc9884d,
+        -4 + i * 0.82,
+        -0.6 - ((i * 7) % 5) * 0.24,
+        1.77,
+        0.16 + (i % 3) * 0.13,
+        0.06,
+        0.03,
+      )
+    }
+  }
   for (let i = 0; i < trees.length; i++) {
     const x = s * trees[i].x,
       h = trees[i].height

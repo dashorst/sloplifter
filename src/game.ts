@@ -1,7 +1,9 @@
+import { advanceTide, tideTicks } from './tide'
 import { arsenal, combat, islanders } from './combat'
 import { pads, collision } from './obstacles'
 export const initial = (cave = false) => ({
   cave,
+  ticksLeft: tideTicks,
   ...arsenal(cave),
   people: islanders.map(x => ({ x, stride: 0, walking: false, safe: false })),
   heading: 1,
@@ -24,6 +26,7 @@ export function step(f: Flight, x: number, y: number, forward = false, down = fa
   if (f.end) return
   advance(f, x, y, forward, down)
   if (f.end && f.saved < 3 && f.casualty < 0 && f.end !== 'Bomb blast') f.cues.push('explosion')
+  advanceTide(f)
 }
 function advance(f: Flight, x: number, y: number, forward: boolean, down: boolean) {
   if (x) f.heading = x

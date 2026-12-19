@@ -276,3 +276,36 @@ section [data-key="f"] {
     top: 68px;
   }
 }
+#tide {
+  position: absolute;
+  top: 14%;
+  left: 4%;
+  padding: 10px 12px;
+  background: #102837eb;
+  color: #ffdb78;
+  font: bold 14px monospace;
+  white-space: pre;
+  border-radius: 6px;
+}
+#tide.urgent {
+  background: #a42620;
+  color: white;
+}
+@media (max-width: 640px) {
+  #guide {
+    left: auto;
+    right: 4%;
+    transform: none;
+  }
+  #guide,
+  #tide {
+    font-size: 11px;
+    letter-spacing: 0;
+    padding: 8px 6px;
+  }
+}
+@media (max-height: 500px) {
+  #tide {
+    top: 68px;
+  }
+}

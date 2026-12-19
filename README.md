@@ -1,0 +1,42 @@
+# Sloplifter
+
+A clone of the venerable early 80's game: Choplifter, but fully vibe coded.
+
+## Tasks
+
+- [x] cave mission the rocks falling down should use randomized counters to fall at different intervals, now I can just cruise. They should also be almost everywhere, more shakes but don't always drop a rock. Mission length much shorter, make the quakes more intense at the end
+- [ ] instrumentarium: more central and bigger in view, add altitude measure and add a place for a on-screen map (which only
+      shows what you already have seen), also the health situation and the time remaining should be in the instrumentation panel
+- [ ] add ability to add "structural integrity" to the chopper to allow for greater speeds while landing
+- [ ] coastal rescue: animate the birds in the sky, make the flight 1.5x longer, the dock where you have to land part of a city scape (to the left) such that it not a drilling island or such, make the landing spot go behind the light tower so you have to fly over it
+- [ ] animate the civilians that need rescuing (waving hands?)
+- [ ] add shortcut keys for start (s) etc, esc should pause the game, double escape return to main, main menu <enter> or s should start the game
+- [ ] perhaps not have 2 capacity at the start just 1 and increase time for each level
+
+- [ ] New level: driving miss Daisy: fly from a city to an island to pick-up miss Daisy for shopping. Deliver her before 17:30 otherwise the shops will close
+
+- [ ] New level: drilling platform: fly from city to the nearby oil rig to swap out the crew (bring from city to rig, return crew from rig to city), make sure the swap is complete before the storm comes
+
+- [ ] New level: drilling disaster: fly from city to another nearby oil rig that is aflame and about to explode, rescue the whole crew. Make sure you don't catch fire!
+
+## Sloplifter — playable first mission
+
+Run `npm ci` and `npm run dev`, then open the local URL in a WebGL 2 browser.
+Use WASD, arrows or touch controls. Lift off first, then fly right. Release the
+controls to slow down and hover. Tap down over the yellow pad to land gently.
+The starter helicopter seats two. Return to the lighthouse to drop off passengers,
+then fly back for the third tourist. P pauses, R restarts and M toggles sound.
+
+Run `npm test` for the flight simulation. Build with `npm run build` and serve
+`dist/` over HTTP with `npm run preview`. With preview running on port 4173,
+run `npx playwright install chromium webkit` and `node smoke.mjs` to check
+startup, keyboard flight and pause. Real Safari and iOS touch testing remain open.
+
+### Bridge patrols
+
+Hold Space to fire along the helicopter’s pitch. Press F while airborne to
+drop a bomb. It carries your velocity at release, so lead the target or hover
+for a vertical drop. Touchscreens have Fire and Bomb buttons. Keep the blast
+clear of waiting islanders. A red dotted line shows the locked trajectory.
+Move off it before the tank fires. The three diamonds show remaining armor.
+You can also fly past both patrols without engaging them.

@@ -488,3 +488,12 @@ dialog aside {
     width: 85%;
   }
 }
+
+main:not(.overlay) h1 {
+  font-size: min(8.5vw, 17vh);
+}
+@media (orientation: portrait) {
+  main:not(.overlay) h1 {
+    font-size: 13vw;
+  }
+}

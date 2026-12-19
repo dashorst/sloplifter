@@ -113,7 +113,7 @@ for (const engine of [webkit, chromium]) {
     // This isolated browser context starts with an empty wallet.
     await page.evaluate(() =>
       localStorage.setItem(
-        'tideline.hangar.v1',
+        'sloplifter.hangar.v1',
         JSON.stringify({ credits: 500, owned: [], active: [] }),
       ),
     )

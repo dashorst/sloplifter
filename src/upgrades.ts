@@ -54,9 +54,10 @@ export function reward(delivered: number, complete: boolean, losses = 0) {
   if (losses > 0) return 25 * delivered
   return 100 * delivered + (complete ? 100 : 0)
 }
-const key = 'tideline.hangar.v1'
+const key = 'sloplifter.hangar.v1'
 export function restore(): Profile {
   try {
+    localStorage.removeItem('tideline.hangar.v1')
     const p = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (
       !p ||

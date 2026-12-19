@@ -346,13 +346,18 @@ function newGame() {
   save(run)
   brief(run, run.furthest)
 }
-function brief(run: Run, id: MissionId) {
+// Starts a fresh flight without the ticks left over from the last one.
+function load(run: Run, id: MissionId) {
   f = initial(id, loadout(run.active))
+  remaining = 0
+}
+function brief(run: Run, id: MissionId) {
+  load(run, id)
   backdrop()
   change({ kind: 'briefing', run })
 }
 function retry(run: Run) {
-  f = initial(f.mission.id, loadout(run.active))
+  load(run, f.mission.id)
   change({ kind: 'fly', run })
 }
 // Settles the flight the moment it ends, so a reload cannot undo a crash or a payout.

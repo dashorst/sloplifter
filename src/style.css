@@ -455,8 +455,13 @@ dialog aside {
   letter-spacing: 0;
   color: #56edac;
 }
-.dial.unsafe output {
-  color: #ff9382;
+.dial.unsafe output,
+.dial.unsafe .limit {
+  color: #ffab46;
+}
+.dial.red output,
+.dial.red .limit {
+  color: #ff786c;
 }
 .dial .limit {
   color: #bce9d5;

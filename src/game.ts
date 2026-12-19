@@ -41,7 +41,13 @@ export function initial(cave = false, specs = loadout(), random = Math.random) {
   }
 }
 export type Flight = ReturnType<typeof initial>
-export const landingLimits = { drift: 0.3, descent: 0.5 }
+export const landingLimits = {
+  drift: { safe: 0.3, orange: 0.6 },
+  descent: { safe: 0.5, orange: 1 },
+}
+export function landingDamage(speed: number, limits: { safe: number; orange: number }) {
+  return speed > limits.orange ? 3 : speed > limits.safe ? 1 : 0
+}
 export const dt = 1 / 60
 export function step(f: Flight, x: number, y: number, forward = false, down = false) {
   f.cues.length = 0
@@ -91,7 +97,6 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   const pad = [0, f.pickup].findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
   const ground = surface(f, f.x)
   if (f.y <= ground && pad >= 0) {
-    const { drift: maxDrift, descent: maxDescent } = landingLimits
     if (!grounded) {
       // Check once at touchdown, before anyone starts walking to the door.
       const nose = f.facing < 0 ? -1 : 1
@@ -105,9 +110,13 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
         loseCivilian(f, victim)
         f.cues.push('hit')
       }
-      if (!f.end && (f.vy < -maxDescent || Math.abs(f.vx) > maxDrift)) {
+      const damage = Math.max(
+        landingDamage(-f.vy, landingLimits.descent),
+        landingDamage(Math.abs(f.vx), landingLimits.drift),
+      )
+      if (!f.end && damage) {
         f.vx = 0
-        f.armor--
+        f.armor = Math.max(0, f.armor - damage)
         if (!f.armor) f.end = 'Hard landing'
         else {
           f.flash = 0.65

@@ -31,8 +31,8 @@ test('water crash', () => {
   for (let i = 0; i < 115; i++) step(f, 0, -1)
   expect(f.end).toBeTruthy()
 })
-test('only the last health point makes a hard landing fatal', () => {
-  const f = { ...initial(), x: 48, y: 0.01, vy: -6, armor: 1 }
+test('an orange landing on the last health point is fatal', () => {
+  const f = { ...initial(), x: 48, y: 0.01, vy: -0.8, armor: 1 }
   step(f, 0, -1)
   expect(f.end).toBe('Hard landing')
   expect(f.cues).toEqual(['explosion'])
@@ -40,7 +40,7 @@ test('only the last health point makes a hard landing fatal', () => {
   expect(f.cues).toEqual([])
 })
 test('excess drift and descent together cost one point and allow takeoff', () => {
-  const f = { ...initial(), y: 3.01, vy: -5, vx: 4 }
+  const f = { ...initial(), y: 3.01, vy: -0.8, vx: 0.45 }
   step(f, 0, 0)
   expect(f.cues).toEqual(['hit'])
   for (let i = 0; i < 60; i++) step(f, 0, -1)
@@ -410,5 +410,19 @@ test('both missions penalize a 6 m/s descent even with level skids', () => {
     const f = { ...initial(cave), x: cave ? 96 : 48, y: 0.005, vy: -0.6 }
     step(f, 0, 0)
     expect(f.armor).toBe(2)
+  }
+})
+
+test.each([
+  [0.7, -0.7],
+  [-0.7, -0.4],
+  [0.4, -1.2],
+  [2, -3],
+])('red touchdown costs three points once at vx %s and vy %s', (vx, vy) => {
+  for (const armor of [1, 3, 4]) {
+    const f = { ...initial(), y: 3.004, vx, vy, armor }
+    step(f, 0, 0)
+    expect(f.armor).toBe(Math.max(0, armor - 3))
+    expect(f.end).toBe(armor > 3 ? '' : 'Hard landing')
   }
 })

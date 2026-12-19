@@ -383,8 +383,9 @@ const key = (e: KeyboardEvent) =>
   ({ ArrowLeft: 'a', ArrowRight: 'd', ArrowUp: 'w', ArrowDown: 's' })[e.key] || e.key.toLowerCase()
 window.onkeydown = e => {
   if (e.repeat || shop.dialog.open) return
-  const k = key(e)
-  if (k === 'm' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+  const k = key(e),
+    shortcut = !e.metaKey && !e.ctrlKey && !e.altKey
+  if (k === 'm' && shortcut) {
     el('sound').click()
     return
   }
@@ -396,9 +397,9 @@ window.onkeydown = e => {
     return
   }
   if (mode.kind === 'fly' && k === ' ') e.preventDefault()
-  if (k === 'p' && mode.kind === 'fly') pause()
-  else if (k === 'p' && mode.kind === 'pause') change({ kind: 'fly', run })
-  else if (k === 'r') retry(run)
+  if (shortcut && k === 'p' && mode.kind === 'fly') pause()
+  else if (shortcut && k === 'p' && mode.kind === 'pause') change({ kind: 'fly', run })
+  else if (shortcut && k === 'r') retry(run)
   else if (mode.kind === 'fly') keys.add(k)
 }
 window.onkeyup = e => keys.delete(key(e))

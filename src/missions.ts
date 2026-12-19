@@ -1,15 +1,23 @@
 import { cavePickup, gallery, galleryPickup, passage, ridge, shaft } from './cave'
 import { tideTicks } from './tide'
 
+export const militaryLevels = [
+  'breakwater',
+  'ferry-road',
+  'long-column',
+  'crossfire',
+  'double-pass',
+  'steel-sky',
+  'first-contact',
+] as const
+
 export const missionIds = [
   'daisy',
   'rising-tide',
   'last-light',
   'below-the-rim',
   'high-pass',
-  'breakwater',
-  'crossfire',
-  'first-contact',
+  ...militaryLevels,
 ] as const
 export type MissionId = (typeof missionIds)[number]
 
@@ -27,7 +35,7 @@ type Common = {
   // Past this x only the cabin light shows the cave, and the map charts only what it struck.
   dark?: number
   clock?: Clock
-  military?: { patrols: number[]; jet?: boolean; saucers?: number[] }
+  military?: { patrols: number[]; jets?: number; saucers?: number[] }
   client?: { arrived: string; missed: string }
   hud: {
     banner: string
@@ -182,18 +190,70 @@ export const missions: Record<MissionId, Mission> = {
     reach: 54,
     military: { patrols: [31] },
   },
+  'ferry-road': {
+    ...service,
+    id: 'ferry-road',
+    name: 'Ferry Road',
+    lighting: 'day',
+    story:
+      'The last ferry sank at its mooring. Four civilians are waiting on the far side of the armored patrol.',
+    objective: 'Bring all four civilians back to base.',
+    passengers: 4,
+    pickup: { x: 60, y: 0 },
+    reach: 60,
+    military: { patrols: [34] },
+  },
+  'long-column': {
+    ...service,
+    id: 'long-column',
+    name: 'Long Column',
+    lighting: 'day',
+    story:
+      'Six civilians have reached the camp on foot. A second tank has moved onto the outer bridge.',
+    objective: 'Evacuate all six civilians across both bridges.',
+    passengers: 6,
+    pickup: { x: 72, y: 0 },
+    reach: 72,
+    military: { patrols: [26, 51] },
+  },
   crossfire: {
     ...service,
     id: 'crossfire',
     name: 'Crossfire',
     lighting: 'day',
     story:
-      'Three medics are pinned down beyond two armored patrols. An interceptor scrambles whenever you carry passengers over the inner strait.',
+      'Four medics are pinned down beyond two armored patrols. An interceptor scrambles whenever you carry passengers over the inner strait.',
     objective: 'Bring the medics to base. Change altitude when the jet lines up its run.',
-    passengers: 3,
+    passengers: 4,
     pickup: { x: 72, y: 0 },
     reach: 72,
-    military: { patrols: [26, 51], jet: true },
+    military: { patrols: [26, 51], jets: 1 },
+  },
+  'double-pass': {
+    ...service,
+    id: 'double-pass',
+    name: 'Double Pass',
+    lighting: 'day',
+    story:
+      'Five dockworkers are trapped beyond three tank patrols. Two jets are covering separate stretches of the strait.',
+    objective: 'Fly all five workers home through both interception zones.',
+    passengers: 5,
+    pickup: { x: 86, y: 0 },
+    reach: 86,
+    military: { patrols: [24, 46, 68], jets: 2 },
+  },
+  'steel-sky': {
+    ...service,
+    id: 'steel-sky',
+    name: 'Steel Sky',
+    lighting: 'day',
+    story:
+      'Four tanks guard the crossing. Three jets have orders to intercept the evacuation of the island hospital.',
+    objective: 'Return six hospital staff to base.',
+    passengers: 6,
+    pickup: { x: 104, y: 0 },
+    reach: 104,
+    military: { patrols: [24, 45, 66, 87], jets: 3 },
   },
   'first-contact': {
     ...service,
@@ -201,15 +261,20 @@ export const missions: Record<MissionId, Mission> = {
     name: 'First Contact',
     lighting: 'night',
     story:
-      'Two alien saucers have silenced the island radar. Tanks hold the bridges and a hostile jet still patrols the coast.',
+      'Two alien saucers have silenced the island radar. Tanks hold the bridges and three hostile jets still patrol the coast.',
     objective:
-      'Evacuate four radar operators to base. Dodge the violet volleys or shoot down the saucers.',
-    passengers: 4,
-    pickup: { x: 84, y: 0 },
-    reach: 84,
-    military: { patrols: [24, 57], jet: true, saucers: [38, 67] },
+      'Evacuate six radar operators to base. Dodge the violet volleys or shoot down the saucers.',
+    passengers: 6,
+    pickup: { x: 104, y: 0 },
+    reach: 104,
+    military: { patrols: [24, 45, 66, 87], jets: 3, saucers: [38, 67] },
   },
 }
 export const timeLeft = ({ ticksLeft, mission }: { ticksLeft: number; mission: Mission }) =>
   mission.clock ? ticksLeft / mission.clock.ticks : 0
 export const numberOf = (id: MissionId) => String(missionIds.indexOf(id) + 1).padStart(2, '0')
+
+export function militaryLevel(id: MissionId) {
+  const levels: readonly MissionId[] = militaryLevels
+  return levels.indexOf(id) + 1
+}

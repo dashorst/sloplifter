@@ -149,11 +149,15 @@ for (const engine of engines) {
     if (await page.isVisible('#tide')) throw Error('Unexpected night countdown')
     for (const [id, distance] of [
       ['breakwater', 540],
+      ['ferry-road', 600],
+      ['long-column', 720],
       ['crossfire', 720],
-      ['first-contact', 840],
+      ['double-pass', 860],
+      ['steel-sky', 1040],
+      ['first-contact', 1040],
     ]) {
       await unlock(page, id)
-      await page.getByText(/MILITARY SERVICE \/ 0/).waitFor({ timeout: 3000 })
+      await page.getByText(/MILITARY SERVICE \/ LEVEL/).waitFor({ timeout: 3000 })
       await page.click('#start')
       await page
         .locator('#guide')

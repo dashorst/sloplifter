@@ -17,11 +17,20 @@ type Shot = {
 }
 type Burst = { x: number; y: number; life: number }
 
-export function arsenal(centers: number[] = [], enabled = false, stations: number[] = []) {
+export function arsenal(centers: number[] = [], jetCount = 0, stations: number[] = []) {
   return {
     lossTimer: 0,
     saucers: stations.map((x, i) => ({ x, y: i % 2 ? 8 : 11, alive: true, charge: 0, angle: 0 })),
-    jet: { enabled, x: -6, y: 0, active: false, destroyed: false, fired: false, delay: 0 },
+    // Each interceptor covers a separate stretch of the return flight.
+    jets: Array.from({ length: jetCount }, (_, i) => ({
+      boundary: 42 + i * 22,
+      x: -6,
+      y: 0,
+      active: false,
+      destroyed: false,
+      fired: false,
+      delay: 0,
+    })),
     tanks: centers.map(center => ({
       center,
       x: center,
@@ -43,15 +52,14 @@ export function arsenal(centers: number[] = [], enabled = false, stations: numbe
 
 // A return-leg attack locks its altitude at entry. Staying clear of
 // the marked lane avoids both the burst and the aircraft.
-function attackRun(f: Flight, dt: number) {
-  const j = f.jet
-  if (!j.enabled || f.mission.setting === 'cave' || j.destroyed) return
+function attackRun(f: Flight, j: Flight['jets'][number], dt: number) {
+  if (f.mission.setting === 'cave' || j.destroyed) return
   if (!j.active) {
     j.delay = Math.max(0, j.delay - dt)
-    if (j.delay || !f.aboard || f.x < 12 || f.x > 42) return
+    if (j.delay || !f.aboard || f.x <= j.boundary - 22 || f.x > j.boundary) return
     j.active = true
     j.fired = false
-    j.x = -6
+    j.x = j.boundary - 48
     j.y = Math.max(4, Math.min(13, f.y + 1))
     f.cues.push('alert')
   }
@@ -61,7 +69,7 @@ function attackRun(f: Flight, dt: number) {
     f.cues.push('cannon')
     f.shots.push({ x: j.x + 2, y: j.y, vx: 21, vy: 0, enemy: true })
   }
-  if (j.x > 55) {
+  if (j.x > j.boundary + 13) {
     j.active = false
     j.delay = 4
   }
@@ -108,15 +116,19 @@ function alienPatrol(f: Flight, dt: number) {
   }
 }
 
+function jetAt(f: Flight, x: number, y: number) {
+  return f.jets.find(jet => jet.active && Math.abs(jet.x - x) < 2.1 && Math.abs(jet.y - y) < 0.65)
+}
+
 function saucerAt(f: Flight, x: number, y: number) {
   return f.saucers.find(u => u.alive && Math.abs(u.x - x) < 1.7 && Math.abs(u.y - y) < 0.7)
 }
 
 export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
-  const { shots, bursts, tanks, jet } = f
+  const { shots, bursts, tanks, jets } = f
   alienPatrol(f, dt)
   if (f.end) return
-  attackRun(f, dt)
+  for (const jet of jets) attackRun(f, jet, dt)
   f.blastWarning = Math.max(0, f.blastWarning - dt)
   f.flash = Math.max(0, f.flash - dt)
   f.bursts = bursts.filter(b => {
@@ -211,7 +223,8 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
         f.bursts.push({ x: saucer.x, y: saucer.y, life: 0.55 })
         return false
       }
-      if (jet.active && Math.abs(jet.x - s.x) < 2.1 && Math.abs(jet.y - s.y) < 0.65) {
+      const jet = jetAt(f, s.x, s.y)
+      if (jet) {
         jet.active = false
         jet.destroyed = true
         f.cues.push('explosion')
@@ -228,7 +241,9 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     }
     return s.y >= surface(f, s.x) && s.y < 18 && s.x > -6 && s.x < f.mission.pickup.x + 6
   })
-  if (jet.active && Math.abs(jet.x - f.x) < 2.8 && Math.abs(jet.y - f.y - 1) < 1.4) {
+  if (
+    jets.some(jet => jet.active && Math.abs(jet.x - f.x) < 2.8 && Math.abs(jet.y - f.y - 1) < 1.4)
+  ) {
     f.end = 'Midair collision'
   }
 }
@@ -244,9 +259,8 @@ function flyBomb(f: Flight, b: Shot, dt: number) {
   const ground = surface(f, b.x)
   const x = b.x,
     y = Math.max(ground, b.y)
-  const jet = f.jet
   const contact = f.tanks.some(t => t.alive && Math.abs(t.x - x) < 1.45 && y <= 1.55)
-  const airHit = jet.active && Math.abs(jet.x - x) < 2.1 && Math.abs(jet.y - y) < 0.65
+  const airHit = jetAt(f, x, y)
   const m = f.mission
   if (
     y > ground &&
@@ -261,10 +275,11 @@ function flyBomb(f: Flight, b: Shot, dt: number) {
   const near = (px: number, py: number) => Math.hypot(x - px, y - py) <= blastRadius
   for (const t of f.tanks) if (near(t.x, 0.8)) t.alive = false
   for (const u of f.saucers) if (near(u.x, u.y)) u.alive = false
-  if (jet.active && near(jet.x, jet.y)) {
-    jet.active = false
-    jet.destroyed = true
-  }
+  for (const jet of f.jets)
+    if (jet.active && near(jet.x, jet.y)) {
+      jet.active = false
+      jet.destroyed = true
+    }
   const victim = f.people.findIndex(
     (person, i) => i >= f.exited + f.aboard && near(person.x, f.mission.pickup.y + 0.6),
   )

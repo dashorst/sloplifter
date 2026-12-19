@@ -44,9 +44,21 @@ costs none, so you can retry. Losing the last helicopter ends the run.
 
 ### Military Service
 
-6. **Breakwater** — Rescue two engineers across a tank-held causeway.
-7. **Crossfire** — Bring three medics past two tanks and a jet that intercepts loaded helicopters. Change altitude to clear its marked lane.
-8. **First Contact** — Extract four radar operators at night. Two alien saucers guard the route alongside the tanks and jet. Violet lines mark a three-shot volley one second before launch.
+Completing High Pass unlocks this seven-level chapter.
+
+| Level | Mission       | Civilians | Tanks | Jets | Saucers |
+| ----- | ------------- | --------: | ----: | ---: | ------: |
+| 1     | Breakwater    |         2 |     1 |    0 |       0 |
+| 2     | Ferry Road    |         4 |     1 |    0 |       0 |
+| 3     | Long Column   |         6 |     2 |    0 |       0 |
+| 4     | Crossfire     |         4 |     2 |    1 |       0 |
+| 5     | Double Pass   |         5 |     3 |    2 |       0 |
+| 6     | Steel Sky     |         6 |     4 |    3 |       0 |
+| 7     | First Contact |         6 |     4 |    3 |       2 |
+
+Each jet covers a separate stretch of the return flight and attacks when you
+have passengers aboard. Change altitude to clear its marked lane. At night
+in First Contact, violet lines mark a three-shot volley one second before launch.
 
 Return passengers to the airbase. You can evade enemies or destroy them with guns and bombs. Destroyed enemies stay down for the rest of the mission attempt.
 
@@ -94,4 +106,4 @@ drop a bomb. It carries your velocity at release, so lead the target or hover
 for a vertical drop. Touchscreens have Fire and Bomb buttons. Keep the blast
 clear of waiting islanders. A red dotted line shows the locked trajectory.
 Move off it before the tank fires. The health gauge shows remaining armor.
-You can also fly past both patrols without engaging them.
+You can also fly past the patrols without engaging them.

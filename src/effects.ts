@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { interceptor, tank, causeway, saucer } from './models'
+import { missions } from './missions'
 import type { Flight } from './game'
 import { terrainHeight } from './tide'
 import { darkness } from './nightLight'
@@ -7,21 +8,28 @@ import { darkness } from './nightLight'
 export function battlefield(world: T.Scene) {
   const group = new T.Group()
   world.add(group)
-  const jet = interceptor()
-  const lane = new T.Group()
-  const dash = new T.BoxGeometry(0.52, 0.05, 0.05)
-  const warning = new T.MeshBasicMaterial({ color: 0xff4326 })
-  for (let i = 0; i < 60; i++) {
-    const m = new T.Mesh(dash, warning)
-    m.position.x = i + 2.5
-    lane.add(m)
-  }
-  group.add(jet, lane)
-  const aliens = [saucer(), saucer()]
+  const levels = Object.values(missions).map(m => m.military)
+  const tankCount = Math.max(...levels.map(m => m?.patrols.length ?? 0))
+  const jetCount = Math.max(...levels.map(m => m?.jets ?? 0))
+  const alienCount = Math.max(...levels.map(m => m?.saucers?.length ?? 0))
+  const jets = Array.from({ length: jetCount }, () => {
+    const jet = interceptor()
+    const lane = new T.Group()
+    const dash = new T.BoxGeometry(0.52, 0.05, 0.05)
+    const warning = new T.MeshBasicMaterial({ color: 0xff4326 })
+    for (let i = 0; i < 60; i++) {
+      const m = new T.Mesh(dash, warning)
+      m.position.x = i + 2.5
+      lane.add(m)
+    }
+    group.add(jet, lane)
+    return { jet, lane }
+  })
+  const aliens = Array.from({ length: alienCount }, () => saucer())
   for (const u of aliens) group.add(u.body)
-  const patrols = [tank(), tank()]
+  const patrols = Array.from({ length: tankCount }, () => tank())
   for (const t of patrols) group.add(t.body)
-  const bridges = [causeway(), causeway()]
+  const bridges = Array.from({ length: tankCount }, () => causeway())
   group.add(...bridges)
   const ball = new T.SphereGeometry(1, 8, 6)
   const sparks = Array.from({ length: 60 }, () => {
@@ -40,10 +48,14 @@ export function battlefield(world: T.Scene) {
       aim.visible = u.charge > 0
       aim.rotation.z = u.angle
     })
-    jet.visible = f.jet.active
-    jet.position.set(f.jet.x, f.jet.y, 0)
-    lane.visible = f.jet.active && f.jet.x < f.x
-    lane.position.set(f.jet.x, f.jet.y, -1)
+    jets.forEach(({ jet, lane }, i) => {
+      const j = f.jets[i]
+      jet.visible = !!j?.active
+      lane.visible = jet.visible && j.x < f.x
+      if (!jet.visible) return
+      jet.position.set(j.x, j.y, 0)
+      lane.position.set(j.x, j.y, -1)
+    })
     bridges.forEach((b, i) => {
       b.visible = i < f.tanks.length
       patrols[i].body.visible = false

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { missionIds, type MissionId } from './missions'
+import { militaryLevels, missionIds, type MissionId } from './missions'
 import { initial, step, type Flight } from './game'
 import { loadout } from './upgrades'
 import { allPickedUp } from './rescue'
@@ -219,7 +219,7 @@ test.each(missionIds)(
   30000,
 )
 
-test.each(['breakwater', 'crossfire', 'first-contact'] as const)(
+test.each(militaryLevels)(
   '%s can be cleared with a stock helicopter above the jet lane',
   mission => {
     const high = ferry(14)
@@ -236,7 +236,7 @@ test.each(['breakwater', 'crossfire', 'first-contact'] as const)(
         )
         return input
       },
-      24000,
+      48000,
     )
     expect(sim.end, JSON.stringify(sim)).toBe('Mission complete')
   },

@@ -26,7 +26,14 @@ import {
   type Store,
 } from './campaign'
 import { baseHeight, quayHeight, seaLevel } from './tide'
-import { missions, numberOf, missionIds, type MissionId } from './missions'
+import {
+  missions,
+  numberOf,
+  missionIds,
+  militaryLevel,
+  militaryLevels,
+  type MissionId,
+} from './missions'
 import { banner, debrief, fleet, guide, progress, record, timer } from './hud'
 import { grotto, rockfalls, lastLight, nightGallery } from './grotto'
 import { createSound } from './audio'
@@ -272,10 +279,13 @@ function screenFor(m: Shown): Screen {
     }
     case 'briefing':
       return {
-        kicker:
-          (f.mission.military ? f.mission.hud.banner : 'MISSION BRIEFING') +
-          ' / ' +
-          numberOf(f.mission.id),
+        kicker: f.mission.military
+          ? f.mission.hud.banner +
+            ' / LEVEL ' +
+            militaryLevel(f.mission.id) +
+            ' OF ' +
+            militaryLevels.length
+          : 'MISSION BRIEFING / ' + numberOf(f.mission.id),
         title: f.mission.name,
         message: f.mission.story,
         objective: f.mission.objective,

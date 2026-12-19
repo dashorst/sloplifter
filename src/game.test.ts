@@ -114,21 +114,19 @@ test('bomb release and detonation each play once', () => {
   expect(cues).toEqual(['release', 'explosion'])
 })
 test('return flight gets a warning and can shoot down the jet', () => {
-  const f = { ...initial(), x: 40, y: 8, aboard: 3, heading: -1, facing: -1 }
-  f.jet.enabled = true
+  const f = { ...initial(), ...arsenal([], 1), x: 40, y: 8, aboard: 3, heading: -1, facing: -1 }
   step(f, 0, 0)
   expect(f.cues).toContain('alert')
   for (let i = 0; i < 80; i++) step(f, 0, 0, true)
-  expect(f.jet.destroyed).toBe(true)
-  expect(f.jet.fired).toBe(false)
+  expect(f.jets[0].destroyed).toBe(true)
+  expect(f.jets[0].fired).toBe(false)
 })
 test('an altitude change avoids a return attack', () => {
   for (const climb of [0, 1]) {
-    const f = { ...initial(), x: 40, y: 7, aboard: 3 }
-    f.jet.enabled = true
+    const f = { ...initial(), ...arsenal([], 1), x: 40, y: 7, aboard: 3 }
     step(f, 0, 0)
     for (let i = 0; i < 250; i++) step(f, 0, climb)
-    expect(f.jet.fired).toBe(true)
+    expect(f.jets[0].fired).toBe(true)
     expect(f.end).toBe(climb ? '' : 'Midair collision')
     expect(f.armor).toBe(climb ? 3 : 0)
   }
@@ -218,7 +216,7 @@ test('alpine cave rescue clears the low arch and high ridge in both directions',
       fly(30)
     }
     fly(300)
-    expect(f.jet.active).toBe(false)
+    expect(f.jets).toHaveLength(0)
     expect(f.aboard).toBe(dir === 1 ? 3 : 0)
   }
   expect(f.saved).toBe(3)
@@ -333,8 +331,7 @@ test('neither civilian rescue triggers an interceptor', () => {
   for (const cave of [false, true]) {
     const f = { ...initial(cave ? 'high-pass' : 'rising-tide'), x: 40, y: 6, aboard: 3 }
     for (let i = 0; i < 180; i++) step(f, 0, 0)
-    expect(f.jet.active).toBe(false)
-    expect(f.jet.fired).toBe(false)
+    expect(f.jets).toHaveLength(0)
   }
 })
 test('full speed coasting overshoots a pad while countersteering arrests drift', () => {

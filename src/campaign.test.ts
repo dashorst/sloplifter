@@ -130,7 +130,7 @@ describe('score', () => {
     ['rising-tide', 4321, 720],
     ['last-light', 600, 100],
     ['high-pass', 59, 0],
-    ['below-the-rim', 0, 0],
+    ['below-the-rim', 4321, 0],
   ] as const)('%s with %i ticks left earns a %i point time bonus', (id, ticksLeft, bonus) => {
     const f = { ...initial(id), saved: 2, end: 'Mission complete', ticksLeft }
     expect(score(outcome(f))).toEqual({ points: 300 + bonus, bonus })
@@ -247,6 +247,9 @@ describe('saves', () => {
     ['no helicopters', JSON.stringify({ ...newRun(today), helicopters: 0 })],
     ['an unknown mission', JSON.stringify({ ...newRun(today), furthest: 'moon' })],
     ['a missing wallet', JSON.stringify({ ...newRun(today), credits: 'lots' })],
+    ['negative helicopters', JSON.stringify({ ...newRun(today), helicopters: -1 })],
+    ['four helicopters', JSON.stringify({ ...newRun(today), helicopters: 4 })],
+    ['half a helicopter', JSON.stringify({ ...newRun(today), helicopters: 1.5 })],
   ])('a save with %s is treated as no save', (_, text) => {
     expect(loadRun(memory({ 'sloplifter.run.v1': text }).store, today)).toBeUndefined()
   })
@@ -263,6 +266,36 @@ describe('saves', () => {
       active: ['springs'],
       paid: { 'rising-tide': 400 },
     })
+  })
+
+  test('installed parts the run does not own are dropped from a save', () => {
+    const text = JSON.stringify({ ...newRun(today), owned: ['air'], active: ['springs', 'air'] })
+    expect(loadRun(memory({ 'sloplifter.run.v1': text }).store, today)).toMatchObject({
+      owned: ['air'],
+      active: ['air'],
+    })
+  })
+
+  test('broken high-score entries are dropped and the rest stay ranked', () => {
+    const entry = (score: number): Entry => ({
+      score,
+      missions: 2,
+      rescued: 3,
+      won: false,
+      date: today,
+    })
+    const text = JSON.stringify([
+      entry(300),
+      { ...entry(900), score: 'x' },
+      null,
+      entry(500),
+      { ...entry(800), date: 'yesterday' },
+      { ...entry(700), missions: 9 },
+    ])
+    expect(loadScores(memory({ 'sloplifter.scores.v1': text }).store)).toEqual([
+      entry(500),
+      entry(300),
+    ])
   })
 
   test('a broken high-score table reads as empty', () => {

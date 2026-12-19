@@ -3,7 +3,7 @@ import { missionIds, missions, numberOf, type MissionId } from './missions'
 import { equipment, slotOf, type Gear, type Upgrade } from './upgrades'
 
 export const fleetSize = 3
-export const tableSize = 10
+const tableSize = 10
 
 // One campaign attempt. It exists only while at least one helicopter is left.
 export type Run = Gear & {
@@ -123,7 +123,7 @@ export function actions(run: Run, id: MissionId, end: string) {
   const primary =
     end === 'Mission complete' && next
       ? { id: next, label: 'Next mission →' }
-      : { id, label: end ? 'Retry →' : 'Resume →' }
+      : { id, label: 'Retry →' }
   const alternatives = selectable(run)
     .filter(other => other !== primary.id)
     .map(other => ({

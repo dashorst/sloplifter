@@ -2,13 +2,18 @@ import { gallery, shaft } from './cave'
 import type { Flight } from './game'
 import type { Mission } from './missions'
 
-// Night covers the whole cave. Otherwise the dark closes in over a few metres around the edge.
+// Night covers the whole cave. Otherwise the dark closes in over a few metres around the edge,
+// and daylight from the entrance keeps reaching past it, fading with depth.
 export const fade = 4
+export const glow = { spill: 0.5, reach: 18, floor: 0.15 }
 export function darkness(m: Mission, x: number) {
   if (m.dark === undefined) return 0
   if (m.lighting === 'night') return 1
   const t = Math.min(1, Math.max(0, (x - m.dark + fade) / (2 * fade)))
-  return t * t * (3 - 2 * t)
+  const depth = Math.max(0, x - m.dark)
+  return (
+    t * t * (3 - 2 * t) * Math.min(1 - glow.floor, 1 - glow.spill * Math.exp(-depth / glow.reach))
+  )
 }
 
 // Trace a fan against the same cross-section used by the flight simulation.

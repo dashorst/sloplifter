@@ -41,8 +41,12 @@ test('turning the lamp toward the left shaft wall stops the beam there', () => {
 test('Last Light is daylit up to the chasm and lamp-lit beyond it', () => {
   const m = missions['last-light']
   const shade = [15, 26, 28, 30, 32, 34, 40, 60].map(x => darkness(m, x))
-  expect(shade).toEqual([0, 0, expect.any(Number), 0.5, expect.any(Number), 1, 1, 1])
+  expect(shade.slice(0, 2)).toEqual([0, 0])
   expect(shade).toEqual([...shade].sort((a, b) => a - b))
+  // Daylight from the entrance still reaches the far side, dimmer the deeper you go.
+  expect(darkness(m, 34)).toBeLessThan(0.7)
+  expect(darkness(m, 60)).toBeGreaterThan(0.8)
+  expect(Math.max(...shade)).toBeLessThan(1)
 })
 test('Below the Rim is dark everywhere and daylight missions nowhere', () => {
   for (const x of [-5, 0, 15, 40, 60]) {

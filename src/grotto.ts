@@ -1,4 +1,4 @@
-import { fade, nightLight, rayCount } from './nightLight'
+import { fade, glow, nightLight, rayCount } from './nightLight'
 import { timeLeft } from './missions'
 import type { Flight } from './game'
 import { entrance, hazards } from './quake'
@@ -396,7 +396,8 @@ export function nightGallery(world: T.Scene) {
     }
     float fill=max(moonlight(point),.82*(1.-exp(-indirect)));
     float opacity=(1.-fill)*(1.-direct);
-    float shade=max(night,smoothstep(edge-${fade}.,edge+${fade}.,point.x));
+    float entry=min(${1 - glow.floor},1.-${glow.spill}*exp(-max(0.,point.x-edge)/${glow.reach}.));
+    float shade=max(night,smoothstep(edge-${fade}.,edge+${fade}.,point.x)*entry);
     vec3 dark=vec3(.006,.009,.019);
     // Scattered light in the air makes the beam readable even over the void.
     float haze=direct*(.07+.44*exp(-dist*.65));

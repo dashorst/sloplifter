@@ -1,5 +1,14 @@
 import type { MissionId } from './missions'
-import { equipment, loadout, persist, equip, restore, slotOf, settleReward } from './upgrades'
+import {
+  equipment,
+  canPurchase,
+  loadout,
+  persist,
+  equip,
+  restore,
+  slotOf,
+  settleReward,
+} from './upgrades'
 
 export function hangar(onChange: () => void) {
   const profile = restore()
@@ -56,7 +65,7 @@ export function hangar(onChange: () => void) {
         : owned.has(item.id)
           ? 'Install'
           : 'Buy · ' + item.price + ' cr'
-      button.disabled = !owned.has(item.id) && item.price > profile.credits
+      button.disabled = !owned.has(item.id) && !canPurchase(profile, item.id)
       button.onclick = () => {
         equip(profile, item.id)
         save()
@@ -140,7 +149,8 @@ export function hangar(onChange: () => void) {
       profile.credits +
       ' credits   /   ' +
       stats.capacity +
-      ' seats   /   ' +
+      (stats.capacity === 1 ? ' seat' : ' seats') +
+      '   /   ' +
       stats.maxHealth +
       ' health'
     render()

@@ -5,7 +5,7 @@ import { loadout, reward } from './upgrades'
 
 test.each([false, true])('a skid casualty still allows a reduced payout, cave=%s', cave => {
   const f = {
-    ...initial(cave ? 'high-pass' : 'rising-tide', loadout(['seats'])),
+    ...initial(cave ? 'high-pass' : 'rising-tide', loadout(['seats', 'seat3'])),
     x: cave ? 98 : 74,
     y: 0.004,
     vy: -0.4,

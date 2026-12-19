@@ -132,18 +132,18 @@ for (const engine of [webkit, chromium]) {
     await page.evaluate(() =>
       localStorage.setItem(
         'sloplifter.hangar.v1',
-        JSON.stringify({ credits: 500, owned: [], active: [] }),
+        JSON.stringify({ credits: 600, owned: [], active: [] }),
       ),
     )
     await page.reload()
     await page.click('#hangar')
     const selected = page.locator('dialog li:focus')
     await page.keyboard.press('d')
-    await selected.filter({ hasText: 'Searchlight' }).waitFor({ timeout: 2000 })
+    await selected.filter({ hasText: 'Air suspension' }).waitFor({ timeout: 2000 })
     await page.keyboard.press('ArrowLeft')
     await page.keyboard.press('s')
     await page.keyboard.press('ArrowDown')
-    await selected.filter({ hasText: 'Cabin extension' }).waitFor({ timeout: 2000 })
+    await selected.filter({ hasText: 'Passenger seat 2' }).waitFor({ timeout: 2000 })
     await page.keyboard.press('Enter')
     await selected.filter({ hasText: 'Remove' }).waitFor({ timeout: 2000 })
     await page.keyboard.press('w')

@@ -39,9 +39,25 @@ export const equipment = [
   {
     id: 'seats',
     category: 'Airframe',
-    name: 'Cabin extension',
-    price: 300,
-    detail: 'One extra passenger seat',
+    name: 'Passenger seat 2',
+    price: 400,
+    detail: 'Adds a second passenger seat',
+    effects: { seats: 1 },
+  },
+  {
+    id: 'seat3',
+    category: 'Airframe',
+    name: 'Passenger seat 3',
+    price: 800,
+    detail: 'Requires purchase of seat 2',
+    effects: { seats: 1 },
+  },
+  {
+    id: 'seat4',
+    category: 'Airframe',
+    name: 'Passenger seat 4',
+    price: 800,
+    detail: 'Requires purchase of seat 3',
     effects: { seats: 1 },
   },
   {
@@ -49,7 +65,7 @@ export const equipment = [
     category: 'Airframe',
     name: 'Armor plating',
     price: 200,
-    detail: 'One extra health point, one fewer seat',
+    detail: 'One extra health point, costs one seat above the minimum of one',
     effects: { health: 1, seats: -1 },
   },
   // Keep the original save ID for pilots who already bought the braces.
@@ -120,7 +136,7 @@ function thresholds(tenths: number) {
   return { safe: tenths / 100, orange: tenths / 50 }
 }
 export function loadout(active: Upgrade[] = []) {
-  let capacity = 2,
+  let capacity = 1,
     maxHealth = 3,
     speed = 7.5,
     response = 1,
@@ -140,7 +156,7 @@ export function loadout(active: Upgrade[] = []) {
     descent += e.descent ?? 0
   }
   return {
-    capacity,
+    capacity: Math.max(1, capacity),
     maxHealth,
     speed,
     response,
@@ -152,10 +168,14 @@ export function loadout(active: Upgrade[] = []) {
 export function slotOf(id: Upgrade) {
   return byId.get(id)!.slot
 }
+export function canPurchase(p: Profile, id: Upgrade) {
+  const required = id === 'seat4' ? 'seat3' : id === 'seat3' ? 'seats' : undefined
+  return p.credits >= byId.get(id)!.price && (!required || p.owned.includes(required))
+}
 export function equip(p: Profile, id: Upgrade) {
   const item = byId.get(id)!
   if (!p.owned.includes(id)) {
-    if (p.credits < item.price) return
+    if (!canPurchase(p, id)) return
     p.credits -= item.price
     p.owned.push(id)
   }

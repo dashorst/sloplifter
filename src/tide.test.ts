@@ -25,7 +25,7 @@ test('one islander left behind is still in danger', () => {
 })
 test('boarding the last person on the final tick beats the tide', () => {
   const f = {
-    ...initial('rising-tide', loadout(['seats'])),
+    ...initial('rising-tide', loadout(['seats', 'seat3'])),
     aboard: 2,
     x: 72,
     y: 0,
@@ -68,7 +68,7 @@ test('a low return approach strikes the seawall', () => {
 })
 
 test('all cabins see the same two-minute tide', () => {
-  for (const specs of [loadout(['armor']), loadout(), loadout(['seats'])]) {
+  for (const specs of [loadout(['armor']), loadout(), loadout(['seats', 'seat3'])]) {
     const f = initial('rising-tide', specs)
     expect(f.pickup).toBe(72)
     expect(f.ticksLeft / 60).toBe(120)

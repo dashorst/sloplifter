@@ -11,7 +11,8 @@ A clone of the venerable early 80's game: Choplifter, but fully vibe coded.
 - [x] coastal rescue: animate the birds in the sky, make the flight 1.5x longer, the dock where you have to land part of a city scape (to the left) such that it not a drilling island or such, make the landing spot go behind the light tower so you have to fly over it
 - [ ] animate the civilians that need rescuing (waving hands?)
 - [ ] add shortcut keys for start (s) etc, esc should pause the game, double escape return to main, main menu <enter> or s should start the game
-- [ ] perhaps not have 2 capacity at the start just 1 and increase time for each level
+- [x] Start with one passenger seat and sell three additional seats in the hangar.
+- [ ] Review mission deadlines for a one-seat helicopter.
 
 - [x] New level: Driving Miss Daisy: fly from a city to an island to pick-up miss Daisy for shopping. Deliver her before 17:30 otherwise the shops will close
 
@@ -27,8 +28,10 @@ controls to slow down and hover. Tap down over the yellow pad to land gently.
 P pauses, R restarts and M toggles sound.
 
 1. **Driving Miss Daisy** — Pick up Daisy on the island and bring her back to the city dock. She must walk to the shop before 17:30. The clock starts at 17:28:30.
-2. **Rising Tide** — Return all three tourists to the city. The starter helicopter seats two. The tide reaches the beach after 120 seconds for every helicopter.
+2. **Rising Tide** — Return all three tourists to the city. The tide reaches the beach after 120 seconds for every helicopter.
 3. **High Pass** — Bring four hikers back to the lookout before the cave seals.
+
+The helicopter starts with one passenger seat. Seats two, three and four cost 400, 800 and 800 credits respectively. Armor uses one seat but always leaves room for one passenger.
 
 Each mission pays only the increase over your best previous reward. Repairs still apply on every flight.
 

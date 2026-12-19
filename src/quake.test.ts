@@ -1,3 +1,4 @@
+import { loadout } from './upgrades'
 import { test, expect } from 'vitest'
 import { initial, step } from './game'
 import { collapseFailure, collapseSeconds } from './quake'
@@ -73,8 +74,8 @@ test('survivors already outside can still reach safety', () => {
   expect(f.saved).toBe(2)
   expect(f.end).toBe('Mission complete')
 })
-test('starter can complete both High Pass trips before collapse', () => {
-  const f = initial('high-pass', undefined, seeded(42))
+test('two-seat helicopter can complete both High Pass trips before collapse', () => {
+  const f = initial('high-pass', loadout(['seats']), seeded(42))
   function fly(ticks: number, x = 0, y = 0) {
     for (let i = 0; i < ticks && !f.end; i++) step(f, x, y)
     if (f.end) expect(f.end, `at ${f.x},${f.y}`).toBe('Mission complete')

@@ -20,7 +20,7 @@ test('credits buy gear once, with free refits and no overdraft', () => {
   equip(p, 'armor')
   expect(loadout(p.active)).toMatchObject({ capacity: 1, maxHealth: 4 })
   equip(p, 'armor')
-  expect(loadout(p.active)).toMatchObject({ capacity: 2, maxHealth: 3 })
+  expect(loadout(p.active)).toMatchObject({ capacity: 1, maxHealth: 3 })
   equip(p, 'armor')
   expect(p.credits).toBe(200)
   expect(p.owned).toEqual(['armor'])
@@ -58,34 +58,36 @@ test('weapon feeds shorten both cooldowns', () => {
   expect(f.bombDelay).toBeCloseTo(0.6)
   expect(f.specs.light).toBe(true)
 })
-test.each([loadout(), loadout(['armor']), loadout(['seats', 'armor'])])(
-  'coastal rescue works with $capacity seats',
-  specs => {
-    const f = initial('rising-tide', specs)
-    function fly(n: number, x = 0, y = 0) {
-      for (let i = 0; i < n && !f.end; i++) step(f, x, y)
+test.each([
+  loadout(),
+  loadout(['seats']),
+  loadout(['seats', 'seat3']),
+  loadout(['seats', 'seat3', 'seat4']),
+])('coastal rescue works with $capacity seats', specs => {
+  const f = initial('rising-tide', specs)
+  function fly(n: number, x = 0, y = 0) {
+    for (let i = 0; i < n && !f.end; i++) step(f, x, y)
+  }
+  for (let trip = 0; trip < Math.ceil(3 / specs.capacity); trip++) {
+    for (const dir of [1, -1]) {
+      fly(dir === 1 ? 85 : 115, 0, 1)
+      fly(609, dir)
+      // Brake horizontally, then arrest the descent with a short lift input.
+      fly(47, -dir)
+      fly(dir === 1 ? 141 : 111, 0, -1)
+      fly(26, 0, 1)
+      fly(110)
+      expect(f.aboard, f.end).toBe(
+        dir === 1 ? Math.min(specs.capacity, 3 - trip * specs.capacity) : 0,
+      )
     }
-    for (let trip = 0; trip < Math.ceil(3 / specs.capacity); trip++) {
-      for (const dir of [1, -1]) {
-        fly(dir === 1 ? 85 : 115, 0, 1)
-        fly(609, dir)
-        // Brake horizontally, then arrest the descent with a short lift input.
-        fly(47, -dir)
-        fly(dir === 1 ? 141 : 111, 0, -1)
-        fly(26, 0, 1)
-        fly(110)
-        expect(f.aboard, f.end).toBe(
-          dir === 1 ? Math.min(specs.capacity, 3 - trip * specs.capacity) : 0,
-        )
-      }
-    }
-    fly(200)
-    expect(f.ticksLeft).toBeGreaterThan(30 * 60)
-    expect(f.armor).toBe(specs.maxHealth)
-    expect(f.saved).toBe(3)
-    expect(f.end).toBe('Mission complete')
-  },
-)
+  }
+  fly(200)
+  expect(f.ticksLeft).toBeGreaterThan(30 * 60)
+  expect(f.armor).toBe(specs.maxHealth)
+  expect(f.saved).toBe(3)
+  expect(f.end).toBe('Mission complete')
+})
 
 test('repair charges add up to the missing health, including armored crashes', () => {
   expect(repairCost(3, 3)).toBe(0)
@@ -201,4 +203,29 @@ test('legacy saves keep their wallet and new payouts survive reload', () => {
   } finally {
     vi.unstubAllGlobals()
   }
+})
+
+test('passenger seats cost 400, 800 and 800 in sequence, with free refits', () => {
+  const p = fresh()
+  p.credits = 2000
+  expect(loadout().capacity).toBe(1)
+  equip(p, 'seat3')
+  equip(p, 'seat4')
+  expect(p.owned).toEqual([])
+  equip(p, 'seats')
+  expect(p.credits).toBe(1600)
+  expect(loadout(p.active).capacity).toBe(2)
+  equip(p, 'seat4')
+  expect(p.credits).toBe(1600)
+  equip(p, 'seat3')
+  expect(p.credits).toBe(800)
+  expect(loadout(p.active).capacity).toBe(3)
+  equip(p, 'seat4')
+  expect(p.credits).toBe(0)
+  expect(loadout(p.active).capacity).toBe(4)
+  equip(p, 'seat4')
+  expect(loadout(p.active).capacity).toBe(3)
+  equip(p, 'seat4')
+  expect(loadout(p.active).capacity).toBe(4)
+  expect(loadout([...p.active, 'armor']).capacity).toBe(3)
 })

@@ -4,7 +4,7 @@ import { rock } from './cave'
 import { expect, test } from 'vitest'
 import { initial, step } from './game'
 test('round trip with expanded cabin', () => {
-  const f = initial('rising-tide', loadout(['seats']))
+  const f = initial('rising-tide', loadout(['seats', 'seat3']))
   function fly(ticks: number, x = 0, y = 0) {
     for (let i = 0; i < ticks; i++) step(f, x, y)
   }
@@ -191,7 +191,7 @@ test.each([
   expect(f.end).toBe('')
 })
 test('alpine cave rescue clears the low arch and high ridge in both directions', () => {
-  const f = initial('high-pass', loadout(['seats']), () => 0.99)
+  const f = initial('high-pass', loadout(['seats', 'seat3']), () => 0.99)
   function fly(ticks: number, x = 0, y = 0) {
     for (let i = 0; i < ticks; i++) {
       step(f, x, y)
@@ -240,7 +240,7 @@ test('mountain approach has open sky above the sloping entrance', () => {
 })
 test.each([false, true])('each passenger triggers one cue per stage, cave=%s', cave => {
   const f = {
-    ...initial(cave ? 'high-pass' : 'rising-tide', loadout(['seats'])),
+    ...initial(cave ? 'high-pass' : 'rising-tide', loadout(['seats', 'seat3'])),
     x: cave ? 96 : 72,
     y: 0,
   }
@@ -391,7 +391,7 @@ test('a centered touchdown lets civilians walk under stationary skids', () => {
   const f = { ...initial(), x: 72, y: 0.004, vy: -0.4 }
   for (let i = 0; i < 130; i++) step(f, 0, 0)
   expect(f.end).toBe('')
-  expect(f.aboard).toBe(2)
+  expect(f.aboard).toBe(1)
 })
 test('touchdown checks walkers on the correct pad and excludes passengers', () => {
   const f = { ...initial(), x: 0, y: 3.004, vy: -0.4, exited: 1, aboard: 1 }

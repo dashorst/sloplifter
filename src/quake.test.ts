@@ -11,7 +11,7 @@ function seeded(seed: number) {
 test('zero delay starts the rock falling on the tremor tick', () => {
   const rolls = [0, 0, 0, 0, 0.5, 0]
   const f = initial('high-pass', undefined, () => rolls.shift() ?? 0)
-  expect(f.pickup).toBe(96)
+  expect(f.mission.pickup.x).toBe(96)
   expect(f.ticksLeft).toBe(180 * 60)
   expect(f.rocks.length).toBeGreaterThan(10)
   for (let i = 1; i < f.rocks.length; i++) expect(f.rocks[i].x - f.rocks[i - 1].x).toBeLessThan(8)

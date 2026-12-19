@@ -177,7 +177,7 @@ function change(next: string) {
     title.textContent = f.end.split(' · ')[0] || 'Paused'
     message.hidden = !f.end
     if (f.end) {
-      const losses = f.total - f.people.length
+      const losses = f.mission.passengers - f.people.length
       const result = reward(f.saved, f.end === 'Mission complete', losses)
       const earned = shop.award(f.mission.id, result)
       const payout =
@@ -347,12 +347,12 @@ function frame(now: number) {
   beacon.visible = m.setting !== 'cave' && m.lighthouse
   birds.flock.visible = !cave
   lookout.visible = cave
-  house.position.x = f.pickup
+  house.position.x = m.pickup.x
   house.visible = !intro && !cave
   tunnel.visible = m.setting === 'cave' && m.route === passage
   twilight.visible = m.setting === 'cave' && m.route === gallery
   shelter.visible = cave
-  shelter.position.set(f.pickup, f.pickupY, 0)
+  shelter.position.set(m.pickup.x, m.pickup.y, 0)
   drawDusk(f)
   const nightBeam = drawNight(f)
   sun.intensity =
@@ -362,7 +362,7 @@ function frame(now: number) {
         ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32))
         : 2.4
   buoys.forEach((b, i) => {
-    b.visible = !intro && !cave && quayEdge + 11 * (i + 1) < shoreline(f.pickup)
+    b.visible = !intro && !cave && quayEdge + 11 * (i + 1) < shoreline(m.pickup.x)
     b.position.set(quayEdge + 11 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)
   })
   daisy.body.visible = false
@@ -375,7 +375,7 @@ function frame(now: number) {
     p.body.visible = !intro && (i < f.exited || waiting)
     p.body.position.set(person.x, 0, 1.8 + i * 0.04)
     p.pose(person.stride, person.walking, waiting)
-    p.body.position.y += waiting ? f.pickupY : baseHeight(m)
+    p.body.position.y += waiting ? m.pickup.y : baseHeight(m)
   })
   // Keep both the cabin and the walkers in frame on narrow screens.
   const escort = f.exited > 0 && f.y === baseHeight(m) && Math.abs(f.x) <= 3.6

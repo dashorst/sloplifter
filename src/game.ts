@@ -20,13 +20,10 @@ export function initial(id: MissionId = 'rising-tide', specs = loadout(), random
     nextShake: quakes ? Math.round(300 + random() * 240) : 0,
     shake: 0,
     mission,
-    pickupY: mission.pickup.y,
     specs,
-    pickup,
     people,
     rocks: quakes ? hazards() : [],
     sealed: false,
-    total: mission.passengers,
     ticksLeft: mission.clock?.ticks ?? 0,
     ...arsenal(mission.patrols),
     armor: specs.maxHealth,
@@ -116,7 +113,7 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
     f.end = impact
     return
   }
-  const pad = [0, f.pickup].findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
+  const pad = [0, f.mission.pickup.x].findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
   const ground = surface(f, f.x)
   if (f.y <= ground && pad >= 0) {
     if (!grounded) {
@@ -151,7 +148,7 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
     f.collective = 0
   } else if (f.y <= ground)
     f.end =
-      f.mission.setting === 'cave' || f.x <= quayEdge || f.x >= shoreline(f.pickup)
+      f.mission.setting === 'cave' || f.x <= quayEdge || f.x >= shoreline(f.mission.pickup.x)
         ? 'Rocky landing'
         : 'Lost at sea'
   if (!f.end) transfer(f, f.y === ground && Math.abs(f.vx) < 1 ? pad : -1)

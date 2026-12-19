@@ -16,9 +16,9 @@ test('altitude reference follows the tide, pads and sloping cave floor', () => {
     cave = initial('high-pass')
   expect(terrainHeight(f, 0)).toBe(f.y)
   expect(terrainHeight(f, 24)).toBe(seaLevel(f))
-  expect(terrainHeight(f, f.pickup)).toBe(0)
+  expect(terrainHeight(f, f.mission.pickup.x)).toBe(0)
   expect(terrainHeight(cave, 32.5)).toBeCloseTo(6.4)
-  expect(terrainHeight(cave, cave.pickup)).toBe(0)
+  expect(terrainHeight(cave, cave.mission.pickup.x)).toBe(0)
 })
 
 test('the chasm is open below the skids on the split gallery route', () => {
@@ -35,7 +35,7 @@ test('the nighttime landing shelf sits inside the shared shaft', () => {
   const route = ({ mission }: Flight) => mission.setting === 'cave' && mission.route
   expect(route(night)).toBe(route(initial('last-light')))
   expect(route(night)).not.toBe(route(initial('high-pass')))
-  expect(terrainHeight(night, night.pickup)).toBe(night.pickupY)
-  expect(terrainHeight(night, night.pickup - 3.5)).toBe(night.pickupY)
-  expect(terrainHeight(night, night.pickup + 3.5)).toBe(night.pickupY)
+  expect(terrainHeight(night, night.mission.pickup.x)).toBe(night.mission.pickup.y)
+  expect(terrainHeight(night, night.mission.pickup.x - 3.5)).toBe(night.mission.pickup.y)
+  expect(terrainHeight(night, night.mission.pickup.x + 3.5)).toBe(night.mission.pickup.y)
 })

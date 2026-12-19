@@ -17,21 +17,21 @@ export function timer(f: Flight) {
 }
 
 export function guide(f: Flight) {
-  const { hud } = f.mission
+  const { hud, pickup } = f.mission
   const home = baseHeight(f.mission)
-  const target = f.aboard === f.specs.capacity || allPickedUp(f) ? 0 : f.pickup,
+  const target = f.aboard === f.specs.capacity || allPickedUp(f) ? 0 : pickup.x,
     delta = target - f.x
   const direction = target ? hud.destination + ' → ' : '← ' + hud.home + ' '
   let text = direction + Math.round(Math.abs(delta) * 10) + ' m'
   if (Math.abs(delta) <= 3.6) {
-    if (f.y > (target ? f.pickupY : home)) text = 'OVER ' + (target ? hud.over : 'BASE')
+    if (f.y > (target ? pickup.y : home)) text = 'OVER ' + (target ? hud.over : 'BASE')
     else text = target ? 'BOARDING' : f.aboard ? 'UNLOADING' : 'AT BASE'
   }
   if (f.y === home && Math.abs(f.x) <= 3.6 && f.aboard) text = 'UNLOADING'
   if (hud.shaft && target && delta < -3.6) text = '← SHAFT ' + Math.round(-delta * 10) + ' m'
   if (hud.shaft && f.x > shaft.left && f.y < 2 && !target) text = '↑ SHAFT'
-  if (hud.shaft && target && Math.abs(delta) <= 3.6 && f.y > f.pickupY)
-    text = '↓ ' + Math.ceil((f.y - f.pickupY) * 10) + ' m'
+  if (hud.shaft && target && Math.abs(delta) <= 3.6 && f.y > pickup.y)
+    text = '↓ ' + Math.ceil((f.y - pickup.y) * 10) + ' m'
   if (f.lossTimer) text = 'CIVILIAN LOST'
   else if (f.blastWarning) text = f.flash ? 'BLAST HIT' : 'BLAST WAVE'
   else if (f.flash) text = 'HIT'
@@ -41,8 +41,8 @@ export function guide(f: Flight) {
 }
 
 export function summary(f: Flight) {
-  const { client, hud } = f.mission
-  const losses = f.total - f.people.length
+  const { client, hud, passengers } = f.mission
+  const losses = passengers - f.people.length
   const part = f.end.split(' · ')[1]
   if (client)
     return f.end === 'Mission complete' ? client.arrived + hud.timer(f.ticksLeft) : client.missed
@@ -50,7 +50,7 @@ export function summary(f: Flight) {
     (part ? 'Impact · ' + part + ' / ' : '') +
     f.saved +
     ' of ' +
-    f.total +
+    passengers +
     ' rescued' +
     (losses ? ' · ' + losses + ' lost' : '')
   )

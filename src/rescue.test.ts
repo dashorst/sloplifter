@@ -19,7 +19,7 @@ test.each([false, true])('a skid casualty still allows a reduced payout, cave=%s
   for (let i = 0; i < 250; i++) step(f, 0, 0)
   expect(f.end).toBe('Mission complete')
   expect(f.saved).toBe(2)
-  expect(reward(f.saved, true, f.total - f.people.length)).toBe(50)
+  expect(reward(f.saved, true, f.mission.passengers - f.people.length)).toBe(50)
 })
 test('late loss reduces the payout for earlier deliveries', () => {
   const f = { ...initial(), saved: 2, exited: 2, ticksLeft: 1 }

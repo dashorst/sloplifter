@@ -14,9 +14,9 @@ test('the landing shelf clips the light and reflects it upward', () => {
   const f = { ...initial('below-the-rim'), x: 40, y: -13, facing: 0 }
   const trace = nightLight()
   const beam = trace(f)
-  expect(beam.distances[center]).toBeCloseTo(beam.y - f.pickupY)
+  expect(beam.distances[center]).toBeCloseTo(beam.y - f.mission.pickup.y)
   for (let i = 0; i < beam.bounce.length; i += 4) {
-    expect(beam.bounce[i + 1]).toBeCloseTo(f.pickupY)
+    expect(beam.bounce[i + 1]).toBeCloseTo(f.mission.pickup.y)
     expect(beam.bounce[i + 3]).toBeGreaterThan(0)
   }
   f.armor = 0

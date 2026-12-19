@@ -11,8 +11,9 @@ export const trees = Array.from({ length: 6 }, (_, i) => ({
 }))
 
 // Skyline in the flight plane, measured from the level of the skids.
-function obstacle(x: number, y: number, { mission, pickup }: Flight) {
-  const cave = mission.setting === 'cave'
+function obstacle(x: number, y: number, { mission }: Flight) {
+  const cave = mission.setting === 'cave',
+    pickup = mission.pickup.x
   const dx = Math.abs(x - (cave ? lookoutX : lighthouse))
   if (
     (cave || mission.lighthouse) &&

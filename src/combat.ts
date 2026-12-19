@@ -132,7 +132,10 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
       }
     } else {
       // Check the whole tick so a fast round cannot skip a narrow target.
-      if (Math.min(oldY, s.y) <= f.pickupY + 1.25 && Math.max(oldY, s.y) >= f.pickupY) {
+      if (
+        Math.min(oldY, s.y) <= f.mission.pickup.y + 1.25 &&
+        Math.max(oldY, s.y) >= f.mission.pickup.y
+      ) {
         const victim = f.people.findIndex(
           ({ x }, i) =>
             i >= f.aboard + f.exited &&
@@ -160,7 +163,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
         return false
       }
     }
-    return s.y >= surface(f, s.x) && s.y < 18 && s.x > -6 && s.x < f.pickup + 6
+    return s.y >= surface(f, s.x) && s.y < 18 && s.x > -6 && s.x < f.mission.pickup.x + 6
   })
   if (jet.active && Math.abs(jet.x - f.x) < 2.8 && Math.abs(jet.y - f.y - 1) < 1.4) {
     f.end = 'Midair collision'
@@ -193,7 +196,7 @@ function flyBomb(f: Flight, b: Shot, dt: number) {
     jet.destroyed = true
   }
   const victim = f.people.findIndex(
-    (person, i) => i >= f.exited + f.aboard && near(person.x, f.pickupY + 0.6),
+    (person, i) => i >= f.exited + f.aboard && near(person.x, f.mission.pickup.y + 0.6),
   )
   if (victim >= 0) loseCivilian(f, victim)
   f.bursts.push({ x, y, life: 0.55 })

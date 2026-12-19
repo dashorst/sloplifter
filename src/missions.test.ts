@@ -113,7 +113,7 @@ test('nightfall ends Last Light even when the last tourist is aboard', () => {
 test('Below the Rim is reachable with the starter light and a single seat', () => {
   const f = initial('below-the-rim')
   expect(f.specs.lightRange).toBe(6)
-  expect(f.pickupY).toBe(-16)
+  expect(f.mission.pickup.y).toBe(-16)
   expect(f.rocks).toHaveLength(0)
   function fly(n: number, x = 0, y = 0, front = false) {
     for (let i = 0; i < n && !f.end; i++) step(f, x, y, false, false, front)
@@ -128,12 +128,12 @@ test('Below the Rim is reachable with the starter light and a single seat', () =
     fly(224, 0, -1, true)
     fly(26, 0, 1, true)
     fly(60, 0, 0, true)
-    for (let i = 0; i < 7 && f.y > f.pickupY; i++) {
+    for (let i = 0; i < 7 && f.y > f.mission.pickup.y; i++) {
       fly(3, 0, -1, true)
       fly(30, 0, 0, true)
     }
     fly(120)
-    expect(f.y).toBe(f.pickupY)
+    expect(f.y).toBe(f.mission.pickup.y)
     expect(f.aboard).toBe(1)
     fly(200, 0, 1, true)
     fly(90)

@@ -114,7 +114,7 @@ function ferry(): Pilot {
     const grounded = f.y === surface(f, f.x) && f.vy === 0
     if (leg === 'board' && (f.aboard === f.specs.capacity || allPickedUp(f))) leg = 'back'
     if (leg === 'unload' && !f.aboard) leg = 'out'
-    const target = leg === 'out' || leg === 'board' ? f.pickup - 1.2 : 0
+    const target = leg === 'out' || leg === 'board' ? f.mission.pickup.x - 1.2 : 0
     const dx = target - f.x
     const near = Math.abs(dx) < 0.6 && Math.abs(f.vx) < 0.3
     if (grounded && near) {

@@ -70,7 +70,7 @@ test('a low return approach strikes the seawall', () => {
 test('all cabins see the same two-minute tide', () => {
   for (const specs of [loadout(['armor']), loadout(), loadout(['seats', 'seat3'])]) {
     const f = initial('rising-tide', specs)
-    expect(f.pickup).toBe(72)
+    expect(f.mission.pickup.x).toBe(72)
     expect(f.ticksLeft / 60).toBe(120)
     expect(seaLevel(f)).toBe(-2.5)
     f.ticksLeft = 3600

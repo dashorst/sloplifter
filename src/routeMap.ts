@@ -67,7 +67,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
     for (let i = Math.max(0, Math.ceil(x(left))); i < Math.min(w, x(right)); i++) {
       const pos = (i * span) / w - 14
       const level = y(terrainHeight(f, pos))
-      const sea = m.setting !== 'cave' && pos > quayEdge && pos < shoreline(f.pickup)
+      const sea = m.setting !== 'cave' && pos > quayEdge && pos < shoreline(m.pickup.x)
       ctx.fillStyle = sea ? '#216995' : '#407775'
       ctx.fillRect(i, level, 1, h)
       ctx.fillStyle = sea ? '#62ceff' : '#83d6be'
@@ -82,10 +82,10 @@ export function routeMap(canvas: HTMLCanvasElement) {
       ctx.fill()
     } else {
       if (m.lighthouse) ctx.fillRect(x(lighthouse) - 5, y(10), 10, 70)
-      ctx.fillRect(x(f.pickup + cottage) - 9, y(3), 18, 30)
+      ctx.fillRect(x(m.pickup.x + cottage) - 9, y(3), 18, 30)
     }
     ctx.fillStyle = '#ffdc70'
-    for (const pad of [0, f.pickup])
+    for (const pad of [0, m.pickup.x])
       ctx.fillRect(x(pad - 3.6), y(terrainHeight(f, pad)) - 5, x(3.6) - x(-3.6), 6)
     ctx.restore()
     if (beam) {
@@ -98,7 +98,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
         const px = beam.x + d * Math.cos(a),
           py = beam.y + d * Math.sin(a)
         if (px < 15) continue
-        marks.fillStyle = Math.abs(py - f.pickupY) < 0.01 ? '#ffdc70' : '#83d6be'
+        marks.fillStyle = Math.abs(py - m.pickup.y) < 0.01 ? '#ffdc70' : '#83d6be'
         marks.fillRect(x(px) - 1.5, y(py) - 1.5, 3, 3)
       }
       ctx.drawImage(surveyed, 0, 0)

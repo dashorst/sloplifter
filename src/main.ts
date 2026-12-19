@@ -39,7 +39,7 @@ const people = islanders.map(() => person())
 world.add(heli.body, base, house, ...people.map(p => p.body))
 let f = initial(),
   mode = 'intro',
-  muted = true
+  muted = false
 let width = 0,
   height = 0
 function backdrop() {
@@ -70,10 +70,10 @@ window.addEventListener('resize', resize)
 
 let sound: ReturnType<typeof createSound> | undefined
 function volume() {
+  if (!muted && mode === 'fly') sound ??= createSound(new AudioContext())
   sound?.setMode(!muted && mode !== 'pause', mode === 'fly')
 }
 el('sound').onclick = () => {
-  sound ??= createSound(new AudioContext())
   muted = !muted
   el('sound').textContent = muted ? 'Sound off' : 'Sound on'
   volume()
@@ -134,6 +134,10 @@ const key = (e: KeyboardEvent) =>
 window.onkeydown = e => {
   if (e.repeat) return
   const k = key(e)
+  if (k === 'm' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    el('sound').click()
+    return
+  }
   if (mode === 'fly' && k === ' ') e.preventDefault()
   if (k === 'p' && mode === 'fly') change('pause')
   else if (k === 'p' && mode === 'pause') start()

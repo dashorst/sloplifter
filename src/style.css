@@ -193,3 +193,8 @@ section [data-key="f"] {
     margin-right: auto;
   }
 }
+@media (pointer: fine) and (min-width: 800px) {
+  #sound::after {
+    content: " (M)";
+  }
+}

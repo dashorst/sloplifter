@@ -63,7 +63,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
       ctx.lineTo(x(107), 0)
       ctx.fill()
     } else {
-      ctx.fillRect(x(lighthouse) - 5, y(10), 10, 70)
+      if (!f.daisy) ctx.fillRect(x(lighthouse) - 5, y(10), 10, 70)
       ctx.fillRect(x(f.pickup + cottage) - 9, y(3), 18, 30)
     }
     ctx.fillStyle = '#ffdc70'

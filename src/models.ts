@@ -56,10 +56,29 @@ export function helicopter() {
   add(body, white, -4, 1.88, 0.33, 0.23, 0.23, 0.15, round)
   return { body, rotor, tail }
 }
+export function lighthouseModel() {
+  const g = new T.Group()
+  for (let i = 0; i < 5; i++)
+    add(
+      g,
+      i % 2 ? red : white,
+      lighthouse,
+      0.56 + i * 1.1,
+      -2,
+      1.4 - i * 0.1,
+      1.1,
+      1,
+      new T.CylinderGeometry(0.45, 0.5, 1, 10),
+    )
+  add(g, ink, lighthouse, 5.55, -2, 1.7, 0.2, 1.6)
+  add(g, gold, lighthouse, 6, -2, 0.94, 0.8, 1)
+  add(g, red, lighthouse, 6.68, -2, 1.8, 0.65, 1.7, new T.ConeGeometry(0.5, 1, 8))
+  return g
+}
 export function island(home: boolean, shelter = false, alpine = false) {
   const g = new T.Group(),
     s = home ? -1 : 1
-  const tower = alpine ? lookoutX : lighthouse
+  const tower = lookoutX
   if (!home || alpine) add(g, 0x25394a, 0, -1.85, -1, 14, 3.3, 6, new T.DodecahedronGeometry(0.5))
   add(g, 0x344653, 0, -0.55, -1, 10, 1, 4)
   const face = home && !alpine ? 1.72 : 1.5
@@ -102,23 +121,7 @@ export function island(home: boolean, shelter = false, alpine = false) {
     add(g, gold, tower, 5.55, -1.3, 1.29, 0.62, 0.12)
     add(g, ink, tower, 5.55, -1.2, 0.1, 0.7, 0.1)
     add(g, white, tower, 6.45, -2, 2.4, 0.84, 2.4, new T.ConeGeometry(0.5, 1, 4))
-  } else if (home) {
-    for (let i = 0; i < 5; i++)
-      add(
-        g,
-        i % 2 ? red : white,
-        tower,
-        0.56 + i * 1.1,
-        -2,
-        1.4 - i * 0.1,
-        1.1,
-        1,
-        new T.CylinderGeometry(0.45, 0.5, 1, 10),
-      )
-    add(g, ink, tower, 5.55, -2, 1.7, 0.2, 1.6)
-    add(g, gold, tower, 6, -2, 0.94, 0.8, 1)
-    add(g, red, tower, 6.68, -2, 1.8, 0.65, 1.7, new T.ConeGeometry(0.5, 1, 8))
-  } else {
+  } else if (!home) {
     add(g, white, cottage, 1, -2, 3, 2, 2)
     add(g, red, cottage, 2.5, -2, 4, 1.4, 3, new T.ConeGeometry(0.5, 1, 4))
     add(g, ink, cottage, 0.75, -0.98, 0.8, 1.5, 0.1)

@@ -54,3 +54,15 @@ test.each([1, 2])('Daisy must reach the door strictly before closing, %i ticks l
   expect(f.end).toBe(ticksLeft === 1 ? 'Shops closed' : 'Mission complete')
   expect(f.saved).toBe(ticksLeft === 1 ? 0 : 1)
 })
+
+test('only Rising Tide has a lighthouse blocking low flights over the quay', () => {
+  for (const mission of ['daisy', 'rising-tide'] as const) {
+    const f = initial(mission)
+    f.y += 1
+    for (let i = 0; i < 180 && !f.end; i++) step(f, 1, 0)
+    if (f.daisy) {
+      expect(f.end).toBe('')
+      expect(f.x).toBeGreaterThan(12)
+    } else expect(f.end).toContain('Lighthouse')
+  }
+})

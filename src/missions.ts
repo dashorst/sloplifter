@@ -9,8 +9,7 @@ export const briefings = {
     name: 'Driving Miss Daisy',
     story:
       'Miss Daisy is waiting on the island. The city shops close at 17:30, and she still has shopping to do.',
-    objective:
-      'Fly over the lighthouse, pick her up and get her to the shop door before closing time.',
+    objective: 'Pick her up on the island and get her to the shop door before closing time.',
   },
   'rising-tide': {
     name: 'Rising Tide',

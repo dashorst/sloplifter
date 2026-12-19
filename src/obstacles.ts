@@ -11,13 +11,14 @@ export const trees = Array.from({ length: 6 }, (_, i) => ({
 }))
 
 // Skyline in the flight plane, measured from the level of the skids.
-function obstacle(x: number, y: number, cave: boolean, pickup: number) {
+function obstacle(x: number, y: number, { cave, daisy, pickup }: Flight) {
   const dx = Math.abs(x - (cave ? lookoutX : lighthouse))
   if (
-    (dx < 0.7 && y <= 5.55) ||
-    (dx < 0.85 && y >= 5.45 && y <= 5.65) ||
-    (dx < 0.47 && y <= 6.05) ||
-    (dx < 0.9 && y >= 6.35 && y <= 7.005 - (dx * 0.65) / 0.9)
+    !daisy &&
+    ((dx < 0.7 && y <= 5.55) ||
+      (dx < 0.85 && y >= 5.45 && y <= 5.65) ||
+      (dx < 0.47 && y <= 6.05) ||
+      (dx < 0.9 && y >= 6.35 && y <= 7.005 - (dx * 0.65) / 0.9))
   )
     return 'Lighthouse'
   const house = Math.abs(x - pickup - cottage)
@@ -48,7 +49,7 @@ export function collision(f: Flight) {
     const hit =
       f.cave && px > 0
         ? rock(px, py)
-        : obstacle(px, px <= quayEdge ? py - baseHeight(f.cave) : py, f.cave, f.pickup)
+        : obstacle(px, px <= quayEdge ? py - baseHeight(f.cave) : py, f)
     if (hit) return (f.cave && hit === 'Lighthouse' ? 'Lookout' : hit) + ' · ' + part
   }
   // Check the swept rotor discs independently of blade animation speed.

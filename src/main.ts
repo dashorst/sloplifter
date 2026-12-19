@@ -23,7 +23,7 @@ import { battlefield, damageSmoke, surf, searchlight } from './effects'
 import './style.css'
 import * as T from 'three'
 import { civilianCounts, initial, step, dt } from './game'
-import { helicopter, island, person, buoy, storefront } from './models'
+import { helicopter, island, person, buoy, storefront, lighthouseModel } from './models'
 import { paint, alpine } from './sky'
 const el = (id: string) => document.getElementById(id)!
 const updateDials = instruments(el('instruments'))
@@ -52,7 +52,8 @@ const heli = helicopter(),
 const city = harbor(),
   birds = gulls()
 const shops = storefront()
-base.add(city, shops)
+const beacon = lighthouseModel()
+base.add(city, shops, beacon)
 world.add(birds.flock)
 
 const lookout = island(true, false, true),
@@ -378,6 +379,7 @@ function frame(now: number) {
   base.position.y = baseHeight(false)
   base.visible = !f.cave && !intro
   shops.visible = f.daisy
+  beacon.visible = f.mission === 'rising-tide'
   birds.flock.visible = !f.cave
   lookout.visible = f.cave
   house.position.x = f.pickup

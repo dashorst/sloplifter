@@ -37,7 +37,8 @@ The helicopter starts with one passenger seat. Seats two, three and four cost 40
 
 Each mission pays only the increase over your best previous reward. Repairs still apply on every flight.
 
-Run `npm test` for the flight simulation. Build with `npm run build` and serve
+Run `npm run check` to lint and verify formatting with Biome, and `npm run format`
+to apply the formatting. Run `npm test` for the flight simulation. Build with `npm run build` and serve
 `dist/` over HTTP with `npm run preview`. With preview running on port 4173,
 run `npx playwright install chromium webkit` and `node smoke.mjs` to check
 startup, keyboard flight and pause. Real Safari and iOS touch testing remain open.

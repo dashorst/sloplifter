@@ -1,5 +1,5 @@
 import { quayEdge, shoreline } from './coast'
-import { floorAt } from './cave'
+import { floorAt, shaft } from './cave'
 import { allPickedUp, loseCivilian } from './rescue'
 import type { Flight } from './game'
 
@@ -21,7 +21,13 @@ export function advanceTide(f: Flight) {
 export const baseHeight = (cave: boolean) => (cave ? 0 : 3)
 export const seaLevel = (f: Flight) => (f.daisy ? -2.5 : 1.25 - (3.75 * f.ticksLeft) / tideTicks)
 export function surface(f: Flight, x: number) {
-  if (f.cave) return f.dusk && x > 34 && x < 47 ? floorAt(f.route, x) : 0
+  if (f.cave) {
+    if ((f.dusk || f.night) && x > shaft.left && x < shaft.right) {
+      if (f.night && Math.abs(x - shaft.pad) <= 3.6) return shaft.level
+      return floorAt(f.route, x)
+    }
+    return 0
+  }
   if (x <= quayEdge) return baseHeight(false)
   if (x >= shoreline(f.pickup) || f.tanks.some(t => Math.abs(t.center - x) <= 5)) return 0
   return seaLevel(f)

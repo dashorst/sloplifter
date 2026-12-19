@@ -229,3 +229,14 @@ test('passenger seats cost 400, 800 and 800 in sequence, with free refits', () =
   expect(loadout(p.active).capacity).toBe(4)
   expect(loadout([...p.active, 'armor']).capacity).toBe(3)
 })
+
+test('the standard cabin light upgrades to a floodlight and can be restored', () => {
+  const p = fresh()
+  p.credits = 150
+  expect(loadout().lightRange).toBe(6)
+  equip(p, 'light')
+  expect(p.credits).toBe(0)
+  expect(loadout(p.active).lightRange).toBe(15)
+  equip(p, 'light')
+  expect(loadout(p.active).lightRange).toBe(6)
+})

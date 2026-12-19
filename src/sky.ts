@@ -60,19 +60,24 @@ export function paint(canvas: HTMLCanvasElement) {
 }
 
 // A continuous alpine panorama, painted only on mission changes and resize.
-export function alpine(canvas: HTMLCanvasElement) {
+export function alpine(canvas: HTMLCanvasElement, night = false) {
   const w = innerWidth,
     h = innerHeight
   canvas.width = w
   canvas.height = h
   const c = canvas.getContext('2d')!
   const sky = c.createLinearGradient(0, 0, 0, h * 0.68)
-  sky.addColorStop(0, '#366896')
-  sky.addColorStop(0.6, '#a5d6e0')
-  sky.addColorStop(1, '#ffdeae')
+  sky.addColorStop(0, night ? '#080d2c' : '#366896')
+  sky.addColorStop(0.6, night ? '#233767' : '#a5d6e0')
+  sky.addColorStop(1, night ? '#745c83' : '#ffdeae')
   c.fillStyle = sky
   c.fillRect(0, 0, w, h)
-  c.fillStyle = '#fff4c9'
+  if (night) {
+    c.fillStyle = '#e3f2ff'
+    for (let i = 0; i < 180; i++)
+      c.fillRect((((i * 137.53) % 101) / 101) * w, (((i * 17.39) % 97) / 97) * h * 0.45, 1.5, 1.5)
+  }
+  c.fillStyle = night ? '#e7f5ff' : '#fff4c9'
   c.beginPath()
   c.arc(w * 0.33, h * 0.24, h * 0.076, 0, Math.PI * 2)
   c.fill()

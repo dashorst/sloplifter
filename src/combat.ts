@@ -132,7 +132,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
       }
     } else {
       // Check the whole tick so a fast round cannot skip a narrow target.
-      if (Math.min(oldY, s.y) <= 1.25 && Math.max(oldY, s.y) >= 0) {
+      if (Math.min(oldY, s.y) <= f.pickupY + 1.25 && Math.max(oldY, s.y) >= f.pickupY) {
         const victim = f.people.findIndex(
           ({ x }, i) =>
             i >= f.aboard + f.exited &&
@@ -190,7 +190,9 @@ function flyBomb(f: Flight, b: Shot, dt: number) {
     jet.active = false
     jet.destroyed = true
   }
-  const victim = f.people.findIndex((person, i) => i >= f.exited + f.aboard && near(person.x, 0.6))
+  const victim = f.people.findIndex(
+    (person, i) => i >= f.exited + f.aboard && near(person.x, f.pickupY + 0.6),
+  )
   if (victim >= 0) loseCivilian(f, victim)
   f.bursts.push({ x, y, life: 0.55 })
   f.cues.push('explosion')

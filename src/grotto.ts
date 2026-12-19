@@ -2,7 +2,7 @@ import { daylightTicks } from './missions'
 import type { Flight } from './game'
 import { entrance, hazards } from './quake'
 import * as T from 'three'
-import { passage, ridge } from './cave'
+import { passage, ridge, shaft } from './cave'
 
 export function grotto(route = passage) {
   const end = route[route.length - 1][0]
@@ -14,6 +14,22 @@ export function grotto(route = passage) {
     mesh.position.z = z
     group.add(mesh)
   }
+  if (dusk) {
+    // Make the near wall of the lower gallery legible in the landing light.
+    for (let i = 0; i < 8; i++) {
+      const x = 29 + i * 3
+      slab(
+        [
+          [x, -20],
+          [x + 0.6, -11 + (i % 3)],
+          [x + 2, -5 - ((i * 7) % 5)],
+          [x + 4, -20],
+        ],
+        i % 2 ? 0x344256 : 0x263244,
+        -7,
+      )
+    }
+  }
   // The dark recess starts behind the lip of the mountain.
   slab(
     [
@@ -24,8 +40,8 @@ export function grotto(route = passage) {
       [26, 14],
       [30, 24],
       [110, 24],
-      [110, -8],
-      [14, -8],
+      [110, -38],
+      [14, -38],
     ],
     0x183e53,
     -8,
@@ -68,8 +84,8 @@ export function grotto(route = passage) {
   if (dusk) {
     // Splintered planks hang from the two severed ends of the footbridge.
     for (const [lip, y, side] of [
-      [34, 1.6, 1],
-      [47, 1.2, -1],
+      [shaft.left, 1.3, 1],
+      [shaft.right, 1.4, -1],
     ]) {
       const deck = new T.Group()
       deck.position.set(lip, y, -1.1)
@@ -99,21 +115,21 @@ export function grotto(route = passage) {
   for (const edge of [1, 2]) {
     const sign = edge === 1 ? -1 : 1
     const line = route.filter(p => edge === 1 || p[0] >= 15).map(p => [p[0], p[edge]])
-    if (edge === 1) slab([...line, [end, -12], [5, -12]], 0x0b1a2e, -2)
+    if (edge === 1) slab([...line, [end, -38], [5, -38]], 0x0b1a2e, -2)
     else slab([...line, [end, 26], ...ridge.slice(1).reverse()], 0x14283c, -2)
     for (let i = 1; i < line.length; i++) {
       const [x, y] = line[i - 1],
         [u, v] = line[i]
       const tip = [(x + u) / 2, (y + v) / 2 + sign * (3 + (i % 3))]
       if (edge === 2 && x < 22) continue
-      if (dusk && edge === 1 && x >= 34 && x < 47) {
+      if (dusk && edge === 1 && x >= shaft.left && x < shaft.right) {
         // Keep the broken edges vertical so facets cannot bridge the chasm.
         slab(
           [
             [x, y],
             [u, v],
-            [u, -11],
-            [x, -11],
+            [u, -38],
+            [x, -38],
           ],
           0x241d35,
           -1.6,
@@ -256,6 +272,7 @@ export function rockfalls(world: T.Scene) {
 export function lastLight(world: T.Scene) {
   const uniforms = {
     day: { value: 1 },
+    power: { value: 0 },
     lamp: { value: new T.Vector2() },
     facing: { value: 0 },
   }
@@ -273,18 +290,22 @@ export function lastLight(world: T.Scene) {
     fragmentShader: `
    varying vec2 point;
    uniform float day;
+   uniform float power;
    uniform vec2 lamp;
    uniform float facing;
    void main(){
     float depth=smoothstep(12.,56.,point.x);
-    float hollow=smoothstep(33.,36.,point.x)*(1.-smoothstep(45.,48.,point.x));
-    float abyss=hollow*(1.-smoothstep(-4.,2.,point.y));
+    float abyss=1.-smoothstep(-5.,1.,point.y);
     float fade=mix(.48,.08,day)+depth*mix(.34,.42,day);
     vec2 delta=point-lamp;
-    float reach=delta.x*facing;
-    float cone=smoothstep(0.,2.,reach)*(1.-smoothstep(6.,15.,reach))
-      *(1.-smoothstep(.1,.45,abs(delta.y+.23*reach)/max(1.,reach)));
-    fade=min(.96,fade+.5*abyss)*(1.-.85*cone);
+    vec2 axis=normalize(vec2(facing,-.95+.56*abs(facing)));
+    float reach=dot(delta,axis);
+    float across=abs(dot(delta,vec2(-axis.y,axis.x)));
+    float cone=smoothstep(0.,1.,reach)*(1.-smoothstep(.45,1.,reach/max(.1,power)))
+      *(1.-smoothstep(.15,.38+power*.018,across/max(1.,reach)));
+    float pool=1.-smoothstep(.1,1.,length(delta+vec2(facing,0.))/max(.1,power*.46));
+    float light=power>0.?max(cone,.75*pool):0.;
+    fade=min(.85,fade+.10*abyss)*(1.-.94*light);
     float beamY=6.-.15*(point.x-15.);
     float shaft=smoothstep(12.,16.,point.x)*(1.-smoothstep(16.,46.,point.x))
       *(1.-smoothstep(.2,3.1,abs(point.y-beamY)));
@@ -297,10 +318,11 @@ export function lastLight(world: T.Scene) {
   veil.renderOrder = -1
   world.add(veil)
   return (f: Flight) => {
-    veil.visible = f.dusk
-    if (!f.dusk) return
+    veil.visible = f.dusk || f.night
+    if (!veil.visible) return
     uniforms.day.value = f.ticksLeft / daylightTicks
     uniforms.lamp.value.set(f.x + 1.5 * f.facing, f.y + 0.7)
-    uniforms.facing.value = f.specs.light && f.armor > 0 ? f.facing : 0
+    uniforms.facing.value = f.facing
+    uniforms.power.value = f.armor ? f.specs.lightRange : 0
   }
 }

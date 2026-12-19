@@ -1,7 +1,13 @@
 import { collapseSeconds } from './quake'
 import { tideTicks } from './tide'
 
-export const missionIds = ['daisy', 'rising-tide', 'last-light', 'high-pass'] as const
+export const missionIds = [
+  'daisy',
+  'rising-tide',
+  'last-light',
+  'below-the-rim',
+  'high-pass',
+] as const
 export type MissionId = (typeof missionIds)[number]
 export const daylightTicks = 120 * 60
 export const shoppingTicks = 90 * 60
@@ -25,6 +31,13 @@ export const briefings = {
     story:
       'A deep chasm cuts three tourists off from the cave entrance. Only a sliver of daylight reaches the far side.',
     objective: 'Bring all three to the lookout before darkness falls in two minutes.',
+  },
+  'below-the-rim': {
+    name: 'Below the Rim',
+    story:
+      'Two more tourists were left behind in the same cave. It’s dark now. Their signal is coming from a ledge 160 metres below the broken bridge.',
+    objective:
+      'Use your light to descend through the gap. Bring both tourists back to the lookout.',
   },
   'high-pass': {
     name: 'High Pass',

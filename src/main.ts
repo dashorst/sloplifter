@@ -2,7 +2,7 @@ import { harbor, gulls } from './harbor'
 import { quayEdge, shoreline } from './coast'
 import { wreckage } from './wreck'
 import { intensity } from './quake'
-import { gallery } from './cave'
+import { gallery, shaft } from './cave'
 import { instruments } from './instruments'
 import { allPickedUp } from './rescue'
 import { hangar } from './hangar'
@@ -82,7 +82,7 @@ let width = 0,
   height = 0
 function backdrop() {
   const draw = f.cave ? alpine : paint
-  draw(el('sky') as HTMLCanvasElement)
+  draw(el('sky') as HTMLCanvasElement, f.night)
   document.querySelector('strong')!.textContent = f.daisy
     ? '///  CITY FLIGHTS'
     : f.cave
@@ -159,10 +159,11 @@ function change(next: string) {
   el('hangar').hidden = flying || next === 'pause' || next === 'crash'
   el('health').hidden = briefingOpen || next === 'end'
   el('objective').hidden = !briefingOpen
-  el('tide').hidden = !flying || (f.cave ? f.sealed : !f.daisy && allPickedUp(f))
+  el('tide').hidden = !flying || (f.cave ? f.sealed || f.night : !f.daisy && allPickedUp(f))
   el('missions').hidden = next !== 'end'
   document.querySelector('small')!.textContent =
     numberOf(f.mission) + ' / ' + briefings[f.mission].name.toUpperCase()
+  el('front').hidden = !f.cave
   el('pause').hidden = document.querySelector('section')!.hidden = !flying
   if (next === 'crash') return
   if (!flying) {
@@ -299,6 +300,7 @@ function frame(now: number) {
         pressed('w') - pressed('s'),
         keys.has(' '),
         keys.has('f'),
+        f.cave && keys.has('v'),
       )
       // Reserve the repair bill as damage occurs so restarting or reloading cannot erase it.
       if (f.armor < healthBefore) shop.adjustCredits(-repairCost(healthBefore, f.armor))
@@ -313,27 +315,41 @@ function frame(now: number) {
 
     sound?.fly(f.vx, f.vy)
     const seconds = Math.ceil(f.ticksLeft / 60)
-    el('tide').hidden = mode !== 'fly' || (f.cave ? f.sealed : !f.daisy && allPickedUp(f))
-    el('tide').textContent = f.daisy
-      ? shoppingClock(f.ticksLeft)
-      : (f.dusk ? 'DUSK  ' : f.cave ? 'COLLAPSE  ' : 'RISING TIDE  ') +
-        Math.floor(seconds / 60) +
-        ':' +
-        String(seconds % 60).padStart(2, '0')
+    el('tide').hidden =
+      mode !== 'fly' || (f.cave ? f.sealed || f.night : !f.daisy && allPickedUp(f))
+    el('tide').textContent = f.night
+      ? ''
+      : f.daisy
+        ? shoppingClock(f.ticksLeft)
+        : (f.dusk ? 'DUSK  ' : f.cave ? 'COLLAPSE  ' : 'RISING TIDE  ') +
+          Math.floor(seconds / 60) +
+          ':' +
+          String(seconds % 60).padStart(2, '0')
     el('tide').classList.toggle('urgent', seconds <= 10)
     const home = baseHeight(f.cave)
     const target = f.aboard === f.specs.capacity || allPickedUp(f) ? 0 : f.pickup,
       delta = target - f.x
-    const destination = f.daisy ? 'DAISY → ' : f.cave ? 'CAVE → ' : 'BEACH → '
+    const destination = f.night
+      ? 'SHAFT → '
+      : f.daisy
+        ? 'DAISY → '
+        : f.cave
+          ? 'CAVE → '
+          : 'BEACH → '
     const guide = el('guide')
     const direction = target ? destination : f.daisy ? '← SHOPS ' : '← BASE '
     guide.textContent = direction + Math.round(Math.abs(delta) * 10) + ' m'
     if (Math.abs(delta) <= 3.6) {
-      if (f.y > (target ? 0 : home))
+      if (f.y > (target ? f.pickupY : home))
         guide.textContent = 'OVER ' + (target ? (f.cave ? 'CAVE' : 'BEACH') : 'BASE')
       else guide.textContent = target ? 'BOARDING' : f.aboard ? 'UNLOADING' : 'AT BASE'
     }
     if (f.y === home && Math.abs(f.x) <= 3.6 && f.aboard) guide.textContent = 'UNLOADING'
+    if (f.night && target && delta < -3.6)
+      guide.textContent = '← SHAFT ' + Math.round(-delta * 10) + ' m'
+    if (f.night && f.x > shaft.left && f.y < 2 && !target) guide.textContent = '↑ SHAFT'
+    if (f.night && target && Math.abs(delta) <= 3.6 && f.y > f.pickupY)
+      guide.textContent = '↓ ' + Math.ceil((f.y - f.pickupY) * 10) + ' m'
     if (f.lossTimer) guide.textContent = 'CIVILIAN LOST'
     else if (f.blastWarning) guide.textContent = f.flash ? 'BLAST HIT' : 'BLAST WAVE'
     else if (f.flash) guide.textContent = 'HIT'
@@ -386,11 +402,15 @@ function frame(now: number) {
   house.position.x = f.pickup
   house.visible = !intro && !f.cave
   cave.visible = f.mission === 'high-pass'
-  twilight.visible = f.dusk
+  twilight.visible = f.dusk || f.night
   shelter.visible = f.cave
-  shelter.position.x = f.pickup
+  shelter.position.set(f.pickup, f.pickupY, 0)
   drawDusk(f)
-  sun.intensity = f.dusk ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32)) : 2.4
+  sun.intensity = f.night
+    ? 0.65
+    : f.dusk
+      ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32))
+      : 2.4
   buoys.forEach((b, i) => {
     b.visible = !intro && !f.cave && quayEdge + 11 * (i + 1) < shoreline(f.pickup)
     b.position.set(quayEdge + 11 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)
@@ -405,7 +425,7 @@ function frame(now: number) {
     p.body.visible = !intro && (i < f.exited || waiting)
     p.body.position.set(person.x, 0, 1.8 + i * 0.04)
     p.pose(person.stride, person.walking, waiting)
-    if (!waiting) p.body.position.y += baseHeight(f.cave)
+    p.body.position.y += waiting ? f.pickupY : baseHeight(f.cave)
   })
   // Keep both the cabin and the walkers in frame on narrow screens.
   const escort = f.exited > 0 && f.y === baseHeight(f.cave) && Math.abs(f.x) <= 3.6
@@ -415,11 +435,9 @@ function frame(now: number) {
     : escort
       ? 0
       : Math.min(width * 0.21, Math.max(0, 10 - width / 2)) * f.facing
-  camera.position.set(
-    intro ? 0 : f.x + lookAhead - Math.min(width * 0.28, focus),
-    6 + Math.max(0, f.y - 8) * 0.29,
-    50,
-  )
+  const shaftView = f.night || f.dusk ? Math.max(0, Math.min(1, (f.x - 25) / 8, (55 - f.x) / 8)) : 0
+  const cameraY = 6 + Math.max(0, f.y - 8) * 0.29 + Math.min(0, f.y) - shaftView * 2.6
+  camera.position.set(intro ? 0 : f.x + lookAhead - Math.min(width * 0.28, focus), cameraY, 50)
   if (f.shake && !f.sealed) {
     const amplitude = (0.075 + 0.19 * intensity(f.ticksLeft)) * Math.min(1, f.shake / 15)
     camera.position.x += amplitude * Math.sin(f.shake * 0.82)

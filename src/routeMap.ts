@@ -1,4 +1,5 @@
 import { quayEdge, shoreline, lighthouse } from './coast'
+import { galleryPickup } from './cave'
 import type { Flight } from './game'
 import { terrainHeight } from './tide'
 import { cottage } from './obstacles'
@@ -31,22 +32,32 @@ export function routeMap(canvas: HTMLCanvasElement) {
     markerY = (h / rect.height) * 0.42
   }).observe(canvas)
   const explore = exploration()
+  let current: Flight | undefined
+  let lowest = 0
   return (f: Flight, center: number, width: number) => {
     const { left, right } = explore(f, center, width)
-    const x = (v: number) => ((v + 14) * w) / (f.pickup + 30)
-    const y = (v: number) => h - ((v + 5) * h) / 24
+    if (f !== current) {
+      current = f
+      lowest = 0
+    }
+    lowest = Math.min(lowest, f.y)
+    const span = (f.night ? galleryPickup : f.pickup) + 30
+    const x = (v: number) => ((v + 14) * w) / span
+    const y = (v: number) => (f.night || f.dusk ? h - ((v + 19) * h) / 38 : h - ((v + 5) * h) / 24)
     ctx.fillStyle = '#091e2b'
     ctx.fillRect(0, 0, w, h)
     ctx.fillStyle = '#193643'
     for (let i = 0; i < w; i += 40) for (let j = 0; j < h; j += 40) ctx.fillRect(i, j, 3, 3)
     ctx.save()
     ctx.beginPath()
-    ctx.rect(x(left), 0, x(right) - x(left), h)
+    // Discover the lower shelf only after descending far enough to see it.
+    const bottom = f.dusk || f.night ? Math.min(h, y(lowest - 6)) : h
+    ctx.rect(x(left), 0, x(right) - x(left), bottom)
     ctx.clip()
     ctx.fillStyle = '#15394a'
     ctx.fillRect(0, 0, w, h)
     for (let i = Math.max(0, Math.ceil(x(left))); i < Math.min(w, x(right)); i++) {
-      const pos = (i * (f.pickup + 30)) / w - 14
+      const pos = (i * span) / w - 14
       const level = y(terrainHeight(f, pos))
       const sea = !f.cave && pos > quayEdge && pos < shoreline(f.pickup)
       ctx.fillStyle = sea ? '#216995' : '#407775'

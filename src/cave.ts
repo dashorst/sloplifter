@@ -27,17 +27,20 @@ export const passage = [
 ]
 // Last Light shares the mountain mouth, then opens into a split limestone gallery.
 export const galleryPickup = 60
+export const shaft = { left: 30, right: 51, pad: 40, level: -16 }
 export const gallery = [
   ...passage.slice(0, 6),
   [26, 2, 12],
-  [30, 1.3, 10],
-  [34, 1.6, 11.5],
-  [35, -4, 13],
-  [37, -7, 14],
-  [42, -8, 15],
-  [46, -6, 13],
-  [47, 1.2, 12],
-  [51, 1.4, 10],
+  [shaft.left, 1.3, 10],
+  [31, -5, 11],
+  [32, -12, 12],
+  [33, -15, 13],
+  [35, -17, 14],
+  [45, -17, 15],
+  [48, -14, 13],
+  [49, -8, 12],
+  [50, -4, 11],
+  [shaft.right, 1.4, 10],
   [54, -0.7, 11],
   [galleryPickup, -1, 12],
   [64, -1, 12],

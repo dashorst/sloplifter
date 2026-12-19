@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { interceptor, tank, causeway } from './models'
 import type { Flight } from './game'
+import { terrainHeight } from './tide'
 
 export function battlefield(world: T.Scene) {
   const group = new T.Group()
@@ -203,10 +204,21 @@ export function searchlight(world: T.Scene) {
   const lamp = new T.Mesh(new T.SphereGeometry(0.14), new T.MeshBasicMaterial({ color: 0xfff9bb }))
   world.add(beam, lamp)
   return (f: Flight) => {
-    lamp.visible = beam.visible = f.specs.light && f.armor > 0
+    lamp.visible = f.armor > 0
+    beam.visible = lamp.visible && (f.cave || f.specs.light)
     lamp.position.set(f.x + 1.5 * f.facing, f.y + 0.7, 1.4)
     beam.position.copy(lamp.position)
-    beam.scale.x = f.facing
-    beam.rotation.z = f.bank
+    const angle = Math.atan2(-0.95 + 0.56 * Math.abs(f.facing), f.facing) + f.bank
+    let distance = f.specs.lightRange
+    // Stop the beam at the first floor or landing surface along its axis.
+    for (let d = 0.15; d < distance; d += 0.15) {
+      const x = lamp.position.x + d * Math.cos(angle)
+      if (lamp.position.y + d * Math.sin(angle) <= terrainHeight(f, x)) {
+        distance = d
+        break
+      }
+    }
+    beam.scale.setScalar(distance / 13)
+    beam.rotation.z = angle + 0.19
   }
 }

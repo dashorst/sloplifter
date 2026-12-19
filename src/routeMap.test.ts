@@ -21,11 +21,20 @@ test('altitude reference follows the tide, pads and sloping cave floor', () => {
   expect(terrainHeight(cave, cave.pickup)).toBe(0)
 })
 
-test('the chasm is open below the skids only on the daylight route', () => {
+test('the chasm is open below the skids on the split gallery route', () => {
   const dusk = initial('last-light'),
     quake = initial('high-pass')
   expect(terrainHeight(dusk, 40)).toBeLessThan(-6)
-  expect(terrainHeight(dusk, 34)).toBeGreaterThan(1)
-  expect(terrainHeight(dusk, 47)).toBeGreaterThan(1)
+  expect(terrainHeight(dusk, 30)).toBeGreaterThan(1)
+  expect(terrainHeight(dusk, 51)).toBeGreaterThan(1)
   expect(terrainHeight(quake, 40)).toBeGreaterThan(3)
+})
+
+test('the nighttime landing shelf sits inside the shared shaft', () => {
+  const night = initial('below-the-rim')
+  expect(night.route).toBe(initial('last-light').route)
+  expect(night.route).not.toBe(initial('high-pass').route)
+  expect(terrainHeight(night, night.pickup)).toBe(night.pickupY)
+  expect(terrainHeight(night, night.pickup - 3.5)).toBe(night.pickupY)
+  expect(terrainHeight(night, night.pickup + 3.5)).toBe(night.pickupY)
 })

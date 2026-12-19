@@ -103,7 +103,13 @@ for (const engine of [webkit, chromium]) {
     await page.getByText(/CAVE → 600/).waitFor({ timeout: 3000 })
     await page.locator('#tide').filter({ hasText: 'DUSK' }).waitFor({ timeout: 2000 })
     await page.reload()
-    await page.getByRole('button', { name: '04 · High Pass' }).click()
+    await page.getByRole('button', { name: '04 · Below the Rim' }).click()
+    await page.getByText(/Two more tourists/).waitFor({ timeout: 2000 })
+    await page.click('#start')
+    await page.getByText(/SHAFT → 400/).waitFor({ timeout: 3000 })
+    if (await page.isVisible('#tide')) throw Error('Unexpected night countdown')
+    await page.reload()
+    await page.getByRole('button', { name: '05 · High Pass' }).click()
     await page
       .getByText('Get all three out before the collapse and return them to the lookout.', {
         exact: true,

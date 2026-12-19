@@ -697,3 +697,8 @@ dialog li {
     margin-top: 7px;
   }
 }
+section #front {
+  font-size: 14px;
+  padding: 0;
+  background: #146372dc;
+}

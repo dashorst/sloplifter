@@ -81,7 +81,7 @@ function wander(seed: number): Pilot {
 }
 
 // Fly between the pads, holding the middle of the open air between floor and roof.
-function ferry(): Pilot {
+function ferry(altitude = 12): Pilot {
   let leg: 'out' | 'board' | 'back' | 'unload' = 'out'
   const roofs = new Map<number, number>()
   function roofAt(route: number[][], u: number) {
@@ -125,7 +125,7 @@ function ferry(): Pilot {
     if ((leg === 'board' || leg === 'unload') && !grounded) leg = leg === 'board' ? 'out' : 'back'
     const { floor, roof } = clearance(f, f.x, Math.sign(dx) * 6)
     const ground = terrainHeight(f, target)
-    const cruise = cave ? Math.min(13, roof - 3.4, Math.max(floor + 4, 6)) : 12
+    const cruise = cave ? Math.min(13, roof - 3.4, Math.max(floor + 4, 6)) : altitude
     const goal = near ? ground : Math.abs(dx) < 2.5 ? Math.max(ground + 1, f.y) : cruise
     const gap = goal - f.y
     const want = near && gap > -1.2 ? -0.3 : Math.max(-4, Math.min(4, gap * 1.2))
@@ -217,4 +217,27 @@ test.each(missionIds)(
     ).toMatchSnapshot()
   },
   30000,
+)
+
+test.each(['breakwater', 'crossfire', 'first-contact'] as const)(
+  '%s can be cleared with a stock helicopter above the jet lane',
+  mission => {
+    const high = ferry(14)
+    const { sim } = replay(
+      mission,
+      [],
+      (f, tick) => {
+        const input = high(f, tick)
+        input[3] = f.saucers.some(
+          u =>
+            u.alive &&
+            f.y > u.y + 2 &&
+            Math.abs(u.x - f.x - f.vx * Math.sqrt((f.y + 0.2 - u.y) / 9)) < 0.25,
+        )
+        return input
+      },
+      24000,
+    )
+    expect(sim.end, JSON.stringify(sim)).toBe('Mission complete')
+  },
 )

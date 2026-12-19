@@ -30,7 +30,7 @@ H or the Hangar button opens the hangar and holds the flight and its clock.
 
 A run plays the missions below in order. Completing a mission unlocks the
 next one. Every unlocked mission can be replayed from the briefing and the end
-screen. Completing High Pass wins the campaign.
+screen. Completing First Contact wins the campaign.
 
 You start with three helicopters, shown in the header. A crash destroys one.
 A missed deadline, a flooded beach, a sealed cave or losing every civilian
@@ -41,6 +41,16 @@ costs none, so you can retry. Losing the last helicopter ends the run.
 3. **Last Light** — Cross the chasm and return three tourists to the lookout before daylight fades in two minutes. Past the chasm the cave is pitch dark and only your light shows the way. The floodlight reaches further.
 4. **Below the Rim** — Return at night and descend through the broken bridge to a lower shelf. Bring two more tourists home. Hold V or Face to turn toward the viewer and aim the light down. The standard light reaches 100 metres. The 150-credit floodlight reaches 150 metres.
 5. **High Pass** — Bring three hikers back to the lookout before the cave seals after three minutes.
+
+### Military Service
+
+6. **Breakwater** — Rescue two engineers across a tank-held causeway.
+7. **Crossfire** — Bring three medics past two tanks and a jet that intercepts loaded helicopters. Change altitude to clear its marked lane.
+8. **First Contact** — Extract four radar operators at night. Two alien saucers guard the route alongside the tanks and jet. Violet lines mark a three-shot volley one second before launch.
+
+Return passengers to the airbase. You can evade enemies or destroy them with guns and bombs. Destroyed enemies stay down for the rest of the mission attempt.
+
+### Equipment and rewards
 
 The helicopter starts with one passenger seat. Seats two, three and four cost 400, 800 and 800 credits respectively. Armor uses one seat but always leaves room for one passenger.
 
@@ -83,5 +93,5 @@ Hold Space to fire along the helicopter’s pitch. Press F while airborne to
 drop a bomb. It carries your velocity at release, so lead the target or hover
 for a vertical drop. Touchscreens have Fire and Bomb buttons. Keep the blast
 clear of waiting islanders. A red dotted line shows the locked trajectory.
-Move off it before the tank fires. The three diamonds show remaining armor.
+Move off it before the tank fires. The health gauge shows remaining armor.
 You can also fly past both patrols without engaging them.

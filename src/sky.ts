@@ -1,4 +1,4 @@
-export function paint(canvas: HTMLCanvasElement) {
+export function paint(canvas: HTMLCanvasElement, night = false) {
   const w = innerWidth,
     h = innerHeight
   canvas.width = w
@@ -10,18 +10,23 @@ export function paint(canvas: HTMLCanvasElement) {
     return seed / 2147483647
   }
   const gradient = c.createLinearGradient(0, 0, 0, h)
-  ;['#427d99', '#99ccce', '#ffe2ad', '#ff9874', '#468596', '#16394e', '#0c2032'].forEach(
-    (color, i) => {
-      gradient.addColorStop([0, 0.22, 0.46, 0.66, 0.661, 0.84, 1][i], color)
-    },
-  )
+  const palette = night
+    ? ['#050d28', '#17264c', '#413c72', '#99679c', '#284067', '#152344', '#080c24']
+    : ['#427d99', '#99ccce', '#ffe2ad', '#ff9874', '#468596', '#16394e', '#0c2032']
+  palette.forEach((color, i) => {
+    gradient.addColorStop([0, 0.22, 0.46, 0.66, 0.661, 0.84, 1][i], color)
+  })
   c.fillStyle = gradient
   c.fillRect(0, 0, w, h)
-  c.fillStyle = '#ffefb6'
-  c.shadowColor = '#ffce79'
+  if (night) {
+    c.fillStyle = '#d7eaff'
+    for (let i = 0; i < 180; i++) c.fillRect(rand() * w, rand() * h * 0.55, 1.5, 1.5)
+  }
+  c.fillStyle = night ? '#e2efff' : '#ffefb6'
+  c.shadowColor = night ? '#adcfff' : '#ffce79'
   c.shadowBlur = 65
   c.beginPath()
-  c.arc(w * 0.79, h * 0.43, Math.min(w, h) * 0.15, 0, 7)
+  c.arc(w * 0.79, h * (night ? 0.3 : 0.43), Math.min(w, h) * (night ? 0.072 : 0.15), 0, 7)
   c.fill()
   c.shadowBlur = 0
   for (let j = 0; j < 20; j++) {
@@ -32,7 +37,9 @@ export function paint(canvas: HTMLCanvasElement) {
       c.fillRect(x + rand() * 90, y + rand() * 12, rand() * 130, 1 + rand() * 4)
   }
   for (let layer = 0; layer < 3; layer++) {
-    c.fillStyle = ['#cf8e81', '#966f79', '#47566a'][layer]
+    c.fillStyle = night
+      ? ['#493e68', '#362e58', '#222342'][layer]
+      : ['#cf8e81', '#966f79', '#47566a'][layer]
     c.beginPath()
     c.moveTo(0, h * 0.66)
     for (let x = 0; x < w + 22; x += 20) {
@@ -54,7 +61,11 @@ export function paint(canvas: HTMLCanvasElement) {
   for (let i = 0; i < 900; i++) {
     const t = rand(),
       x = rand()
-    c.fillStyle = Math.abs(x - 0.79) < rand() * 0.14 ? '#ffcd9077' : '#98dddd35'
+    c.fillStyle = night
+      ? '#94baff30'
+      : Math.abs(x - 0.79) < rand() * 0.14
+        ? '#ffcd9077'
+        : '#98dddd35'
     c.fillRect(w * x, h * (0.66 + t * 0.34), rand() * w * 0.055, 1 + t * 2)
   }
 }

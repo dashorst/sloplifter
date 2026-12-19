@@ -64,10 +64,11 @@ const heli = helicopter(),
   base = island(true),
   house = island(false)
 const city = harbor(),
+  airbase = harbor(true),
   birds = gulls()
 const shops = storefront()
 const beacon = lighthouseModel()
-base.add(city, shops, beacon)
+base.add(airbase, city, shops, beacon)
 world.add(birds.flock)
 
 const lookout = island(true, false, true),
@@ -271,7 +272,10 @@ function screenFor(m: Shown): Screen {
     }
     case 'briefing':
       return {
-        kicker: 'MISSION BRIEFING / ' + numberOf(f.mission.id),
+        kicker:
+          (f.mission.military ? f.mission.hud.banner : 'MISSION BRIEFING') +
+          ' / ' +
+          numberOf(f.mission.id),
         title: f.mission.name,
         message: f.mission.story,
         objective: f.mission.objective,
@@ -539,6 +543,8 @@ function frame(now: number) {
   drawSurf(!intro && !cave, level, spin / 23)
   base.position.y = quayHeight
   base.visible = !cave && !intro
+  city.visible = !m.military
+  airbase.visible = !!m.military
   shops.visible = m.setting !== 'cave' && m.shops
   beacon.visible = m.setting !== 'cave' && m.lighthouse
   birds.flock.visible = !cave
@@ -555,7 +561,7 @@ function frame(now: number) {
     m.lighting === 'dusk' ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32)) : 2.4
   sun.intensity = m.lighting === 'night' ? 0.65 : daylight + (0.65 - daylight) * darkness(m, f.x)
   buoys.forEach((b, i) => {
-    b.visible = !intro && !cave && quayEdge + 11 * (i + 1) < shoreline(m.pickup.x)
+    b.visible = !intro && !cave && !m.military && quayEdge + 11 * (i + 1) < shoreline(m.pickup.x)
     b.position.set(quayEdge + 11 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)
   })
   daisy.body.visible = false

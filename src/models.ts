@@ -186,6 +186,32 @@ export function buoy() {
   return b
 }
 
+export function saucer() {
+  const body = new T.Group(),
+    aim = new T.Group()
+  add(body, 0x58efe0, 0, 0.28, 0, 1.7, 1.15, 1.5, round)
+  add(body, 0x543a81, 0, 0, 0, 3.5, 0.84, 2, round)
+  add(body, ink, 0, -0.23, 0, 2.7, 0.56, 1.7, round)
+  const glow = new T.MeshBasicMaterial({ color: 0xe696ff })
+  for (let i = -3; i <= 3; i++) {
+    const lamp = new T.Mesh(round, glow)
+    lamp.position.set(i * 0.45, 0, 1.03)
+    lamp.scale.set(0.25, 0.14, 0.14)
+    body.add(lamp)
+  }
+  const dash = new T.BoxGeometry(0.32, 0.06, 0.06)
+  for (const offset of [-0.23, 0, 0.23]) {
+    for (let d = 1.9; d < 17; d += 0.85) {
+      const mark = new T.Mesh(dash, glow)
+      mark.position.set(d * Math.cos(offset), d * Math.sin(offset), 1.2)
+      mark.rotation.z = offset
+      aim.add(mark)
+    }
+  }
+  body.add(aim)
+  return { body, aim }
+}
+
 export function tank() {
   const body = new T.Group(),
     gun = new T.Group()

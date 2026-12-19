@@ -38,6 +38,7 @@ export function guide(f: Flight) {
   else if (f.blastWarning) text = f.flash ? 'BLAST HIT' : 'BLAST WAVE'
   else if (f.flash) text = 'HIT'
   else if (f.jet.active && f.jet.x < f.x) text = '← JET'
+  else if (f.saucers.some(u => u.alive && u.charge > 0)) text = '⚠ ALIEN LOCK'
   else if (f.tanks.some(t => t.alive && t.charge >= 0.7)) text = '⚠ TANK LOCK'
   return text
 }

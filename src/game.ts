@@ -25,7 +25,7 @@ export function initial(id: MissionId = 'rising-tide', specs = loadout(), random
     rocks: quakes ? hazards() : [],
     sealed: false,
     ticksLeft: mission.clock?.ticks ?? 0,
-    ...arsenal(mission.patrols),
+    ...arsenal(mission.military?.patrols, mission.military?.jet, mission.military?.saucers),
     armor: specs.maxHealth,
     cyclic: 0,
     collective: 0,

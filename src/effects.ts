@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { interceptor, tank, causeway } from './models'
+import { interceptor, tank, causeway, saucer } from './models'
 import type { Flight } from './game'
 import { terrainHeight } from './tide'
 import { darkness } from './nightLight'
@@ -17,6 +17,8 @@ export function battlefield(world: T.Scene) {
     lane.add(m)
   }
   group.add(jet, lane)
+  const aliens = [saucer(), saucer()]
+  for (const u of aliens) group.add(u.body)
   const patrols = [tank(), tank()]
   for (const t of patrols) group.add(t.body)
   const bridges = [causeway(), causeway()]
@@ -30,6 +32,14 @@ export function battlefield(world: T.Scene) {
   return (f: Flight, visible: boolean) => {
     group.visible = visible
     if (!visible) return
+    aliens.forEach(({ body, aim }, i) => {
+      const u = f.saucers[i]
+      body.visible = !!u?.alive
+      if (!body.visible) return
+      body.position.set(u.x, u.y, 0)
+      aim.visible = u.charge > 0
+      aim.rotation.z = u.angle
+    })
     jet.visible = f.jet.active
     jet.position.set(f.jet.x, f.jet.y, 0)
     lane.visible = f.jet.active && f.jet.x < f.x
@@ -56,6 +66,11 @@ export function battlefield(world: T.Scene) {
       mesh.material.color.setHex(color)
     }
     for (const s of f.shots) {
+      if (s.plasma) {
+        spark(s.x, s.y, 0.26, 0xf5caff)
+        spark(s.x - s.vx * 0.024, s.y - s.vy * 0.024, 0.18, 0xc340ff)
+        continue
+      }
       if (s.bomb) {
         const speed = Math.hypot(s.vx, s.vy) || 1
         spark(s.x, s.y, 0.24, 0x151c29)

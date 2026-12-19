@@ -6,13 +6,22 @@ import type { Flight } from './game'
 export type RescueCue = 'board' | 'exit' | 'safe'
 export type Cue =
   RescueCue | 'rumble' | 'release' | 'alert' | 'gun' | 'cannon' | 'hit' | 'explosion'
-type Shot = { x: number; y: number; vx: number; vy: number; enemy: boolean; bomb?: boolean }
+type Shot = {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  enemy: boolean
+  bomb?: boolean
+  plasma?: boolean
+}
 type Burst = { x: number; y: number; life: number }
 
-export function arsenal(centers: number[] = []) {
+export function arsenal(centers: number[] = [], enabled = false, stations: number[] = []) {
   return {
     lossTimer: 0,
-    jet: { enabled: false, x: -6, y: 0, active: false, destroyed: false, fired: false, delay: 0 },
+    saucers: stations.map((x, i) => ({ x, y: i % 2 ? 8 : 11, alive: true, charge: 0, angle: 0 })),
+    jet: { enabled, x: -6, y: 0, active: false, destroyed: false, fired: false, delay: 0 },
     tanks: centers.map(center => ({
       center,
       x: center,
@@ -58,8 +67,55 @@ function attackRun(f: Flight, dt: number) {
   }
 }
 
+// Lock once, then leave a full second to evade the three-way volley.
+function alienPatrol(f: Flight, dt: number) {
+  for (const u of f.saucers) {
+    if (!u.alive) continue
+    const dx = f.x - u.x,
+      dy = f.y + 1 - u.y
+    if (Math.abs(dx) < 2.8 && Math.abs(dy) < 1.5) {
+      f.end = 'Midair collision'
+      return
+    }
+    if (Math.abs(dx) > 13) {
+      u.charge = 0
+      continue
+    }
+    if (u.charge < 0) {
+      u.charge = Math.min(0, u.charge + dt)
+      continue
+    }
+    if (u.charge === 0) {
+      u.angle = Math.atan2(dy, dx)
+      f.cues.push('alert')
+    }
+    u.charge += dt
+    if (u.charge >= 1) {
+      for (const offset of [-0.23, 0, 0.23]) {
+        const angle = u.angle + offset
+        f.shots.push({
+          x: u.x,
+          y: u.y,
+          vx: 15 * Math.cos(angle),
+          vy: 15 * Math.sin(angle),
+          enemy: true,
+          plasma: true,
+        })
+      }
+      f.cues.push('cannon')
+      u.charge = -1.5
+    }
+  }
+}
+
+function saucerAt(f: Flight, x: number, y: number) {
+  return f.saucers.find(u => u.alive && Math.abs(u.x - x) < 1.7 && Math.abs(u.y - y) < 0.7)
+}
+
 export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
   const { shots, bursts, tanks, jet } = f
+  alienPatrol(f, dt)
+  if (f.end) return
   attackRun(f, dt)
   f.blastWarning = Math.max(0, f.blastWarning - dt)
   f.flash = Math.max(0, f.flash - dt)
@@ -148,6 +204,13 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
           return false
         }
       }
+      const saucer = saucerAt(f, s.x, s.y)
+      if (saucer) {
+        saucer.alive = false
+        f.cues.push('explosion')
+        f.bursts.push({ x: saucer.x, y: saucer.y, life: 0.55 })
+        return false
+      }
       if (jet.active && Math.abs(jet.x - s.x) < 2.1 && Math.abs(jet.y - s.y) < 0.65) {
         jet.active = false
         jet.destroyed = true
@@ -185,12 +248,19 @@ function flyBomb(f: Flight, b: Shot, dt: number) {
   const contact = f.tanks.some(t => t.alive && Math.abs(t.x - x) < 1.45 && y <= 1.55)
   const airHit = jet.active && Math.abs(jet.x - x) < 2.1 && Math.abs(jet.y - y) < 0.65
   const m = f.mission
-  if (y > ground && !contact && !airHit && !(m.setting === 'cave' && rock(x, y, m.route)))
+  if (
+    y > ground &&
+    !contact &&
+    !airHit &&
+    !saucerAt(f, x, y) &&
+    !(m.setting === 'cave' && rock(x, y, m.route))
+  )
     return true
 
   repelHelicopter(f, x, y)
   const near = (px: number, py: number) => Math.hypot(x - px, y - py) <= blastRadius
   for (const t of f.tanks) if (near(t.x, 0.8)) t.alive = false
+  for (const u of f.saucers) if (near(u.x, u.y)) u.alive = false
   if (jet.active && near(jet.x, jet.y)) {
     jet.active = false
     jet.destroyed = true

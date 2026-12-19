@@ -147,6 +147,21 @@ for (const engine of engines) {
     await page.click('#start')
     await page.getByText(/SHAFT → 400/).waitFor({ timeout: 3000 })
     if (await page.isVisible('#tide')) throw Error('Unexpected night countdown')
+    for (const [id, distance] of [
+      ['breakwater', 540],
+      ['crossfire', 720],
+      ['first-contact', 840],
+    ]) {
+      await unlock(page, id)
+      await page.getByText(/MILITARY SERVICE \/ 0/).waitFor({ timeout: 3000 })
+      await page.click('#start')
+      await page
+        .locator('#guide')
+        .filter({ hasText: 'CAMP → ' + distance })
+        .waitFor({ timeout: 3000 })
+      if (await page.isVisible('#tide')) throw Error('Unexpected combat countdown')
+      await page.screenshot({ path: shots + engine.name() + id + '.png' })
+    }
     await unlock(page, 'high-pass')
     await page
       .getByText('Get all three out before the collapse and return them to the lookout.', {

@@ -126,7 +126,15 @@ describe('campaign order', () => {
     const run = reached('high-pass')
     expect(settle(run, win('below-the-rim', 2)).status).toBe('running')
     expect(settle(run, flight('high-pass', { delivered: 2 })).status).toBe('running')
-    expect(settle(run, win('high-pass', 3))).toMatchObject({ status: 'won', helicopters: 3 })
+    for (const [id, count, next] of [
+      ['high-pass', 3, 'breakwater'],
+      ['breakwater', 2, 'crossfire'],
+      ['crossfire', 3, 'first-contact'],
+    ] as const) {
+      expect(settle(run, win(id, count)).status).toBe('running')
+      expect(run.furthest).toBe(next)
+    }
+    expect(settle(run, win('first-contact', 4))).toMatchObject({ status: 'won', helicopters: 3 })
   })
 })
 
@@ -228,10 +236,10 @@ describe('high scores', () => {
     })
     expect(loadRun(store, today)).toBeUndefined()
     expect(loadScores(store)).toEqual([standing.entry])
-    const winner = reached('high-pass', { best: { daisy: 900 } })
+    const winner = reached('first-contact', { best: { daisy: 900 } })
     expect(endRun(store, winner, true, today)).toMatchObject({
       place: 0,
-      entry: { won: true, missions: 5 },
+      entry: { won: true, missions: 8 },
     })
     expect(loadScores(store).map(e => e.score)).toEqual([900, 220])
   })
@@ -419,7 +427,7 @@ describe('migration', () => {
     [{ daisy: 100 }, 'daisy'],
     [{ 'last-light': 400 }, 'below-the-rim'],
     [{ 'below-the-rim': 250 }, 'below-the-rim'],
-    [{ daisy: 200, 'high-pass': 400 }, 'high-pass'],
+    [{ daisy: 200, 'high-pass': 400 }, 'breakwater'],
   ])('paid %j unlocks up to %s', (paid, furthest) => {
     const legacy = JSON.stringify({ credits: 0, owned: [], active: [], paid })
     const run = loadRun(memory({ 'sloplifter.hangar.v1': legacy }).store, today)

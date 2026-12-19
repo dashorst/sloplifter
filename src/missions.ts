@@ -7,6 +7,9 @@ export const missionIds = [
   'last-light',
   'below-the-rim',
   'high-pass',
+  'breakwater',
+  'crossfire',
+  'first-contact',
 ] as const
 export type MissionId = (typeof missionIds)[number]
 
@@ -24,7 +27,7 @@ type Common = {
   // Past this x only the cabin light shows the cave, and the map charts only what it struck.
   dark?: number
   clock?: Clock
-  patrols?: number[]
+  military?: { patrols: number[]; jet?: boolean; saucers?: number[] }
   client?: { arrived: string; missed: string }
   hud: {
     banner: string
@@ -51,6 +54,19 @@ const countdown = (label: string) => (ticksLeft: number) => {
 }
 const collapseTicks = 180 * 60
 const alpine = { banner: 'ALPINE RESCUE', destination: 'CAVE', over: 'CAVE', home: 'BASE' }
+
+const service = {
+  setting: 'coast',
+  lighthouse: false,
+  shops: false,
+  hud: {
+    banner: 'MILITARY SERVICE',
+    destination: 'CAMP',
+    over: 'CAMP',
+    home: 'BASE',
+    timer: () => '',
+  },
+} as const
 
 export const missions: Record<MissionId, Mission> = {
   daisy: {
@@ -153,6 +169,45 @@ export const missions: Record<MissionId, Mission> = {
     lighting: 'day',
     clock: { kind: 'collapse', ticks: collapseTicks, failure: 'Cave sealed' },
     hud: { ...alpine, timer: countdown('COLLAPSE') },
+  },
+  breakwater: {
+    ...service,
+    id: 'breakwater',
+    name: 'Breakwater',
+    lighting: 'day',
+    story: 'A tank patrol has cut the causeway. Two engineers are stranded at the island camp.',
+    objective: 'Fly both engineers back to base. The tank fires along the red dotted line.',
+    passengers: 2,
+    pickup: { x: 54, y: 0 },
+    reach: 54,
+    military: { patrols: [31] },
+  },
+  crossfire: {
+    ...service,
+    id: 'crossfire',
+    name: 'Crossfire',
+    lighting: 'day',
+    story:
+      'Three medics are pinned down beyond two armored patrols. An interceptor scrambles whenever you carry passengers over the inner strait.',
+    objective: 'Bring the medics to base. Change altitude when the jet lines up its run.',
+    passengers: 3,
+    pickup: { x: 72, y: 0 },
+    reach: 72,
+    military: { patrols: [26, 51], jet: true },
+  },
+  'first-contact': {
+    ...service,
+    id: 'first-contact',
+    name: 'First Contact',
+    lighting: 'night',
+    story:
+      'Two alien saucers have silenced the island radar. Tanks hold the bridges and a hostile jet still patrols the coast.',
+    objective:
+      'Evacuate four radar operators to base. Dodge the violet volleys or shoot down the saucers.',
+    passengers: 4,
+    pickup: { x: 84, y: 0 },
+    reach: 84,
+    military: { patrols: [24, 57], jet: true, saucers: [38, 67] },
   },
 }
 export const timeLeft = ({ ticksLeft, mission }: { ticksLeft: number; mission: Mission }) =>

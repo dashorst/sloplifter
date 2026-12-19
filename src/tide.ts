@@ -1,3 +1,4 @@
+import { passage } from './cave'
 import { allPickedUp, loseCivilian } from './rescue'
 import type { Flight } from './game'
 
@@ -24,4 +25,14 @@ export function surface(f: Flight, x: number) {
   if (x <= 5) return baseHeight(false)
   if (x >= 42 || f.tanks.some(t => Math.abs(t.center - x) <= 5)) return 0
   return seaLevel(f.ticksLeft)
+}
+
+export function terrainHeight(f: Flight, x: number) {
+  if (!f.cave) return surface(f, x)
+  for (let i = 1; i < passage.length; i++) {
+    const [a, y] = passage[i - 1],
+      [b, h] = passage[i]
+    if (x >= a && x <= b) return Math.max(0, y + ((h - y) * (x - a)) / (b - a))
+  }
+  return 0
 }

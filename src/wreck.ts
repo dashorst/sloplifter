@@ -1,18 +1,7 @@
 import * as T from 'three'
-import { passage } from './cave'
 import type { Flight } from './game'
 import type { helicopter } from './models'
-import { surface } from './tide'
-
-function floor(f: Flight, x: number) {
-  if (!f.cave) return surface(f, x)
-  for (let i = 1; i < passage.length; i++) {
-    const [a, y] = passage[i - 1],
-      [b, h] = passage[i]
-    if (x >= a && x <= b) return Math.max(0, y + ((h - y) * (x - a)) / (b - a))
-  }
-  return 0
-}
+import { terrainHeight } from './tide'
 
 export function wreckage(world: T.Scene, heli: ReturnType<typeof helicopter>) {
   const root = new T.Group()
@@ -83,7 +72,7 @@ export function wreckage(world: T.Scene, heli: ReturnType<typeof helicopter>) {
         .applyQuaternion(heli.body.quaternion)
         .add(heli.body.position)
       p.x += (f.vx * 0.6 + kick * dir) * t
-      const bottom = floor(f, p.x) + radius
+      const bottom = terrainHeight(f, p.x) + radius
       const v = lift + f.vy * 0.4
       const impact = (v + Math.sqrt(v * v + 48 * Math.max(0, p.y - bottom))) / 24
       const age = Math.max(0, t - impact)

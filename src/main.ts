@@ -74,18 +74,24 @@ function resize() {
   backdrop()
   renderer.setPixelRatio(Math.min(2, devicePixelRatio))
   renderer.setSize(innerWidth, innerHeight, false)
-  height = 22
+  fitCamera()
+}
+function fitCamera() {
+  const panel = el('instruments')
+  const reserved = panel.hidden ? 0 : 1 - panel.getBoundingClientRect().top / innerHeight
+  height = 22 / (1 - Math.min(0.45, reserved))
   width = (height * innerWidth) / innerHeight
   Object.assign(camera, {
     left: -width / 2,
     right: width / 2,
     top: 11,
-    bottom: -11,
+    bottom: 11 - height,
     near: 0.1,
     far: 120,
   })
   camera.updateProjectionMatrix()
 }
+new ResizeObserver(fitCamera).observe(el('instruments'))
 resize()
 window.addEventListener('resize', resize)
 
@@ -243,7 +249,6 @@ function frame(now: number) {
       }
     }
 
-    updateDials(f)
     sound?.fly(f.vx, f.vy)
     const seconds = Math.ceil(f.ticksLeft / 60)
     el('tide').hidden = mode !== 'fly' || (f.cave ? f.sealed : allPickedUp(f))
@@ -342,6 +347,7 @@ function frame(now: number) {
     camera.position.x += amplitude * Math.sin(f.shake * 0.82)
     camera.position.y += amplitude * 0.75 * Math.sin(f.shake * 1.17)
   }
+  if (mode === 'fly') updateDials(f, camera.position.x, width)
   renderer.render(world, camera)
   requestAnimationFrame(frame)
 }

@@ -5,7 +5,7 @@ A clone of the venerable early 80's game: Choplifter, but fully vibe coded.
 ## Tasks
 
 - [x] cave mission the rocks falling down should use randomized counters to fall at different intervals, now I can just cruise. They should also be almost everywhere, more shakes but don't always drop a rock. Mission length much shorter, make the quakes more intense at the end
-- [ ] instrumentarium: more central and bigger in view, add altitude measure and add a place for a on-screen map (which only
+- [x] instrumentarium: more central and bigger in view, add altitude measure and add a place for a on-screen map (which only
       shows what you already have seen), also the health situation and the time remaining should be in the instrumentation panel
 - [ ] add ability to add "structural integrity" to the chopper to allow for greater speeds while landing
 - [ ] coastal rescue: animate the birds in the sky, make the flight 1.5x longer, the dock where you have to land part of a city scape (to the left) such that it not a drilling island or such, make the landing spot go behind the light tower so you have to fly over it

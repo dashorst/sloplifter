@@ -1,8 +1,10 @@
+import { terrainHeight } from './tide'
+import { routeMap } from './routeMap'
 import { landingDamage, landingLimits, type Flight } from './game'
 
 function dial(panel: HTMLElement, label: string, max: number, limits: typeof landingLimits.drift) {
   const box = document.createElement('div')
-  box.className = 'dial'
+  box.className = 'dial ' + label.toLowerCase()
   box.innerHTML = `
   <div>${label}</div>
   <svg viewBox="0 0 120 62" aria-hidden="true">
@@ -40,7 +42,12 @@ function dial(panel: HTMLElement, label: string, max: number, limits: typeof lan
 export function instruments(panel: HTMLElement) {
   const horizontal = dial(panel, 'SPEED', 10, landingLimits.drift)
   const vertical = dial(panel, 'DESCENT', 7, landingLimits.descent)
-  return (f: Flight) => {
+  const altitude = panel.querySelector<HTMLOutputElement>('#altitude')!
+  const chart = routeMap(panel.querySelector('canvas')!)
+  return (f: Flight, center: number, width: number) => {
+    const meters = Math.max(0, (f.y - terrainHeight(f, f.x)) * 10).toFixed(1)
+    if (altitude.value !== meters) altitude.value = meters
+    chart(f, center, width)
     horizontal(Math.abs(f.vx))
     vertical(Math.max(0, -f.vy))
   }

@@ -27,6 +27,6 @@ export function briefing(cave: boolean, seconds: number) {
           seconds +
           ' seconds.',
         objective:
-          'Fly right and land on the sand. Get all three aboard before the beach floods, then return to the lighthouse.',
+          'Land on the beach to the right. Shuttle the tourists to the lighthouse. Pick up the last tourist before the water reaches them.',
       }
 }

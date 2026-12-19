@@ -344,3 +344,85 @@ main.briefing {
     margin: 6px 0;
   }
 }
+dialog {
+  width: min(94vw, 560px);
+  max-height: 92dvh;
+  background: #10293b;
+  color: #fff4db;
+  border: 1px solid #6a94a5;
+  border-radius: 12px;
+  padding: 22px;
+}
+dialog,
+dialog * {
+  touch-action: pan-y;
+}
+dialog::backdrop {
+  background: #071722bf;
+}
+dialog h2,
+dialog h3 {
+  margin: 0 0 4px;
+  color: #fff4db;
+}
+dialog output {
+  color: #ffcf56;
+  font: bold 15px monospace;
+}
+dialog ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+dialog li {
+  border-top: 1px solid #466373;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #bad7de;
+  font-size: 14px;
+  padding: 11px 0;
+}
+dialog button {
+  white-space: nowrap;
+  color: #ffcf56;
+}
+dialog button:disabled {
+  color: #b0bec5;
+  cursor: default;
+  border-color: #516878;
+}
+dialog form {
+  float: right;
+}
+dialog aside {
+  color: #ffc795;
+}
+@media (max-width: 550px) {
+  dialog {
+    padding: 14px;
+  }
+  dialog li {
+    font-size: 12px;
+  }
+  dialog output {
+    font-size: 12px;
+  }
+}
+@media (max-width: 640px) {
+  header:has(#hangar:not([hidden])) strong {
+    display: none;
+  }
+  #hangar {
+    margin-right: auto;
+  }
+}
+@media (max-width: 460px) {
+  #counts {
+    width: 72px;
+  }
+}
+#health[aria-valuemax="4"][aria-valuenow="3"] {
+  --fill: #ffce43;
+}

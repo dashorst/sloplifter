@@ -95,7 +95,7 @@ export function damageSmoke(world: T.Scene) {
   let delay = 0,
     index = 0
   return (f: Flight, elapsed: number) => {
-    if (f.armor === 3) {
+    if (f.armor === f.specs.maxHealth) {
       if (delay === 0) return
       for (const p of pool) p.mesh.visible = false
       delay = 0
@@ -176,5 +176,37 @@ export function surf(world: T.Scene) {
       foam.setXYZ(i, px, y, 2.12)
     }
     vertices.needsUpdate = foam.needsUpdate = true
+  }
+}
+
+export function searchlight(world: T.Scene) {
+  const cone = new T.Shape()
+  cone.moveTo(0, 0)
+  cone.lineTo(13, -6)
+  cone.lineTo(13, 1)
+  cone.closePath()
+  const geometry = new T.ShapeGeometry(cone)
+  const colors = new T.BufferAttribute(new Float32Array(12), 4)
+  for (let i = 0; i < 3; i++)
+    colors.setXYZW(i, 1, 0.95, 0.6, geometry.attributes.position.getX(i) === 0 ? 0.52 : 0.04)
+  geometry.setAttribute('color', colors)
+  const beam = new T.Mesh(
+    geometry,
+    new T.MeshBasicMaterial({
+      transparent: true,
+      vertexColors: true,
+      side: T.DoubleSide,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    }),
+  )
+  const lamp = new T.Mesh(new T.SphereGeometry(0.14), new T.MeshBasicMaterial({ color: 0xfff9bb }))
+  world.add(beam, lamp)
+  return (f: Flight) => {
+    lamp.visible = beam.visible = f.specs.light
+    lamp.position.set(f.x + 1.5 * f.facing, f.y + 0.7, 1.4)
+    beam.position.copy(lamp.position)
+    beam.scale.x = f.facing
+    beam.rotation.z = f.bank
   }
 }

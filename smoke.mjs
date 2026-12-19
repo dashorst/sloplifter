@@ -105,6 +105,25 @@ for (const engine of [webkit, chromium]) {
       .waitFor({ timeout: 13000 })
     await page.keyboard.up('d')
     await page.screenshot({ path: '/tmp/' + engine.name() + 'beach.png' })
+    // This isolated browser context starts with an empty wallet.
+    await page.evaluate(() =>
+      localStorage.setItem(
+        'tideline.hangar.v1',
+        JSON.stringify({ credits: 500, owned: [], active: [] }),
+      ),
+    )
+    await page.reload()
+    await page.click('#hangar')
+    await page.locator('li').filter({ hasText: 'Cabin extension' }).locator('button').click()
+    await page.locator('li').filter({ hasText: 'Flight controls' }).locator('button').click()
+    await page.reload()
+    await page.getByText('Hangar · 0 cr').waitFor({ timeout: 3000 })
+    await page.click('#start')
+    await page.getByText(/3 seats · 1 trip/).waitFor({ timeout: 3000 })
+    await page.screenshot({ path: '/tmp/' + engine.name() + 'brief.png' })
+    await page.click('#hangar')
+    await page.getByRole('button', { name: 'Remove' }).first().waitFor({ timeout: 3000 })
+    await page.screenshot({ path: '/tmp/' + engine.name() + 'hangar.png' })
     if (errors.length) throw errors[0]
   } finally {
     await browser.close()

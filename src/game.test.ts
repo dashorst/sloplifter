@@ -1,9 +1,10 @@
+import { loadout } from './upgrades'
 import { arsenal } from './combat'
 import { rock } from './cave'
 import { expect, test } from 'vitest'
 import { initial, step } from './game'
-test('round trip', () => {
-  const f = initial()
+test('round trip with expanded cabin', () => {
+  const f = initial(false, loadout(['seats']))
   function fly(ticks: number, x = 0, y = 0) {
     for (let i = 0; i < ticks; i++) step(f, x, y)
   }
@@ -184,7 +185,7 @@ test.each([
   expect(f.end).toBe(victim < 0 ? '' : 'Friendly fire')
 })
 test('alpine cave rescue clears the low arch and high ridge in both directions', () => {
-  const f = initial(true)
+  const f = initial(true, loadout(['seats']))
   function fly(ticks: number, x = 0, y = 0) {
     for (let i = 0; i < ticks; i++) {
       step(f, x, y)
@@ -228,7 +229,7 @@ test('mountain approach has open sky above the sloping entrance', () => {
   expect(rock(16, 5)).toBeUndefined()
 })
 test.each([false, true])('each passenger triggers one cue per stage, cave=%s', cave => {
-  const f = { ...initial(cave), x: 48, y: 0 }
+  const f = { ...initial(cave, loadout(['seats'])), x: 48, y: 0 }
   const cues: string[] = []
   function wait(ticks: number) {
     for (let i = 0; i < ticks; i++) {

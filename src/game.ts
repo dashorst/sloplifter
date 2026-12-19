@@ -1,10 +1,13 @@
+import { loadout } from './upgrades'
 import { advanceTide, tideTicks, baseHeight, surface } from './tide'
 import { arsenal, combat, islanders } from './combat'
 import { pads, collision } from './obstacles'
-export const initial = (cave = false) => ({
+export const initial = (cave = false, specs = loadout()) => ({
   cave,
+  specs,
   ticksLeft: tideTicks,
   ...arsenal(),
+  armor: specs.maxHealth,
   people: islanders.map(x => ({ x, stride: 0, walking: false, safe: false })),
   heading: 1,
   facing: 1,
@@ -29,12 +32,14 @@ export function step(f: Flight, x: number, y: number, forward = false, down = fa
   advanceTide(f)
 }
 function advance(f: Flight, x: number, y: number, forward: boolean, down: boolean) {
+  const { response, speed } = f.specs
   if (x) f.heading = x
-  f.facing = Math.min(1, Math.max(-1, f.facing + f.heading * 0.1))
+  f.facing = Math.min(1, Math.max(-1, f.facing + f.heading * 0.1 * response))
   const reversing = x * f.vx < 0
-  f.vx += (x * 10 - f.vx) * (reversing ? 0.085 : 0.055)
-  f.bank += ((f.y > surface(f, f.x) ? -0.014 * f.vx - 0.012 * (10 * x - f.vx) : 0) - f.bank) * 0.12
-  f.vy += (y * 6 - f.vy) * 0.08
+  f.vx += (x * speed - f.vx) * (reversing ? 0.085 : 0.055) * response
+  f.bank +=
+    ((f.y > surface(f, f.x) ? -0.014 * f.vx - 0.012 * (speed * x - f.vx) : 0) - f.bank) * 0.12
+  f.vy += (y * 6 - f.vy) * 0.08 * response
   f.x = Math.max(-11, Math.min(61, f.x + f.vx * dt))
   f.y = Math.min(14, f.y + f.vy * dt)
   if (f.y === 14) f.vy = 0
@@ -76,7 +81,7 @@ function transfer(f: Flight, pad: number) {
   f.people.forEach((person, i) => {
     person.walking = false
     if (i >= f.exited && i < next) return
-    const approaching = pad === 1 && i >= next
+    const approaching = pad === 1 && f.aboard < f.specs.capacity && i >= next
     const target =
       i < f.exited ? -7.5 + i * 0.78 : approaching ? door + (i - next) * 0.68 : islanders[i]
     const distance = target - person.x

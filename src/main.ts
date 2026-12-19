@@ -1,10 +1,12 @@
+import { hangar } from './hangar'
+import { reward } from './upgrades'
 import { rescueSeconds, floodFailure, baseHeight, seaLevel } from './tide'
 import { briefing, missionActions } from './missions'
 import { grotto } from './grotto'
 import { islanders } from './combat'
 import { createSound } from './audio'
 import { yaw, pads } from './obstacles'
-import { battlefield, damageSmoke, surf } from './effects'
+import { battlefield, damageSmoke, surf, searchlight } from './effects'
 import './style.css'
 import * as T from 'three'
 import { initial, step, dt } from './game'
@@ -23,6 +25,7 @@ const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
 const world = new T.Scene(),
   camera = new T.OrthographicCamera()
 const drawBattle = battlefield(world)
+const beam = searchlight(world)
 const smoke = damageSmoke(world)
 const drawSurf = surf(world)
 const sun = new T.DirectionalLight(0xffebc3, 2.4)
@@ -44,6 +47,12 @@ world.add(heli.body, base, house, ...people.map(p => p.body))
 let f = initial(),
   mode = 'intro',
   muted = false
+const shop = hangar(() => {
+  if (mode === 'briefing') {
+    f = initial(f.cave, shop.specs())
+    change('briefing')
+  }
+})
 let width = 0,
   height = 0
 function backdrop() {
@@ -91,7 +100,8 @@ function change(next: string) {
   panel.hidden = flying
   const briefingOpen = next === 'briefing'
   panel.classList.toggle('briefing', briefingOpen)
-  el('health').hidden = el('counts').hidden = briefingOpen
+  el('hangar').hidden = flying || next === 'pause'
+  el('health').hidden = el('counts').hidden = briefingOpen || next === 'end'
   el('objective').hidden = !briefingOpen
   el('tide').hidden = !flying || f.cave || f.aboard + f.exited === 3
   el('caves').hidden = next === 'pause' || briefingOpen
@@ -105,7 +115,15 @@ function change(next: string) {
       title.style.fontSize = 'clamp(28px,6vw,64px)'
       title.textContent = info.name
       message.textContent = info.story
-      el('objective').textContent = info.objective
+      const trips = Math.ceil(3 / f.specs.capacity)
+      el('objective').textContent =
+        info.objective +
+        ' ' +
+        f.specs.capacity +
+        (f.specs.capacity === 1 ? ' seat' : ' seats') +
+        ' · ' +
+        trips +
+        (trips === 1 ? ' trip' : ' trips')
       el('start').textContent = 'Fly now →'
       el('start').focus()
       return
@@ -130,6 +148,10 @@ function change(next: string) {
                     : f.end
                       ? 'Slow down over the yellow pad before landing.'
                       : 'Release controls to hover.'
+    if (f.end) {
+      const earned = reward(f.saved, f.end === 'Mission complete')
+      message.textContent += '  +' + earned + ' credits'
+    }
     const actions = missionActions(f.cave, f.end)
     el('start').textContent = actions.primary.label
     el('caves').textContent = actions.secondary.label
@@ -140,7 +162,7 @@ function start(cave = f.cave) {
   if (mode !== 'pause' && mode !== 'briefing') {
     const replay = mode === 'end' && f.end === 'Mission complete'
     const changed = cave !== f.cave
-    f = initial(cave)
+    f = initial(cave, shop.specs())
     if (changed) backdrop()
     if (mode === 'intro' || changed || replay) {
       change('briefing')
@@ -161,7 +183,7 @@ document.onvisibilitychange = () => {
 const key = (e: KeyboardEvent) =>
   ({ ArrowLeft: 'a', ArrowRight: 'd', ArrowUp: 'w', ArrowDown: 's' })[e.key] || e.key.toLowerCase()
 window.onkeydown = e => {
-  if (e.repeat) return
+  if (e.repeat || shop.dialog.open) return
   const k = key(e)
   if (k === 'm' && !e.metaKey && !e.ctrlKey && !e.altKey) {
     el('sound').click()
@@ -207,6 +229,9 @@ function frame(now: number) {
         keys.has(' '),
         keys.has('f'),
       )
+      if (f.cues.includes('safe')) {
+        shop.award(reward(f.cues.filter(c => c === 'safe').length, f.end === 'Mission complete'))
+      }
       if (sound && !muted) for (const cue of f.cues) sound.play(cue)
       remaining -= dt
       if (f.end) {
@@ -218,16 +243,18 @@ function frame(now: number) {
     sound?.fly(f.vx, f.vy)
     const seconds = Math.ceil(f.ticksLeft / 60)
     el('tide').hidden = mode !== 'fly' || f.cave || f.aboard + f.exited === 3
-    el('tide').textContent = 'RISING TIDE  0:' + String(seconds).padStart(2, '0')
+    el('tide').textContent =
+      'RISING TIDE  ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
     el('tide').classList.toggle('urgent', seconds <= 10)
     const home = baseHeight(f.cave)
-    const target = f.aboard + f.exited === 3 ? 0 : 48,
+    const target = f.aboard === f.specs.capacity || f.aboard + f.exited === 3 ? 0 : 48,
       delta = target - f.x
     const destination = f.cave ? 'CAVE → ' : 'BEACH → '
     const altitude = f.y - (target ? 0 : home)
+    const direction = target ? destination : '← BASE '
     const hint =
       Math.abs(delta) > 3.6
-        ? (delta > 0 ? destination : '← BASE ') + Math.round(Math.abs(delta) * 10) + ' m'
+        ? direction + Math.round(Math.abs(delta) * 10) + ' m'
         : altitude > 0
           ? '↓ LAND SLOWLY'
           : target
@@ -239,6 +266,8 @@ function frame(now: number) {
         : f.y === home && Math.abs(f.x) <= 3.6 && !f.aboard
           ? '↑ LIFT OFF   /   ' + destination
           : hint
+    if (f.y === 0 && Math.abs(f.x - 48) <= 3.6 && target === 0)
+      el('guide').textContent = '← RETURN TO BASE'
     if (f.y === home && Math.abs(f.x) <= 3.6 && f.aboard) el('guide').textContent = 'UNLOADING'
     if (f.blastWarning)
       el('guide').textContent = f.flash ? 'BLAST HIT  /  HEALTH ' + f.armor : 'BLAST WAVE'
@@ -258,11 +287,23 @@ function frame(now: number) {
       f.end && f.end !== floodFailure && f.end !== 'Mission complete' && f.casualty < 0
         ? 0
         : f.armor
-    if (el('health').getAttribute('aria-valuenow') !== String(health)) {
+    if (
+      el('health').getAttribute('aria-valuenow') !== String(health) ||
+      el('health').getAttribute('aria-valuemax') !== String(f.specs.maxHealth)
+    ) {
+      el('health').setAttribute('aria-valuemax', String(f.specs.maxHealth))
+      document.querySelector('.segments')!.replaceChildren(
+        ...Array.from({ length: f.specs.maxHealth }, (_, i) => {
+          const segment = document.createElement('span')
+          if (i >= health) segment.style.background = '#465967'
+          return segment
+        }),
+      )
       el('health').setAttribute('aria-valuenow', String(health))
-      el('hp').textContent = health + '/3'
+      el('hp').textContent = health + '/' + f.specs.maxHealth
     }
-    el('counts').textContent = 'ABOARD ' + f.aboard + '   SAFE ' + f.saved + '/3'
+    el('counts').textContent =
+      'ABOARD ' + f.aboard + '/' + f.specs.capacity + '   SAFE ' + f.saved + '/3'
   }
   if (intro || mode === 'fly') spin += elapsed * 23
   heli.rotor.rotation.y = spin
@@ -276,6 +317,7 @@ function frame(now: number) {
   )
   heli.body.rotation.set(0, intro ? -0.42 : yaw(f.facing), intro ? -0.065 : f.bank, 'ZXY')
   heli.body.visible = !f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end
+  beam(f)
   smoke(f, mode === 'fly' ? elapsed : 0)
   drawBattle(f, !intro)
   const level = seaLevel(f.ticksLeft)

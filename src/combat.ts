@@ -80,13 +80,13 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
       enemy: false,
     })
     f.cues.push('gun')
-    f.cooldown = 0.14
+    f.cooldown = 0.14 * f.specs.cooldownScale
   }
   f.bombDelay = Math.max(0, f.bombDelay - dt)
   if (down && !f.bombDelay && f.y > surface(f, f.x)) {
     shots.push({ x: f.x, y: f.y + 0.2, vx: f.vx, vy: f.vy, enemy: false, bomb: true })
     f.cues.push('release')
-    f.bombDelay = 0.8
+    f.bombDelay = 0.8 * f.specs.cooldownScale
   }
   for (const tank of tanks) {
     if (!tank.alive) continue

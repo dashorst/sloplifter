@@ -1,3 +1,4 @@
+import { loadout } from './upgrades'
 import { expect, test } from 'vitest'
 import { initial, step } from './game'
 import { floodFailure, tideTicks } from './tide'
@@ -21,7 +22,14 @@ test('one islander left behind is still in danger', () => {
   expect(f.end).toBe(floodFailure)
 })
 test('boarding the last person on the final tick beats the tide', () => {
-  const f = { ...initial(), aboard: 2, x: 48, y: 0, timer: 17, ticksLeft: 1 }
+  const f = {
+    ...initial(false, loadout(['seats'])),
+    aboard: 2,
+    x: 48,
+    y: 0,
+    timer: 17,
+    ticksLeft: 1,
+  }
   f.people[2].x = 47.54
   step(f, 0, 0)
   expect(f.aboard).toBe(3)

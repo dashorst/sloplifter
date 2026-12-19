@@ -1,6 +1,6 @@
 import type { Flight } from './game'
 
-export const rescueSeconds = 30
+export const rescueSeconds = 60
 export const tideTicks = rescueSeconds * 60
 export const floodFailure = 'Beach flooded'
 

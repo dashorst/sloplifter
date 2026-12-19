@@ -3,9 +3,13 @@
 <header><strong>/// &nbsp; COASTAL RESCUE</strong><div id="health" role="meter" aria-label="Helicopter health" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3" hidden>
 <div>HEALTH <span id="hp">3/3</span></div>
 <div class="segments"><span></span><span></span><span></span></div>
-</div><span id="counts"></span><button id="sound" aria-label="Toggle audio" aria-keyshortcuts="M" title="Toggle sound (M)">Sound on</button><button id="pause" hidden>Pause</button></header>
-<main><small>01 &nbsp; / &nbsp; RISING TIDE</small><h1>TIDELINE</h1><p>Get all three aboard before the beach floods.<br>Then fly them home.</p><p id="objective" hidden></p><button id="start">Start mission &nbsp; →</button> <button id="caves">02 · High Pass</button></main>
+</div><span id="counts"></span><button id="hangar">Hangar</button><button id="sound" aria-label="Toggle audio" aria-keyshortcuts="M" title="Toggle sound (M)">Sound on</button><button id="pause" hidden>Pause</button></header>
+<main><small>01 &nbsp; / &nbsp; RISING TIDE</small><h1>TIDELINE</h1><p>Rescue three tourists before the tide comes in.</p><p id="objective" hidden></p><button id="start">Start mission &nbsp; →</button> <button id="caves">02 · High Pass</button></main>
 <div id="tide" role="timer" hidden></div><div id="guide" hidden></div>
 <footer><span><b>W A S D</b> &nbsp; or &nbsp; <b>← ↑ ↓ →</b> &nbsp; Fly</span><span><b>Space</b> Fire &nbsp; <b>F</b> Bomb</span><span><b>P</b> Pause &nbsp; <b>R</b> Restart</span></footer>
 <section hidden><button data-key="a">←</button><button data-key="d">→</button><button data-key=" ">Fire</button><button data-key="f">Bomb</button><button data-key="s">↓</button><button data-key="w">↑</button></section>
+<dialog aria-labelledby="shop-title"><form method="dialog"><button>Done</button></form>
+<h2 id="shop-title">Hangar</h2><output></output>
+<p>Earn 100 credits per person delivered and 100 more for completing the mission. Refit purchased gear for free.</p>
+<aside hidden>Browser storage unavailable. Progress lasts for this session only.</aside><ul></ul></dialog>
 <script type="module" src="./src/main.ts"></script></body></html>

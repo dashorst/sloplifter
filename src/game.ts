@@ -24,6 +24,8 @@ export const initial = (cave = false, specs = loadout()) => ({
   end: '',
 })
 export type Flight = ReturnType<typeof initial>
+export const landingLimits = (cave: boolean) =>
+  cave ? { drift: 6, descent: 5.95 } : { drift: 1.5, descent: 2.2 }
 export const dt = 1 / 60
 export function step(f: Flight, x: number, y: number, forward = false, down = false) {
   f.cues.length = 0
@@ -66,8 +68,7 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   const pad = pads.findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
   const ground = surface(f, f.x)
   if (f.y <= ground && pad >= 0) {
-    const maxDrift = f.cave ? 6 : 1.5
-    const maxDescent = f.cave ? 5.95 : 2.2
+    const { drift: maxDrift, descent: maxDescent } = landingLimits(f.cave)
     if (!grounded) {
       // Check once at touchdown, before anyone starts walking to the door.
       const nose = f.facing < 0 ? -1 : 1

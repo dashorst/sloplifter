@@ -426,3 +426,60 @@ dialog aside {
 #health[aria-valuemax="4"][aria-valuenow="3"] {
   --fill: #ffce43;
 }
+#instruments {
+  position: absolute;
+  bottom: 4%;
+  left: 4%;
+  pointer-events: none;
+}
+#instruments:not([hidden]) {
+  display: flex;
+  gap: 6px;
+}
+.dial {
+  width: clamp(92px, 10vw, 122px);
+  background: #102537ed;
+  border-radius: 9px;
+  padding: 8px;
+  text-align: center;
+  font: bold 12px monospace;
+  letter-spacing: 1px;
+}
+.dial svg {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.dial output {
+  font-size: 18px;
+  letter-spacing: 0;
+  color: #56edac;
+}
+.dial.unsafe output {
+  color: #ff9382;
+}
+.dial .limit {
+  color: #bce9d5;
+  font-size: 11px;
+  letter-spacing: 0;
+  margin-top: 3px;
+}
+@media (pointer: coarse) {
+  #instruments {
+    bottom: calc(16vh + max(5%, env(safe-area-inset-bottom)));
+  }
+}
+@media (max-height: 520px), (max-width: 550px) {
+  .dial {
+    width: 82px;
+    padding: 4px;
+    font-size: 10px;
+  }
+  .dial output {
+    font-size: 14px;
+  }
+  .dial svg {
+    margin: 0 auto;
+    width: 85%;
+  }
+}

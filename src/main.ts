@@ -1,3 +1,4 @@
+import { instruments } from './instruments'
 import { allPickedUp } from './rescue'
 import { hangar } from './hangar'
 import { reward } from './upgrades'
@@ -14,6 +15,7 @@ import { initial, step, dt } from './game'
 import { helicopter, island, person, buoy } from './models'
 import { paint, alpine } from './sky'
 const el = (id: string) => document.getElementById(id)!
+const updateDials = instruments(el('instruments'))
 const panel = document.querySelector('main')!,
   title = document.querySelector('h1')!,
   message = document.querySelector('p')!
@@ -98,6 +100,7 @@ function change(next: string) {
   keys.clear()
   volume()
   const flying = mode === 'fly'
+  el('instruments').hidden = !flying
   panel.hidden = flying
   document.querySelector('footer')!.hidden = next !== 'pause'
   const briefingOpen = next === 'briefing'
@@ -231,6 +234,7 @@ function frame(now: number) {
       }
     }
 
+    updateDials(f)
     sound?.fly(f.vx, f.vy)
     const seconds = Math.ceil(f.ticksLeft / 60)
     el('tide').hidden = mode !== 'fly' || f.cave || allPickedUp(f)

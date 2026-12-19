@@ -10,7 +10,7 @@ test('round trip with expanded cabin', () => {
   }
   for (const dir of [1, -1]) {
     fly(dir === 1 ? 30 : 90, 0, 1)
-    fly(318, dir)
+    fly(414, dir)
     fly(43, -dir)
     fly(100)
     fly(45, 0, -1)
@@ -191,10 +191,10 @@ test('alpine cave rescue clears the low arch and high ridge in both directions',
   for (const dir of [1, -1]) {
     const rise = dir === 1 ? 40 : 85
     fly(rise, 0, 1)
-    fly(144, dir)
+    fly(192, dir)
     fly(100)
     fly(45, 0, dir)
-    fly(144, dir)
+    fly(192, dir)
     fly(100)
     fly(125 - rise - 14, 0, -1)
     fly(60)
@@ -256,14 +256,14 @@ test.each([-1, 1])('cannon follows nose pitch in direction %i', heading => {
 test.each([-1, 0, 1])(
   'bomb keeps release velocity in direction %i while helicopter turns',
   direction => {
-    const f = { ...initial(), y: 6, vx: direction * 10, vy: 6 }
+    const f = { ...initial(), y: 6, vx: direction * 7.5, vy: 6 }
     step(f, direction, 1, false, true)
     const bomb = f.shots[0]
     const start = f.x
     expect(bomb.vy).toBeGreaterThan(0)
     for (let i = 1; i < 30; i++) step(f, -direction, 0, false, true)
     expect(f.shots.filter(s => s.bomb)).toHaveLength(1)
-    expect(bomb.x).toBeCloseTo(start + direction * 5)
+    expect(bomb.x).toBeCloseTo(start + direction * 3.75)
     expect(bomb.vy).toBeCloseTo(-3)
   },
 )
@@ -318,14 +318,14 @@ test('neither civilian rescue triggers an interceptor', () => {
   }
 })
 test('full speed coasting overshoots a pad while countersteering arrests drift', () => {
-  const coast = { ...initial(), x: 20, y: 6, vx: 10 }
-  const brake = { ...initial(), x: 20, y: 6, vx: 10 }
+  const coast = { ...initial(), x: 20, y: 6, vx: 7.5 }
+  const brake = { ...initial(), x: 20, y: 6, vx: 7.5 }
   for (let i = 0; i < 60; i++) {
     step(coast, 0, 0)
     step(brake, i < 43 ? -1 : 0, 0)
   }
-  expect(coast.x - 20).toBeGreaterThan(7.5)
-  expect(coast.vx).toBeGreaterThan(5.5)
+  expect(coast.x - 20).toBeGreaterThan(5.5)
+  expect(coast.vx).toBeGreaterThan(4)
   expect(brake.x - 20).toBeLessThan(3.3)
   expect(Math.abs(brake.vx)).toBeLessThan(0.3)
 })
@@ -370,8 +370,8 @@ test.each([false, true])(
   cave => {
     const f = initial(cave)
     for (let tick = 0; tick < 30; tick++) step(f, 1, 1)
-    expect(f.vx).toBeGreaterThan(4)
-    expect(f.vx).toBeLessThan(5)
+    expect(f.vx).toBeGreaterThan(3)
+    expect(f.vx).toBeLessThan(3.5)
     expect(f.vy).toBeLessThan(4)
     const altitude = f.y
     for (let tick = 0; tick < 30; tick++) step(f, -1, 0)

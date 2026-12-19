@@ -34,7 +34,7 @@ export function loadout(active: Upgrade[] = []) {
   return {
     capacity: 2 + Number(active.includes('seats')) - armor,
     maxHealth: 3 + armor,
-    speed: active.includes('speed') ? 12.5 : 10,
+    speed: active.includes('speed') ? 9.375 : 7.5,
     response: active.includes('handling') ? 1.4 : 1,
     cooldownScale: active.includes('weapons') ? 0.75 : 1,
     light: active.includes('light'),

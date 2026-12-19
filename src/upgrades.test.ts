@@ -34,7 +34,7 @@ test('speed and handling have independent effects', () => {
     }
   }
   expect(nimble.vx).toBeCloseTo(standard.vx)
-  expect(fast.vx).toBeCloseTo(12.5)
+  expect(fast.vx).toBeCloseTo(9.375)
   step(standard, 0, 0)
   step(nimble, 0, 0)
   expect(nimble.vx).toBeLessThan(standard.vx)
@@ -57,15 +57,13 @@ test.each([loadout(), loadout(['armor']), loadout(['seats', 'armor'])])(
     for (let trip = 0; trip < Math.ceil(3 / specs.capacity); trip++) {
       for (const dir of [1, -1]) {
         fly(dir === 1 ? 30 : 60, 0, 1)
-        fly(318, dir)
-        fly(43, -dir)
-        fly(dir === 1 ? 45 : 15, 0, -1)
-        fly(40)
-        for (let i = 0; i < 10 && f.y > (dir === 1 ? 0 : 3); i++) {
-          fly(3, 0, -1)
-          fly(12)
-        }
-        fly(specs.capacity === 1 ? 90 : 130)
+        fly(414, dir)
+        // Descend while countersteering, then let residual lift settle the skids.
+        const descent = dir === 1 ? 66 : 36
+        fly(Math.min(43, descent), -dir, -1)
+        if (descent > 43) fly(descent - 43, 0, -1)
+        else fly(43 - descent, -dir)
+        fly(140)
         expect(f.aboard, f.end).toBe(
           dir === 1 ? Math.min(specs.capacity, 3 - trip * specs.capacity) : 0,
         )

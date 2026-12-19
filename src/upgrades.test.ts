@@ -28,7 +28,10 @@ test('speed and handling have independent effects', () => {
   expect(nimble.vx).toBeLessThan(standard.vx)
   for (const f of [standard, nimble, fast]) {
     f.x = 0
-    for (let i = 0; i < 180; i++) step(f, 1, 0)
+    for (let i = 0; i < 420; i++) {
+      f.x = 15
+      step(f, 1, 0)
+    }
   }
   expect(nimble.vx).toBeCloseTo(standard.vx)
   expect(fast.vx).toBeCloseTo(12.5)
@@ -54,14 +57,13 @@ test.each([loadout(), loadout(['armor']), loadout(['seats', 'armor'])])(
     for (let trip = 0; trip < Math.ceil(3 / specs.capacity); trip++) {
       for (const dir of [1, -1]) {
         fly(dir === 1 ? 30 : 60, 0, 1)
-        fly(297, dir)
-        fly(19, -dir)
-        fly(20)
+        fly(318, dir)
+        fly(43, -dir)
         fly(dir === 1 ? 45 : 15, 0, -1)
         fly(40)
-        for (let i = 0; i < 7 && f.y > (dir === 1 ? 0 : 3); i++) {
+        for (let i = 0; i < 10 && f.y > (dir === 1 ? 0 : 3); i++) {
           fly(3, 0, -1)
-          fly(24)
+          fly(12)
         }
         fly(specs.capacity === 1 ? 90 : 130)
         expect(f.aboard, f.end).toBe(
@@ -70,6 +72,7 @@ test.each([loadout(), loadout(['armor']), loadout(['seats', 'armor'])])(
       }
     }
     fly(200)
+    expect(f.saved).toBe(3)
     expect(f.end).toBe('Mission complete')
   },
 )

@@ -37,16 +37,18 @@ export function step(f: Flight, x: number, y: number, forward = false, down = fa
 function advance(f: Flight, x: number, y: number, forward: boolean, down: boolean) {
   const { response, speed } = f.specs
   if (x) f.heading = x
-  f.facing = Math.min(1, Math.max(-1, f.facing + f.heading * 0.1 * response))
+  f.facing = Math.min(1, Math.max(-1, f.facing + f.heading * 0.04 * response))
   const reversing = x * f.vx < 0
-  // On the coast, coasting sheds much less speed than active braking.
+  // At 60 Hz the stock aircraft takes about 1.9 s to reach 90% speed.
   const grounded = f.y === surface(f, f.x) && f.vy === 0
-  const drag = f.cave ? (reversing ? 0.085 : 0.055) : x === 0 ? 0.015 : reversing ? 0.035 : 0.055
+  const drag = x === 0 ? (f.cave ? 0.02 : 0.009) : reversing ? 0.016 : 0.02
   if (grounded && y <= 0) f.vx *= 0.7
   else f.vx += (x * speed - f.vx) * drag * response
   f.bank +=
-    ((f.y > surface(f, f.x) ? -0.014 * f.vx - 0.012 * (speed * x - f.vx) : 0) - f.bank) * 0.12
-  f.vy += (y * 6 - f.vy) * 0.08 * response
+    ((f.y > surface(f, f.x) ? -0.014 * f.vx - 0.012 * (speed * x - f.vx) : 0) - f.bank) *
+    0.05 *
+    response
+  f.vy += (y * 6 - f.vy) * 0.032 * response
   f.x = Math.max(-11, Math.min(61, f.x + f.vx * dt))
   f.y = Math.min(14, f.y + f.vy * dt)
   if (f.y === 14) f.vy = 0

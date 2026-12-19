@@ -10,8 +10,8 @@ test('round trip with expanded cabin', () => {
   }
   for (const dir of [1, -1]) {
     fly(dir === 1 ? 30 : 90, 0, 1)
-    fly(297, dir)
-    fly(19, -dir)
+    fly(318, dir)
+    fly(43, -dir)
     fly(100)
     fly(45, 0, -1)
     fly(60)
@@ -322,11 +322,11 @@ test('full speed coasting overshoots a pad while countersteering arrests drift',
   const brake = { ...initial(), x: 20, y: 6, vx: 10 }
   for (let i = 0; i < 60; i++) {
     step(coast, 0, 0)
-    step(brake, i < 19 ? -1 : 0, 0)
+    step(brake, i < 43 ? -1 : 0, 0)
   }
-  expect(coast.x - 20).toBeGreaterThan(6)
-  expect(coast.vx).toBeGreaterThan(3)
-  expect(brake.x - 20).toBeLessThan(2)
+  expect(coast.x - 20).toBeGreaterThan(7.5)
+  expect(coast.vx).toBeGreaterThan(5.5)
+  expect(brake.x - 20).toBeLessThan(3.3)
   expect(Math.abs(brake.vx)).toBeLessThan(0.3)
 })
 test.each([
@@ -365,3 +365,18 @@ test('touchdown checks walkers on the correct pad and excludes passengers', () =
   step(returning, 0, 0)
   expect(returning.people).toHaveLength(3)
 })
+test.each([false, true])(
+  'stock helicopter builds speed gradually and keeps climbing after release, cave=%s',
+  cave => {
+    const f = initial(cave)
+    for (let tick = 0; tick < 30; tick++) step(f, 1, 1)
+    expect(f.vx).toBeGreaterThan(4)
+    expect(f.vx).toBeLessThan(5)
+    expect(f.vy).toBeLessThan(4)
+    const altitude = f.y
+    for (let tick = 0; tick < 30; tick++) step(f, -1, 0)
+    expect(f.y - altitude).toBeGreaterThan(1)
+    expect(f.facing).toBeGreaterThan(-1)
+    expect(f.end).toBe('')
+  },
+)

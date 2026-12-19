@@ -2,7 +2,6 @@
 <body><canvas id="sky"></canvas><canvas id="scene"></canvas>
 <header><strong>/// &nbsp; COASTAL RESCUE</strong><button id="hangar">Hangar</button><button id="sound" aria-label="Toggle audio" aria-keyshortcuts="M" title="Toggle sound (M)">Sound on</button><button id="pause" hidden>Pause</button></header>
 <main><small>01 &nbsp; / &nbsp; RISING TIDE</small><h1>SLOPLIFTER</h1><p>Rescue three tourists before the tide comes in.</p><p id="objective" hidden></p><button id="start">Start mission &nbsp; →</button> <button id="caves">02 · High Pass</button></main>
-<div id="guide" hidden></div>
 <div id="instruments" hidden>
 <div class="telemetry">
 <div class="alt">ALTITUDE <span><output id="altitude">0</output> m</span></div>
@@ -13,6 +12,7 @@
 <div id="tide" role="timer" hidden></div>
 </div>
 <div id="counts">
+<span id="guide"></span>
 <div>ABOARD <output id="aboard"></output></div>
 <div>SAFE <output id="safe"></output></div>
 <canvas id="chart" width="600" height="240" role="img" aria-label="Explored terrain and helicopter position"></canvas>

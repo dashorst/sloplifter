@@ -33,8 +33,7 @@ header {
   text-shadow: 0 1px 5px #213046;
 }
 strong,
-small,
-#guide {
+small {
   font: bold 14px monospace;
   letter-spacing: 2px;
 }
@@ -97,17 +96,6 @@ b {
   padding: 5px 8px;
   cursor: default;
 }
-#guide {
-  position: absolute;
-  top: 14%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #102837df;
-  padding: 10px;
-  border-radius: 6px;
-  white-space: nowrap;
-  letter-spacing: 1px;
-}
 section button {
   width: 15vw;
   height: 13vh;
@@ -149,9 +137,6 @@ i {
   }
   h1 {
     font-size: 17vw;
-  }
-  #guide {
-    font-size: 11px;
   }
   header strong {
     max-width: 75px;
@@ -255,11 +240,6 @@ section [data-key="f"] {
     gap: 4px;
   }
 }
-@media (max-height: 500px) {
-  #guide {
-    top: 68px;
-  }
-}
 #tide {
   color: #ffdb78;
   border-radius: 6px;
@@ -268,19 +248,6 @@ section [data-key="f"] {
   background: #a42620;
   color: white;
 }
-@media (max-width: 640px) {
-  #guide {
-    left: auto;
-    right: 4%;
-    transform: none;
-  }
-  #guide {
-    font-size: 11px;
-    letter-spacing: 0;
-    padding: 8px 6px;
-  }
-}
-
 main.briefing {
   width: min(510px, 84vw);
   top: 50%;
@@ -418,7 +385,7 @@ dialog aside {
 #counts {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 4px;
   min-height: 0;
   min-width: 0;
@@ -438,8 +405,15 @@ dialog aside {
 #counts #safe {
   color: #56edac;
 }
-#chart {
+#guide {
   grid-row: 1;
+  grid-column: 1 / -1;
+  color: #ffdc70;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+#chart {
+  grid-row: 2;
   grid-column: 1 / -1;
   position: static;
   width: 100%;
@@ -551,15 +525,18 @@ dialog aside {
 @media (max-width: 460px) {
   #instruments:not([hidden]) {
     grid-template-columns: 1fr 1.18fr 1fr;
-    grid-template-rows: 1fr 42px;
-    height: 158px;
+    grid-template-rows: 1fr 58px;
+    height: 174px;
     gap: 4px;
   }
   #counts {
     grid-row: 2;
     grid-column: 1 / -1;
     grid-template-columns: 18% 1fr 18%;
-    grid-template-rows: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #counts div {
+    grid-row: 2;
   }
   #chart {
     grid-column: 2;

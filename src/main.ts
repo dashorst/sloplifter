@@ -123,7 +123,7 @@ function change(next: string) {
   el('tide').hidden = !flying || (f.cave ? f.sealed : allPickedUp(f))
   el('caves').hidden = next === 'pause' || briefingOpen
   document.querySelector('small')!.textContent = f.cave ? '02 / HIGH PASS' : '01 / RISING TIDE'
-  el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
+  el('pause').hidden = document.querySelector('section')!.hidden = !flying
   if (next === 'crash') return
   if (!flying) {
     panel.classList.add('overlay')
@@ -263,19 +263,18 @@ function frame(now: number) {
     const target = f.aboard === f.specs.capacity || allPickedUp(f) ? 0 : f.pickup,
       delta = target - f.x
     const destination = f.cave ? 'CAVE → ' : 'BEACH → '
-    const altitude = f.y - (target ? 0 : home)
     const guide = el('guide')
     const direction = target ? destination : '← BASE '
     guide.textContent = direction + Math.round(Math.abs(delta) * 10) + ' m'
     if (Math.abs(delta) <= 3.6) {
-      if (altitude > 0) guide.textContent = 'ALT ' + Math.ceil(altitude * 10) + ' m'
+      if (f.y > (target ? 0 : home))
+        guide.textContent = 'OVER ' + (target ? (f.cave ? 'CAVE' : 'BEACH') : 'BASE')
       else guide.textContent = target ? 'BOARDING' : f.aboard ? 'UNLOADING' : 'AT BASE'
     }
     if (f.y === home && Math.abs(f.x) <= 3.6 && f.aboard) guide.textContent = 'UNLOADING'
     if (f.lossTimer) guide.textContent = 'CIVILIAN LOST'
-    else if (f.blastWarning)
-      guide.textContent = f.flash ? 'BLAST HIT  /  HEALTH ' + f.armor : 'BLAST WAVE'
-    else if (f.flash) guide.textContent = 'HIT  /  HEALTH ' + f.armor
+    else if (f.blastWarning) guide.textContent = f.flash ? 'BLAST HIT' : 'BLAST WAVE'
+    else if (f.flash) guide.textContent = 'HIT'
     else if (f.jet.active && f.jet.x < f.x) guide.textContent = '← JET'
     else if (f.tanks.some(t => t.alive && t.charge >= 0.7)) guide.textContent = '⚠ TANK LOCK'
     const health = f.armor

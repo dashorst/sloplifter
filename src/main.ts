@@ -2,20 +2,13 @@ import { harbor, gulls } from './harbor'
 import { quayEdge, shoreline } from './coast'
 import { wreckage } from './wreck'
 import { intensity } from './quake'
-import { gallery, shaft } from './cave'
+import { gallery } from './cave'
 import { instruments } from './instruments'
-import { allPickedUp } from './rescue'
 import { hangar } from './hangar'
 import { reward, repairCost } from './upgrades'
 import { baseHeight, seaLevel } from './tide'
-import {
-  briefings,
-  missionActions,
-  numberOf,
-  shoppingClock,
-  missionIds,
-  type MissionId,
-} from './missions'
+import { briefings, missionActions, numberOf, missionIds, type MissionId } from './missions'
+import { banner, guide, summary, timer } from './hud'
 import { grotto, rockfalls, lastLight, nightGallery } from './grotto'
 import { createSound } from './audio'
 import { yaw } from './obstacles'
@@ -84,11 +77,7 @@ let width = 0,
 function backdrop() {
   const draw = f.cave ? alpine : paint
   draw(el('sky') as HTMLCanvasElement, f.night)
-  document.querySelector('strong')!.textContent = f.daisy
-    ? '///  CITY FLIGHTS'
-    : f.cave
-      ? '///  ALPINE RESCUE'
-      : '///  COASTAL RESCUE'
+  document.querySelector('strong')!.textContent = banner(f)
 }
 function resize() {
   backdrop()
@@ -160,7 +149,7 @@ function change(next: string) {
   el('hangar').hidden = flying || next === 'pause' || next === 'crash'
   el('health').hidden = briefingOpen || next === 'end'
   el('objective').hidden = !briefingOpen
-  el('tide').hidden = !flying || (f.cave ? f.sealed || f.night : !f.daisy && allPickedUp(f))
+  el('tide').hidden = !flying || timer(f).hidden
   el('missions').hidden = next !== 'end'
   document.querySelector('small')!.textContent =
     numberOf(f.mission) + ' / ' + briefings[f.mission].name.toUpperCase()
@@ -194,19 +183,8 @@ function change(next: string) {
         ' credits' +
         (earned < result ? ' · ' + (result - earned) + ' already paid' : '')
       const repairs = repairCost(f.specs.maxHealth, f.armor)
-      const part = f.end.split(' · ')[1]
-      const summary = f.daisy
-        ? f.end === 'Mission complete'
-          ? 'Miss Daisy reached the shop at ' + shoppingClock(f.ticksLeft)
-          : 'Miss Daisy missed the shops'
-        : (part ? 'Impact · ' + part + ' / ' : '') +
-          f.saved +
-          ' of ' +
-          f.total +
-          ' rescued' +
-          (losses ? ' · ' + losses + ' lost' : '')
       message.textContent =
-        summary + '   /   ' + payout + (repairs ? ' · Repairs −' + repairs + ' cr' : '')
+        summary(f) + '   /   ' + payout + (repairs ? ' · Repairs −' + repairs + ' cr' : '')
     }
     const actions = missionActions(f.mission, f.end)
     el('start').textContent = actions.primary.label
@@ -315,47 +293,11 @@ function frame(now: number) {
     }
 
     sound?.fly(f.vx, f.vy)
-    const seconds = Math.ceil(f.ticksLeft / 60)
-    el('tide').hidden =
-      mode !== 'fly' || (f.cave ? f.sealed || f.night : !f.daisy && allPickedUp(f))
-    el('tide').textContent = f.night
-      ? ''
-      : f.daisy
-        ? shoppingClock(f.ticksLeft)
-        : (f.dusk ? 'DUSK  ' : f.cave ? 'COLLAPSE  ' : 'RISING TIDE  ') +
-          Math.floor(seconds / 60) +
-          ':' +
-          String(seconds % 60).padStart(2, '0')
-    el('tide').classList.toggle('urgent', seconds <= 10)
-    const home = baseHeight(f.cave)
-    const target = f.aboard === f.specs.capacity || allPickedUp(f) ? 0 : f.pickup,
-      delta = target - f.x
-    const destination = f.night
-      ? 'SHAFT → '
-      : f.daisy
-        ? 'DAISY → '
-        : f.cave
-          ? 'CAVE → '
-          : 'BEACH → '
-    const guide = el('guide')
-    const direction = target ? destination : f.daisy ? '← SHOPS ' : '← BASE '
-    guide.textContent = direction + Math.round(Math.abs(delta) * 10) + ' m'
-    if (Math.abs(delta) <= 3.6) {
-      if (f.y > (target ? f.pickupY : home))
-        guide.textContent = 'OVER ' + (target ? (f.cave ? 'CAVE' : 'BEACH') : 'BASE')
-      else guide.textContent = target ? 'BOARDING' : f.aboard ? 'UNLOADING' : 'AT BASE'
-    }
-    if (f.y === home && Math.abs(f.x) <= 3.6 && f.aboard) guide.textContent = 'UNLOADING'
-    if (f.night && target && delta < -3.6)
-      guide.textContent = '← SHAFT ' + Math.round(-delta * 10) + ' m'
-    if (f.night && f.x > shaft.left && f.y < 2 && !target) guide.textContent = '↑ SHAFT'
-    if (f.night && target && Math.abs(delta) <= 3.6 && f.y > f.pickupY)
-      guide.textContent = '↓ ' + Math.ceil((f.y - f.pickupY) * 10) + ' m'
-    if (f.lossTimer) guide.textContent = 'CIVILIAN LOST'
-    else if (f.blastWarning) guide.textContent = f.flash ? 'BLAST HIT' : 'BLAST WAVE'
-    else if (f.flash) guide.textContent = 'HIT'
-    else if (f.jet.active && f.jet.x < f.x) guide.textContent = '← JET'
-    else if (f.tanks.some(t => t.alive && t.charge >= 0.7)) guide.textContent = '⚠ TANK LOCK'
+    const clock = timer(f)
+    el('tide').hidden = mode !== 'fly' || clock.hidden
+    el('tide').textContent = clock.text
+    el('tide').classList.toggle('urgent', clock.urgent)
+    el('guide').textContent = guide(f)
     const health = f.armor
     if (
       el('health').getAttribute('aria-valuenow') !== String(health) ||

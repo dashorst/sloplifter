@@ -5,6 +5,7 @@ import { loadout } from './upgrades'
 import { allPickedUp } from './rescue'
 import { seaLevel, surface, terrainHeight } from './tide'
 import { floorAt, rock } from './cave'
+import { banner, guide, summary, timer } from './hud'
 
 type Input = [x: number, y: number, forward: boolean, down: boolean, front: boolean]
 type Pilot = (f: Flight, tick: number) => Input
@@ -136,7 +137,9 @@ function ferry(): Pilot {
 
 function replay(mission: MissionId, specs: readonly string[], pilot: Pilot, ticks: number) {
   const f = initial(mission, loadout(specs as Parameters<typeof loadout>[0]), seeded(7))
-  const hash = hasher()
+  const hash = hasher(),
+    hud = hasher()
+  const title = banner(f)
   let tick = 0
   for (; tick < ticks && !f.end; tick++) {
     step(f, ...pilot(f, tick))
@@ -169,22 +172,47 @@ function replay(mission: MissionId, specs: readonly string[], pilot: Pilot, tick
     for (const p of f.people) hash.add(p.x, p.walking, p.safe)
     for (const s of f.shots) hash.add(s.x, s.y)
     for (const r of f.rocks) hash.add(r.y, r.falling, r.warning)
+    const clock = timer(f)
+    hud.add(clock.hidden, clock.urgent, clock.text, guide(f))
   }
-  return { ticks: tick, end: f.end, saved: f.saved, armor: f.armor, hash: hash.hex() }
+  return {
+    sim: { ticks: tick, end: f.end, saved: f.saved, armor: f.armor, hash: hash.hex() },
+    hud: { banner: title, summary: f.end && summary(f), hash: hud.hex() },
+  }
+}
+
+const flown = new Map<MissionId, ReturnType<typeof fly>>()
+function fly(mission: MissionId) {
+  return Object.entries(loadouts).flatMap(([name, specs]) => [
+    { name, pilot: 'ferry', ...replay(mission, specs, ferry(), 12000) },
+    ...[23, 59].map(seed => ({
+      name,
+      pilot: 'wander ' + seed,
+      ...replay(mission, specs, wander(seed), 3000),
+    })),
+  ])
+}
+function flights(mission: MissionId) {
+  if (!flown.has(mission)) flown.set(mission, fly(mission))
+  return flown.get(mission)!
 }
 
 test.each(missionIds)(
   '%s replays the recorded flights',
   mission => {
-    const runs = Object.entries(loadouts).flatMap(([name, specs]) => [
-      { name, pilot: 'ferry', ...replay(mission, specs, ferry(), 12000) },
-      ...[23, 59].map(seed => ({
-        name,
-        pilot: 'wander ' + seed,
-        ...replay(mission, specs, wander(seed), 3000),
-      })),
-    ])
-    expect(runs).toMatchSnapshot()
+    expect(
+      flights(mission).map(({ name, pilot, sim }) => ({ name, pilot, ...sim })),
+    ).toMatchSnapshot()
+  },
+  30000,
+)
+
+test.each(missionIds)(
+  '%s shows the recorded HUD',
+  mission => {
+    expect(
+      flights(mission).map(({ name, pilot, hud }) => ({ name, pilot, ...hud })),
+    ).toMatchSnapshot()
   },
   30000,
 )

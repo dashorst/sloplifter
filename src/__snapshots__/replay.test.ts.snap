@@ -86,6 +86,74 @@ exports[`below-the-rim replays the recorded flights 1`] = `
 ]
 `;
 
+exports[`below-the-rim shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "d829f569c88edd01",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "2 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "aadd9497283d3627",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "35e390a749f073b1",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "0 of 2 rescued · 1 lost",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "d4057b968252c372",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "2 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "608f14729c90cc38",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "35e390a749f073b1",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "0 of 2 rescued · 1 lost",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "77f3d81899d5623c",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "2 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "da362f3f2ecfe1e9",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "ddfb40b8d0cbfba8",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "0 of 2 rescued · 1 lost",
+  },
+]
+`;
+
 exports[`daisy replays the recorded flights 1`] = `
 [
   {
@@ -168,6 +236,74 @@ exports[`daisy replays the recorded flights 1`] = `
     "pilot": "wander 59",
     "saved": 0,
     "ticks": 1602,
+  },
+]
+`;
+
+exports[`daisy shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  CITY FLIGHTS",
+    "hash": "cd3a8c46e1b98a88",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "Miss Daisy reached the shop at 17:29:23",
+  },
+  {
+    "banner": "///  CITY FLIGHTS",
+    "hash": "f2e398e5d5ba436d",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  CITY FLIGHTS",
+    "hash": "f70f448fdb0b43fd",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "Miss Daisy missed the shops",
+  },
+  {
+    "banner": "///  CITY FLIGHTS",
+    "hash": "cd3a8c46e1b98a88",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "Miss Daisy reached the shop at 17:29:23",
+  },
+  {
+    "banner": "///  CITY FLIGHTS",
+    "hash": "f2e398e5d5ba436d",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  CITY FLIGHTS",
+    "hash": "f70f448fdb0b43fd",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "Miss Daisy missed the shops",
+  },
+  {
+    "banner": "///  CITY FLIGHTS",
+    "hash": "c31381747b67ba82",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "Miss Daisy reached the shop at 17:29:22",
+  },
+  {
+    "banner": "///  CITY FLIGHTS",
+    "hash": "bc22a7e9a549c3cb",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  CITY FLIGHTS",
+    "hash": "f35f203346b33489",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "Miss Daisy missed the shops",
   },
 ]
 `;
@@ -258,6 +394,74 @@ exports[`high-pass replays the recorded flights 1`] = `
 ]
 `;
 
+exports[`high-pass shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "8e8fbd689a5dbc12",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "2 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "ec2e1ee823807292",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "05bf284e3778ebdc",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "Impact · main rotor / 0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "ef04d25844123460",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "3 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "ec2e1ee823807292",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "05bf284e3778ebdc",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "Impact · main rotor / 0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "1db7a81628efaeda",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "Impact · main rotor / 0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "a92154768c499ccc",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "Impact · main rotor / 0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "ba87a4246164782e",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "Impact · main rotor / 0 of 3 rescued",
+  },
+]
+`;
+
 exports[`last-light replays the recorded flights 1`] = `
 [
   {
@@ -344,6 +548,74 @@ exports[`last-light replays the recorded flights 1`] = `
 ]
 `;
 
+exports[`last-light shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "8f026fc0097f350a",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "2 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "ad7b007802cc1bbe",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "9986a6b083e021fa",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "37709db3ecd345b9",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "3 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "ddb2a4aa792fe972",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "9986a6b083e021fa",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "6e8bfb915366426f",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "2 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "06ec7cbebaf0eb7a",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "f371e95308526a8d",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "0 of 3 rescued",
+  },
+]
+`;
+
 exports[`rising-tide replays the recorded flights 1`] = `
 [
   {
@@ -426,6 +698,74 @@ exports[`rising-tide replays the recorded flights 1`] = `
     "pilot": "wander 59",
     "saved": 0,
     "ticks": 1617,
+  },
+]
+`;
+
+exports[`rising-tide shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  COASTAL RESCUE",
+    "hash": "2c363ea66eadf316",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "2 of 3 rescued · 1 lost",
+  },
+  {
+    "banner": "///  COASTAL RESCUE",
+    "hash": "cb24887b5cb2f5b9",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  COASTAL RESCUE",
+    "hash": "c1df70a714b029c1",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "0 of 3 rescued · 1 lost",
+  },
+  {
+    "banner": "///  COASTAL RESCUE",
+    "hash": "efb27a9050028dd0",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "3 of 3 rescued",
+  },
+  {
+    "banner": "///  COASTAL RESCUE",
+    "hash": "f11f1f9d6d409a7b",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  COASTAL RESCUE",
+    "hash": "c1df70a714b029c1",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "0 of 3 rescued · 1 lost",
+  },
+  {
+    "banner": "///  COASTAL RESCUE",
+    "hash": "ad00bb3942a8f105",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "2 of 3 rescued · 1 lost",
+  },
+  {
+    "banner": "///  COASTAL RESCUE",
+    "hash": "cb6e8578968f708e",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  COASTAL RESCUE",
+    "hash": "b1f92ce5e6f44c4d",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "0 of 3 rescued · 2 lost",
   },
 ]
 `;

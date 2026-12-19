@@ -134,15 +134,7 @@ function change(next: string) {
       title.style.fontSize = 'clamp(28px,6vw,64px)'
       title.textContent = info.name
       message.textContent = info.story
-      const trips = Math.ceil(3 / f.specs.capacity)
-      el('objective').textContent =
-        info.objective +
-        ' ' +
-        f.specs.capacity +
-        (f.specs.capacity === 1 ? ' seat' : ' seats') +
-        ' · ' +
-        trips +
-        (trips === 1 ? ' trip' : ' trips')
+      el('objective').textContent = info.objective
       el('start').textContent = 'Fly now →'
       el('start').focus()
       return

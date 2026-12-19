@@ -88,6 +88,11 @@ for (const engine of [webkit, chromium]) {
     await page.keyboard.up('a')
     await page.setViewportSize({ width: 980, height: 600 })
     await page.click('#caves')
+    await page
+      .getByText('Get all three out before the collapse and return them to the lookout.', {
+        exact: true,
+      })
+      .waitFor({ timeout: 2000 })
     await page.getByText(/Three hikers/).waitFor({ timeout: 2000 })
     await page.click('#start')
     await page.getByText(/CAVE → 960/).waitFor({ timeout: 3000 })
@@ -124,7 +129,9 @@ for (const engine of [webkit, chromium]) {
     await page.reload()
     await page.getByText('Hangar · 0 cr').waitFor({ timeout: 3000 })
     await page.click('#start')
-    await page.getByText(/3 seats · 1 trip/).waitFor({ timeout: 3000 })
+    await page
+      .getByText('Rescue all three and return them to the lighthouse.', { exact: true })
+      .waitFor({ timeout: 3000 })
     await page.screenshot({ path: '/tmp/' + engine.name() + 'brief.png' })
     await page.click('#hangar')
     await page.getByRole('button', { name: 'Remove' }).first().waitFor({ timeout: 3000 })

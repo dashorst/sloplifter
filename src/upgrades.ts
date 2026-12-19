@@ -167,16 +167,17 @@ export function canPurchase(p: Gear, id: Upgrade) {
   const required = id === 'seat4' ? 'seat3' : id === 'seat3' ? 'seats' : undefined
   return p.credits >= byId.get(id)!.price && (!required || p.owned.includes(required))
 }
+// The installed parts after fitting or removing one, with at most one part per slot.
+export function toggle(active: Upgrade[], id: Upgrade): Upgrade[] {
+  if (active.includes(id)) return active.filter(a => a !== id)
+  const slot = slotOf(id)
+  return [...active.filter(a => !slot || slotOf(a) !== slot), id]
+}
 export function equip(p: Gear, id: Upgrade) {
-  const item = byId.get(id)!
   if (!p.owned.includes(id)) {
     if (!canPurchase(p, id)) return
-    p.credits -= item.price
+    p.credits -= byId.get(id)!.price
     p.owned.push(id)
   }
-  if (p.active.includes(id)) p.active = p.active.filter(a => a !== id)
-  else {
-    if (item.slot) p.active = p.active.filter(a => slotOf(a) !== item.slot)
-    p.active.push(id)
-  }
+  p.active = toggle(p.active, id)
 }

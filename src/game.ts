@@ -5,13 +5,16 @@ import { loadout } from './upgrades'
 import { advanceTide, tideTicks, baseHeight, surface } from './tide'
 import { arsenal, combat, islanders } from './combat'
 import { collision } from './obstacles'
-export function initial(cave = false, specs = loadout()) {
+export function initial(cave = false, specs = loadout(), random = Math.random) {
   const pickup = cave ? cavePickup : 48
   const people = islanders.map(start => {
     const origin = start + (pickup - 48)
     return { x: origin, origin, stride: 0, walking: false, safe: false }
   })
   return {
+    random,
+    nextShake: cave ? Math.round(100 + random() * 140) : 0,
+    shake: 0,
     cave,
     specs,
     pickup,

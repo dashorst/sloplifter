@@ -180,7 +180,7 @@ test.each([
   expect(f.end).toBe('')
 })
 test('alpine cave rescue clears the low arch and high ridge in both directions', () => {
-  const f = initial(true, loadout(['seats']))
+  const f = initial(true, loadout(['seats']), () => 0.99)
   function fly(ticks: number, x = 0, y = 0) {
     for (let i = 0; i < ticks; i++) {
       step(f, x, y)
@@ -234,7 +234,7 @@ test.each([false, true])('each passenger triggers one cue per stage, cave=%s', c
       const before = f.saved
       step(f, 0, 0)
       expect(f.saved - before).toBe(f.cues.filter(c => c === 'safe').length)
-      cues.push(...f.cues)
+      cues.push(...f.cues.filter(c => c !== 'rumble'))
     }
   }
   wait(150)

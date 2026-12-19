@@ -2,20 +2,61 @@ import { test, expect } from 'vitest'
 import { initial, step } from './game'
 import { collapseFailure, collapseSeconds } from './quake'
 
-test('High Pass is double the coastal distance and debris warns before falling', () => {
-  const f = initial(true)
+function seeded(seed: number) {
+  return () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+}
+test('rockfall covers the route and warns before impact', () => {
+  const f = initial(true, undefined, () => 0)
   expect(f.pickup).toBe(2 * initial().pickup)
   expect(f.ticksLeft).toBe(collapseSeconds * 60)
-  f.x = 44
+  expect(f.rocks.length).toBeGreaterThan(10)
+  for (let i = 1; i < f.rocks.length; i++) expect(f.rocks[i].x - f.rocks[i - 1].x).toBeLessThan(8)
+  f.x = 43
   f.y = 8
+  f.vx = 0.1
+  f.nextShake = 1
   step(f, 0, 0)
   expect(f.cues).toContain('rumble')
-  expect(f.rocks[0].warning).toBe(100)
-  for (let i = 0; i < 99; i++) step(f, 0, 0)
+  const b = f.rocks.find(r => r.x === 44)!
+  expect(b.warning).toBeGreaterThan(60)
+  for (let i = 0; i < 60; i++) step(f, 0, 0)
   expect(f.armor).toBe(3)
-  for (let i = 0; i < 80; i++) step(f, 0, 0)
+  for (let i = 0; i < 100; i++) step(f, 0, 0)
   expect(f.armor).toBe(2)
-  expect(f.rocks[0].falling).toBe(false)
+  expect(b.falling).toBe(false)
+})
+test('tremors can pass without a fall and repeat on different counters', () => {
+  const f = initial(true, undefined, seeded(10))
+  f.x = 44
+  f.y = 8
+  const gaps = new Set<number>()
+  let quiet = 0
+  for (let i = 0; i < 1000; i++) {
+    step(f, 0, 0)
+    if (f.cues.includes('rumble')) {
+      gaps.add(f.nextShake)
+      if (!f.rocks.some(b => b.warning)) quiet++
+    }
+  }
+  expect(gaps.size).toBeGreaterThan(2)
+  expect(quiet).toBeGreaterThan(0)
+})
+test('final quakes last longer, repeat sooner and can drop multiple rocks', () => {
+  const early = initial(true, undefined, () => 0.1)
+  const late = initial(true, undefined, () => 0.1)
+  late.ticksLeft = 180
+  for (const f of [early, late]) {
+    f.x = 50
+    f.y = 8
+    f.nextShake = 1
+    step(f, 0, 0)
+  }
+  expect(late.shake).toBeGreaterThan(early.shake)
+  expect(late.nextShake).toBeLessThan(early.nextShake)
+  expect(late.rocks.filter(b => b.warning)).toHaveLength(2)
 })
 test('collapse blocks the entrance even with all survivors aboard', () => {
   const f = { ...initial(true), x: 20, y: 4, aboard: 3, ticksLeft: 1 }
@@ -31,7 +72,7 @@ test('survivors already outside can still reach safety', () => {
   expect(f.end).toBe('Mission complete')
 })
 test('starter can complete both High Pass trips before collapse', () => {
-  const f = initial(true)
+  const f = initial(true, undefined, seeded(42))
   function fly(ticks: number, x = 0, y = 0) {
     for (let i = 0; i < ticks && !f.end; i++) step(f, x, y)
     if (f.end) expect(f.end, `at ${f.x},${f.y}`).toBe('Mission complete')
@@ -39,43 +80,44 @@ test('starter can complete both High Pass trips before collapse', () => {
   for (let trip = 0; trip < 2; trip++) {
     for (const dir of [1, -1]) {
       fly(dir === 1 ? 40 : 85, 0, 1)
-      // Stop short of each marked drop zone until the debris has cleared.
-      const traverse = () => {
-        for (const [push, brake] of dir === 1
-          ? [
-              [127, 43],
-              [226, 47],
-              [321, 47],
-            ]
-          : [
-              [193, 46],
-              [226, 47],
-              [258, 47],
-            ]) {
-          fly(push, dir)
-          fly(brake, -dir)
-          fly(120)
-        }
-      }
-      if (dir === 1) {
-        fly(225, dir)
-        fly(47, -dir)
-        fly(100)
-      } else traverse()
+      while (f.rocks.some(b => b.warning || b.falling) && !f.end) fly(1)
+      fly(dir === 1 ? 225 : 609, dir)
+      fly(47, -dir)
+      fly(80)
       fly(45, 0, dir)
-      if (dir === 1) traverse()
-      else {
-        fly(225, dir)
-        fly(47, -dir)
-        fly(100)
-      }
+      fly(dir === 1 ? 609 : 225, dir)
+      fly(47, -dir)
+      fly(80)
       fly(dir === 1 ? 111 : 64, 0, -1)
       fly(26, 0, 1)
       fly(60)
-      fly(300)
+      fly(170)
     }
   }
   expect(f.saved).toBe(3)
   expect(f.ticksLeft).toBeGreaterThan(0)
-  expect(f.armor).toBe(3)
+  expect(f.armor).toBeGreaterThan(0)
+  expect(f.end).toBe('Mission complete')
+})
+test('a late tremor can still pass without debris', () => {
+  const f = initial(true, undefined, () => 0.99)
+  f.x = 50
+  f.y = 8
+  f.ticksLeft = 125
+  f.nextShake = 1
+  step(f, 0, 0)
+  expect(f.shake).toBeGreaterThan(60)
+  expect(f.cues).toContain('rumble')
+  expect(f.rocks.every(b => !b.warning && !b.falling)).toBe(true)
+})
+test('the same part of the tunnel can shed rocks again without leaving it', () => {
+  const f = initial(true, undefined, () => 0)
+  f.x = 44
+  f.y = 8
+  const times: number[] = []
+  for (let i = 0; i < 500; i++) {
+    step(f, 0, 0)
+    if (f.rocks.some(b => b.warning === 1)) times.push(i)
+  }
+  expect(times.length).toBeGreaterThan(1)
 })

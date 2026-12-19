@@ -173,11 +173,12 @@ export function rockfalls(world: T.Scene) {
     block.scale.set(0.9, 1.3, 0.85)
     rubble.add(block)
   }
-  const warning = new T.MeshBasicMaterial({ color: 0xffae47, transparent: true })
+
   const zones = hazards().map(({ x, roof, floor }) => {
     const group = new T.Group()
     const boulder = new T.Mesh(stone, basalt)
     boulder.scale.setScalar(0.52)
+    const warning = new T.MeshBasicMaterial({ color: 0xffae47, transparent: true })
     const markers = new T.Group()
     for (let i = 0; i < 9; i++) {
       const shard = new T.Mesh(stone, warning)
@@ -188,11 +189,11 @@ export function rockfalls(world: T.Scene) {
     group.position.set(x, 0, 1.4)
     group.add(boulder, markers)
     world.add(group)
-    return { group, boulder, markers }
+    return { group, boulder, markers, warning }
   })
   return (f: Flight) => {
     rubble.visible = f.sealed
-    zones.forEach(({ group, boulder, markers }, i) => {
+    zones.forEach(({ group, boulder, markers, warning }, i) => {
       const b = f.rocks[i]
       group.visible = !!b && !f.sealed && (b.warning > 0 || b.falling)
       if (!group.visible) return

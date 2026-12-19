@@ -1,3 +1,4 @@
+import { intensity } from './quake'
 import { cavePickup } from './cave'
 import { instruments } from './instruments'
 import { allPickedUp } from './rescue'
@@ -228,7 +229,8 @@ function frame(now: number) {
         keys.has(' '),
         keys.has('f'),
       )
-      if (sound && !muted) for (const cue of f.cues) sound.play(cue)
+      if (sound && !muted)
+        for (const cue of f.cues) sound.play(cue, cue === 'rumble' ? intensity(f.ticksLeft) : 0)
       remaining -= dt
       if (f.end) {
         change('end')
@@ -333,10 +335,10 @@ function frame(now: number) {
     6 + Math.max(0, f.y - 8) * 0.29,
     50,
   )
-  const tremor = f.rocks.find(b => b.warning)
-  if (tremor) {
-    camera.position.x += 0.06 * Math.sin(tremor.warning * 1.7)
-    camera.position.y += 0.045 * Math.sin(tremor.warning * 2.1)
+  if (f.shake && !f.sealed) {
+    const amplitude = (0.075 + 0.19 * intensity(f.ticksLeft)) * Math.min(1, f.shake / 15)
+    camera.position.x += amplitude * Math.sin(f.shake * 0.82)
+    camera.position.y += amplitude * 0.75 * Math.sin(f.shake * 1.17)
   }
   renderer.render(world, camera)
   requestAnimationFrame(frame)

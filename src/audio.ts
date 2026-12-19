@@ -66,11 +66,12 @@ export function createSound(ctx: AudioContext) {
       tone.stop(end)
     })
   }
-  function play(cue: Cue) {
+  function play(cue: Cue, strength = 0) {
     if (cue === 'board' || cue === 'exit' || cue === 'safe') return chime(cue)
     const [high, low, cutoff, duration, peak] = voices[cue]
+    const quake = cue === 'rumble' ? strength : 0
     const now = ctx.currentTime,
-      end = now + duration
+      end = now + duration + 0.25 * quake
     const env = ctx.createGain(),
       tone = ctx.createOscillator()
     tone.type = 'triangle'
@@ -78,9 +79,9 @@ export function createSound(ctx: AudioContext) {
     tone.frequency.exponentialRampToValueAtTime(low, now + duration * 0.35)
     tone.connect(env).connect(master)
     const crack = air(env, cutoff)
-    if (cue === 'rumble') crack.playbackRate.value = 0.55
+    if (cue === 'rumble') crack.playbackRate.value = 0.55 - 0.18 * quake
     env.gain.setValueAtTime(0, now)
-    env.gain.linearRampToValueAtTime(peak, now + 0.004)
+    env.gain.linearRampToValueAtTime(peak * (1 + 0.35 * quake), now + 0.004)
     env.gain.exponentialRampToValueAtTime(0.0001, end)
     for (const node of [tone, crack]) {
       node.start(now)

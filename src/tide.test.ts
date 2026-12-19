@@ -42,7 +42,7 @@ test('boarding the last person on the final tick beats the tide', () => {
 test('High Pass runs on its own longer deadline', () => {
   const f = initial(true)
   for (let i = 0; i <= tideTicks; i++) step(f, 0, 0)
-  expect(f.ticksLeft).toBeGreaterThan(tideTicks)
+  expect(f.ticksLeft).toBe(tideTicks - 1)
   expect(f.end).toBe('')
 })
 test('the raised pad stays dry and Rising Tide has no patrols', () => {

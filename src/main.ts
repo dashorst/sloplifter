@@ -14,7 +14,8 @@ import {
   newRun,
   others,
   outcome,
-  repairCost,
+  bill,
+  recordDamage,
   saveRun,
   settle,
   type Entry,
@@ -351,7 +352,9 @@ function newGame() {
   brief(run, run.furthest)
 }
 // Starts a fresh flight without the ticks left over from the last one.
+// A restart abandons the flight in progress, so its unrepaired damage is billed here.
 function load(run: Run, id: MissionId) {
+  if (bill(run)) save(run)
   f = initial(id, loadout(run.active))
   remaining = 0
 }
@@ -439,9 +442,8 @@ function simulate(run: Run) {
       keys.has('f'),
       f.mission.setting === 'cave' && keys.has('v'),
     )
-    // Charge repairs as damage occurs so restarting or reloading cannot erase them.
     if (f.armor < healthBefore) {
-      run.credits -= repairCost(healthBefore, f.armor)
+      recordDamage(run, f)
       save(run)
     }
     if (sound && !muted)

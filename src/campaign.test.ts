@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   actions,
+  bill,
   endRun,
   loadRun,
   loadScores,
@@ -8,6 +9,7 @@ import {
   others,
   outcome,
   rank,
+  recordDamage,
   runScore,
   saveRun,
   score,
@@ -18,8 +20,10 @@ import {
   type Run,
   type Store,
 } from './campaign'
-import { initial } from './game'
+import { initial, step, type Flight } from './game'
 import type { MissionId } from './missions'
+import { baseHeight } from './tide'
+import { loadout } from './upgrades'
 
 const today = '2026-12-19'
 
@@ -324,6 +328,66 @@ describe('saves', () => {
     expect(saveRun(broken, newRun(today))).toBe(false)
     expect(loadRun(broken, today)).toBeUndefined()
     expect(loadScores(broken)).toEqual([])
+  })
+})
+
+// Touches down on the home pad: a firm landing costs one armor point, a red one three.
+function touchdown(run: Run, f: Flight, red = false) {
+  Object.assign(f, {
+    y: baseHeight(f.mission) + 0.004,
+    vx: red ? 0.7 : 0.45,
+    vy: red ? -0.7 : -0.8,
+  })
+  step(f, 0, 0)
+  recordDamage(run, f)
+}
+
+describe('repairs', () => {
+  test('damage nobody repaired is billed once, when the flight settles', () => {
+    const run = newRun(today)
+    const f = initial('rising-tide')
+    touchdown(run, f)
+    expect(f.armor).toBe(2)
+    expect(run.credits).toBe(0)
+    expect(settle(run, outcome(f))).toMatchObject({ repairs: 100, earned: 0 })
+    expect(run.credits).toBe(-100)
+    expect(settle(run, outcome(initial('rising-tide'))).repairs).toBe(0)
+    expect(run.credits).toBe(-100)
+  })
+
+  test.each([
+    [[], 300],
+    [['armor'], 400],
+  ] as const)('a crash with %j bills every armor point and a helicopter', (active, repairs) => {
+    const run = reached('rising-tide', { owned: [...active], active: [...active] })
+    const f = initial('rising-tide', loadout(run.active))
+    touchdown(run, f)
+    touchdown(run, f, true)
+    expect(f.end).toBe('Hard landing')
+    expect(settle(run, outcome(f))).toMatchObject({ repairs, lost: true, helicopters: 2 })
+    expect(run.credits).toBe(-repairs)
+  })
+
+  test('a flight abandoned by a reload is billed once when the run loads', () => {
+    const { store } = memory()
+    const run = { ...newRun(today), credits: 50 }
+    touchdown(run, initial('rising-tide'), true)
+    saveRun(store, run)
+    expect(loadRun(store, today)).toMatchObject({ credits: -250, damage: 0 })
+    expect(loadRun(store, today)).toMatchObject({ credits: -250, damage: 0 })
+  })
+
+  test('billing charges 100 credits per point and clears the debt', () => {
+    const run = { ...newRun(today), damage: 2 }
+    expect(bill(run)).toBe(200)
+    expect(bill(run)).toBe(0)
+    expect(run).toMatchObject({ credits: -200, damage: 0 })
+  })
+
+  test('a save from before pending damage loads without any', () => {
+    const { damage: _, ...old } = newRun(today)
+    const { store } = memory({ 'sloplifter.run.v1': JSON.stringify(old) })
+    expect(loadRun(store, today)).toEqual(newRun(today))
   })
 })
 

@@ -1,12 +1,5 @@
 import { shaft } from './cave'
-import {
-  fleetSize,
-  repairCost,
-  runScore,
-  type Run,
-  type Settlement,
-  type Standing,
-} from './campaign'
+import { fleetSize, runScore, type Run, type Settlement, type Standing } from './campaign'
 import { missions, numberOf } from './missions'
 import type { Flight } from './game'
 import { allPickedUp } from './rescue'
@@ -66,13 +59,12 @@ export function summary(f: Flight) {
 }
 
 export function debrief(f: Flight, s: Settlement) {
-  const repairs = repairCost(f.specs.maxHealth, f.armor)
   const payout =
     '+' +
     s.earned +
     ' credits' +
     (s.earned < s.reward ? ' · ' + (s.reward - s.earned) + ' already paid' : '') +
-    (repairs ? ' · Repairs −' + repairs + ' cr' : '')
+    (s.repairs ? ' · Repairs −' + s.repairs + ' cr' : '')
   const points =
     'Score ' +
     s.points +

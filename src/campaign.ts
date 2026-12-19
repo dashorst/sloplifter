@@ -8,6 +8,8 @@ const tableSize = 10
 // One campaign attempt. It exists only while at least one helicopter is left.
 export type Run = Gear & {
   started: string
+  // Armor points lost on the flight in progress and not yet paid for.
+  damage: number
   helicopters: number
   furthest: MissionId
   paid: Partial<Record<MissionId, number>>
@@ -38,6 +40,7 @@ export type Settlement = {
   points: number
   bonus: number
   best: number
+  repairs: number
   lost: boolean
   helicopters: number
   status: 'running' | 'lost' | 'won'
@@ -49,6 +52,7 @@ export type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 export const newRun = (date: string): Run => ({
   started: date,
+  damage: 0,
   helicopters: fleetSize,
   furthest: missionIds[0],
   credits: 0,
@@ -69,8 +73,23 @@ export function reward(delivered: number, complete: boolean, losses = 0) {
   return 100 * delivered + (complete ? 100 : 0)
 }
 
+const pointCost = 100
+
 export function repairCost(before: number, after: number) {
-  return Math.max(0, before - after) * 100
+  return Math.max(0, before - after) * pointCost
+}
+
+// Stores the flight's missing armor with the run, so a reload cannot dodge the bill.
+export function recordDamage(run: Run, f: Flight) {
+  run.damage = f.specs.maxHealth - f.armor
+}
+
+// Charges the run for damage nobody repaired and returns the charge.
+export function bill(run: Run) {
+  const cost = run.damage * pointCost
+  run.credits -= cost
+  run.damage = 0
+  return cost
 }
 
 export function outcome(f: Flight): Outcome {
@@ -93,6 +112,7 @@ export function score(o: Outcome) {
 
 // Applies one finished flight to the run. Call it once, when the flight ends.
 export function settle(run: Run, o: Outcome): Settlement {
+  const repairs = bill(run)
   const result = reward(o.delivered, o.complete, o.losses)
   const earned = Math.max(0, result - (run.paid[o.mission] ?? 0))
   if (earned) {
@@ -111,6 +131,7 @@ export function settle(run: Run, o: Outcome): Settlement {
     earned,
     points,
     bonus,
+    repairs,
     best: run.best[o.mission] ?? 0,
     lost: o.crashed,
     helicopters: run.helicopters,
@@ -152,7 +173,15 @@ const runKey = 'sloplifter.run.v1',
 export function loadRun(store: Store, date: string): Run | undefined {
   try {
     const saved = store.getItem(runKey)
-    if (saved !== null) return parseRun(saved)
+    if (saved !== null) {
+      const run = parseRun(saved)
+      // Damage left in a save belongs to a flight that was abandoned by a reload.
+      if (run?.damage) {
+        bill(run)
+        saveRun(store, run)
+      }
+      return run
+    }
     store.removeItem('tideline.hangar.v1')
     const legacy = store.getItem(legacyKey)
     if (legacy === null) return undefined
@@ -273,6 +302,7 @@ function parseRun(text: string): Run | undefined {
     return
   return {
     started: v.started,
+    damage: count(v.damage) ? v.damage : 0,
     helicopters: v.helicopters,
     furthest: v.furthest,
     ...wallet,

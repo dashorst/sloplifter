@@ -118,7 +118,7 @@ function change(next: string) {
   const briefingOpen = next === 'briefing'
   panel.classList.toggle('briefing', briefingOpen)
   el('hangar').hidden = flying || next === 'pause' || next === 'crash'
-  el('health').hidden = el('counts').hidden = briefingOpen || next === 'end'
+  el('health').hidden = briefingOpen || next === 'end'
   el('objective').hidden = !briefingOpen
   el('tide').hidden = !flying || (f.cave ? f.sealed : allPickedUp(f))
   el('caves').hidden = next === 'pause' || briefingOpen
@@ -294,8 +294,8 @@ function frame(now: number) {
       el('health').setAttribute('aria-valuenow', String(health))
       el('hp').textContent = health + '/' + f.specs.maxHealth
     }
-    el('counts').textContent =
-      'ABOARD ' + f.aboard + '/' + f.specs.capacity + '   SAFE ' + f.saved + '/' + f.people.length
+    el('aboard').textContent = f.aboard + '/' + f.specs.capacity
+    el('safe').textContent = f.saved + '/' + f.people.length
   }
   if (intro || mode === 'fly') spin += elapsed * 23
   heli.rotor.rotation.y = spin

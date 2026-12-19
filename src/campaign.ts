@@ -198,6 +198,13 @@ export function endRun(store: Store, run: Run, won: boolean, date: string): Stan
 }
 
 type Json = Record<string, unknown>
+function parse(text: string): unknown {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return undefined
+  }
+}
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null
 const count = (v: unknown, max = Number.MAX_SAFE_INTEGER): v is number =>
   Number.isSafeInteger(v) && (v as number) >= 0 && (v as number) <= max
@@ -245,7 +252,7 @@ function gear(credits: unknown, owned: unknown, active: unknown): Gear | undefin
 }
 
 function parseRun(text: string): Run | undefined {
-  const v: unknown = JSON.parse(text)
+  const v = parse(text)
   if (!isObject(v)) return
   const wallet = gear(v.credits, v.owned, v.active)
   if (
@@ -270,7 +277,7 @@ function parseRun(text: string): Run | undefined {
 
 // A pre-campaign hangar profile becomes a fresh run that keeps its wallet and progress.
 function migrate(text: string, date: string): Run | undefined {
-  const v: unknown = JSON.parse(text)
+  const v = parse(text)
   if (!isObject(v)) return
   const wallet = gear(v.credits, v.owned, v.active)
   if (!wallet) return

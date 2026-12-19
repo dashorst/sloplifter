@@ -321,8 +321,11 @@ describe('migration', () => {
     expect(run?.helicopters).toBe(3)
   })
 
-  test('an unreadable hangar profile is discarded', () => {
-    const { store, data } = memory({ 'sloplifter.hangar.v1': '{"credits": "x"}' })
+  test.each([
+    ['a bad shape', '{"credits": "x"}'],
+    ['not JSON', '{"credits'],
+  ])('a hangar profile with %s is discarded', (_, text) => {
+    const { store, data } = memory({ 'sloplifter.hangar.v1': text })
     expect(loadRun(store, today)).toBeUndefined()
     expect(data.size).toBe(0)
   })

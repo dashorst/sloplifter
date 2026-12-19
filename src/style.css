@@ -309,3 +309,38 @@ section [data-key="f"] {
     top: 68px;
   }
 }
+main.briefing {
+  width: min(510px, 84vw);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: clamp(16px, 3vw, 34px);
+  background: #fff0d9fa;
+  max-height: 86dvh;
+  overflow: auto;
+  touch-action: pan-y;
+}
+.briefing p {
+  max-width: none;
+  line-height: 1.45;
+  margin: 12px 0;
+}
+.briefing #objective {
+  border-left: 4px solid #e6a51a;
+  padding-left: 12px;
+  margin-bottom: 20px;
+}
+@media (max-height: 500px) {
+  main.briefing {
+    padding: 14px;
+    left: 4%;
+    width: 80vw;
+  }
+  .briefing h1 {
+    /* biome-ignore lint/complexity/noImportantStyles: must beat the inline font size main.ts sets on the title */
+    font-size: 28px !important;
+  }
+  .briefing p,
+  .briefing #objective {
+    margin: 6px 0;
+  }
+}

@@ -1,5 +1,5 @@
-import { floodFailure, baseHeight, seaLevel } from './tide'
-import { missionActions } from './missions'
+import { rescueSeconds, floodFailure, baseHeight, seaLevel } from './tide'
+import { briefing, missionActions } from './missions'
 import { grotto } from './grotto'
 import { islanders } from './combat'
 import { createSound } from './audio'
@@ -89,13 +89,27 @@ function change(next: string) {
   volume()
   const flying = mode === 'fly'
   panel.hidden = flying
-  el('health').hidden = false
+  const briefingOpen = next === 'briefing'
+  panel.classList.toggle('briefing', briefingOpen)
+  el('health').hidden = el('counts').hidden = briefingOpen
+  el('objective').hidden = !briefingOpen
   el('tide').hidden = !flying || f.cave || f.aboard + f.exited === 3
-  el('caves').hidden = next === 'pause'
+  el('caves').hidden = next === 'pause' || briefingOpen
   document.querySelector('small')!.textContent = f.cave ? '02 / HIGH PASS' : '01 / RISING TIDE'
   el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
   if (!flying) {
     panel.classList.add('overlay')
+    if (briefingOpen) {
+      const info = briefing(f.cave, rescueSeconds)
+      document.querySelector('small')!.textContent = 'MISSION BRIEFING / 0' + (f.cave ? 2 : 1)
+      title.style.fontSize = 'clamp(28px,6vw,64px)'
+      title.textContent = info.name
+      message.textContent = info.story
+      el('objective').textContent = info.objective
+      el('start').textContent = 'Fly now →'
+      el('start').focus()
+      return
+    }
     title.style.fontSize = 'min(8vw,12vh)'
     title.textContent = f.end.split(' · ')[0] || 'Paused'
     message.textContent =
@@ -110,7 +124,7 @@ function change(next: string) {
               : f.end.includes(' · ')
                 ? 'Impact with the ' + f.end.split(' · ')[1] + '. Keep clear of the scenery.'
                 : f.saved === 3
-                  ? 'All three islanders are safe.'
+                  ? 'All three are safe.'
                   : f.end === 'Shot down' || f.end === 'Collision'
                     ? 'Dodge the red line or drop bombs from above.'
                     : f.end
@@ -123,10 +137,15 @@ function change(next: string) {
   }
 }
 function start(cave = f.cave) {
-  if (mode !== 'pause') {
+  if (mode !== 'pause' && mode !== 'briefing') {
+    const replay = mode === 'end' && f.end === 'Mission complete'
     const changed = cave !== f.cave
     f = initial(cave)
     if (changed) backdrop()
+    if (mode === 'intro' || changed || replay) {
+      change('briefing')
+      return
+    }
   }
   change('fly')
 }
@@ -146,6 +165,11 @@ window.onkeydown = e => {
   const k = key(e)
   if (k === 'm' && !e.metaKey && !e.ctrlKey && !e.altKey) {
     el('sound').click()
+    return
+  }
+  if (mode === 'briefing' && [' ', 'escape'].includes(k)) {
+    e.preventDefault()
+    start()
     return
   }
   if (mode === 'fly' && k === ' ') e.preventDefault()

@@ -11,7 +11,7 @@ type Burst = { x: number; y: number; life: number }
 export function arsenal(centers: number[] = []) {
   return {
     casualty: -1,
-    jet: { x: -6, y: 0, active: false, destroyed: false, fired: false, delay: 0 },
+    jet: { enabled: false, x: -6, y: 0, active: false, destroyed: false, fired: false, delay: 0 },
     tanks: centers.map(center => ({
       center,
       x: center,
@@ -35,7 +35,7 @@ export function arsenal(centers: number[] = []) {
 // the marked lane avoids both the burst and the aircraft.
 function attackRun(f: Flight, dt: number) {
   const j = f.jet
-  if (f.cave || j.destroyed) return
+  if (!j.enabled || f.cave || j.destroyed) return
   if (!j.active) {
     j.delay = Math.max(0, j.delay - dt)
     if (j.delay || !f.aboard || f.x < 12 || f.x > 42) return

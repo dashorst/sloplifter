@@ -108,6 +108,7 @@ test('bomb release and detonation each play once', () => {
 })
 test('return flight gets a warning and can shoot down the jet', () => {
   const f = { ...initial(), x: 40, y: 8, aboard: 3, heading: -1, facing: -1 }
+  f.jet.enabled = true
   step(f, 0, 0)
   expect(f.cues).toContain('alert')
   for (let i = 0; i < 80; i++) step(f, 0, 0, true)
@@ -117,7 +118,7 @@ test('return flight gets a warning and can shoot down the jet', () => {
 test('an altitude change avoids a return attack', () => {
   for (const climb of [0, 1]) {
     const f = { ...initial(), x: 40, y: 7, aboard: 3 }
-    for (const t of f.tanks) t.alive = false
+    f.jet.enabled = true
     step(f, 0, 0)
     for (let i = 0; i < 250; i++) step(f, 0, climb)
     expect(f.jet.fired).toBe(true)
@@ -311,4 +312,13 @@ test('the last point of armor can be lost to a single self-inflicted blast', () 
   expect(f.end).toBe('Bomb blast')
   expect(f.armor).toBe(0)
   expect(f.cues).toEqual(['explosion'])
+})
+
+test('neither civilian rescue triggers an interceptor', () => {
+  for (const cave of [false, true]) {
+    const f = { ...initial(cave), x: 40, y: 6, aboard: 3 }
+    for (let i = 0; i < 180; i++) step(f, 0, 0)
+    expect(f.jet.active).toBe(false)
+    expect(f.jet.fired).toBe(false)
+  }
 })

@@ -11,3 +11,22 @@ export function missionActions(cave: boolean, end: string) {
     secondary: { label: other, cave: !cave },
   }
 }
+
+export function briefing(cave: boolean, seconds: number) {
+  return cave
+    ? {
+        name: 'High Pass',
+        story:
+          'Three hikers are stranded in a mountain cave. Fly east under the low arch, then climb over the ridge to reach their landing pad.',
+        objective: 'Bring all three hikers back to the lookout. No time limit.',
+      }
+    : {
+        name: 'Rising Tide',
+        story:
+          'Three tourists are trapped on an island beach. The rising tide will sweep them away in ' +
+          seconds +
+          ' seconds.',
+        objective:
+          'Fly right and land on the sand. Get all three aboard before the beach floods, then return to the lighthouse.',
+      }
+}

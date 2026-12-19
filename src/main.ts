@@ -4,7 +4,7 @@ import { cavePickup } from './cave'
 import { instruments } from './instruments'
 import { allPickedUp } from './rescue'
 import { hangar } from './hangar'
-import { reward } from './upgrades'
+import { reward, repairCost } from './upgrades'
 import { rescueSeconds, baseHeight, seaLevel } from './tide'
 import { briefing, missionActions } from './missions'
 import { grotto, rockfalls } from './grotto'
@@ -145,14 +145,20 @@ function change(next: string) {
     if (f.end) {
       const losses = islanders.length - f.people.length
       const earned = reward(f.saved, f.end === 'Mission complete', losses)
-      shop.award(earned)
+      shop.adjustCredits(earned)
+      const repairs = repairCost(f.specs.maxHealth, f.armor)
       const part = f.end.split(' · ')[1]
       const summary =
         (part ? 'Impact · ' + part + ' / ' : '') +
         f.saved +
         ' of 3 rescued' +
         (losses ? ' · ' + losses + ' lost' : '')
-      message.textContent = summary + '   /   +' + earned + ' credits'
+      message.textContent =
+        summary +
+        '   /   +' +
+        earned +
+        ' credits' +
+        (repairs ? ' · Repairs −' + repairs + ' cr' : '')
     }
     const actions = missionActions(f.cave, f.end)
     el('start').textContent = actions.primary.label
@@ -225,6 +231,7 @@ function frame(now: number) {
   if (mode === 'fly') {
     remaining += elapsed
     while (remaining >= dt) {
+      const healthBefore = f.armor
       step(
         f,
         pressed('d') - pressed('a'),
@@ -232,6 +239,8 @@ function frame(now: number) {
         keys.has(' '),
         keys.has('f'),
       )
+      // Reserve the repair bill as damage occurs so restarting or reloading cannot erase it.
+      if (f.armor < healthBefore) shop.adjustCredits(-repairCost(healthBefore, f.armor))
       if (sound && !muted)
         for (const cue of f.cues) sound.play(cue, cue === 'rumble' ? intensity(f.ticksLeft) : 0)
       remaining -= dt

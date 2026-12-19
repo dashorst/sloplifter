@@ -51,7 +51,7 @@ export function hangar(onChange: () => void) {
   return {
     dialog,
     specs: () => loadout(profile.active),
-    award(amount: number) {
+    adjustCredits(amount: number) {
       if (!amount) return
       profile.credits += amount
       save()

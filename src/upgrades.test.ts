@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest'
-import { equip, fresh, loadout, reward } from './upgrades'
+import { expect, test, vi } from 'vitest'
+import { equip, fresh, loadout, reward, repairCost, persist, restore } from './upgrades'
 import { initial, step } from './game'
 
 test('credits buy gear once, with free refits and no overdraft', () => {
@@ -75,3 +75,31 @@ test.each([loadout(), loadout(['armor']), loadout(['seats', 'armor'])])(
     expect(f.end).toBe('Mission complete')
   },
 )
+
+test('repair charges add up to the missing health, including armored crashes', () => {
+  expect(repairCost(3, 3)).toBe(0)
+  expect(repairCost(3, 2)).toBe(100)
+  expect(repairCost(4, 3) + repairCost(3, 0)).toBe(400)
+  expect(repairCost(4, 1)).toBe(300)
+})
+test('repair debt survives reload and can be paid with rescue earnings', () => {
+  const data = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    setItem: data.set.bind(data),
+    getItem: data.get.bind(data),
+    removeItem: data.delete.bind(data),
+  })
+  try {
+    const p = fresh()
+    p.credits -= repairCost(3, 0)
+    expect(persist(p)).toBe(true)
+    const saved = restore()
+    expect(saved.credits).toBe(-300)
+    equip(saved, 'handling')
+    expect(saved.owned).toEqual([])
+    saved.credits += reward(3, true)
+    expect(saved.credits).toBe(100)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

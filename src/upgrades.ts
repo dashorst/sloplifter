@@ -54,6 +54,9 @@ export function reward(delivered: number, complete: boolean, losses = 0) {
   if (losses > 0) return 25 * delivered
   return 100 * delivered + (complete ? 100 : 0)
 }
+export function repairCost(before: number, after: number) {
+  return Math.max(0, before - after) * 100
+}
 const key = 'sloplifter.hangar.v1'
 export function restore(): Profile {
   try {
@@ -62,7 +65,6 @@ export function restore(): Profile {
     if (
       !p ||
       !Number.isSafeInteger(p.credits) ||
-      p.credits < 0 ||
       !Array.isArray(p.owned) ||
       !Array.isArray(p.active)
     )

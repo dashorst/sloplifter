@@ -10,10 +10,11 @@ test('round trip with expanded cabin', () => {
   }
   for (const dir of [1, -1]) {
     fly(dir === 1 ? 30 : 90, 0, 1)
-    fly(414, dir)
-    fly(43, -dir)
+    fly(417, dir)
+    fly(47, -dir)
     fly(100)
-    fly(45, 0, -1)
+    fly(85, 0, -1)
+    fly(25, 0, 1)
     fly(60)
     for (let i = 0; i < 8 && f.y > (dir === 1 ? 0 : 3); i++) {
       fly(3, 0, -1)
@@ -27,7 +28,7 @@ test('round trip with expanded cabin', () => {
 })
 test('water crash', () => {
   const f = { ...initial(), x: 24 }
-  for (let i = 0; i < 90; i++) step(f, 0, -1)
+  for (let i = 0; i < 115; i++) step(f, 0, -1)
   expect(f.end).toBeTruthy()
 })
 test('a hard descent ends the flight before boarding', () => {
@@ -191,12 +192,15 @@ test('alpine cave rescue clears the low arch and high ridge in both directions',
   for (const dir of [1, -1]) {
     const rise = dir === 1 ? 40 : 85
     fly(rise, 0, 1)
-    fly(192, dir)
+    fly(225, dir)
+    fly(47, -dir)
     fly(100)
     fly(45, 0, dir)
-    fly(192, dir)
+    fly(225, dir)
+    fly(47, -dir)
     fly(100)
-    fly(125 - rise - 14, 0, -1)
+    fly(dir === 1 ? 111 : 64, 0, -1)
+    fly(26, 0, 1)
     fly(60)
     for (let i = 0; i < 7 && f.y > 0; i++) {
       fly(3, 0, -1)
@@ -256,7 +260,7 @@ test.each([-1, 1])('cannon follows nose pitch in direction %i', heading => {
 test.each([-1, 0, 1])(
   'bomb keeps release velocity in direction %i while helicopter turns',
   direction => {
-    const f = { ...initial(), y: 6, vx: direction * 7.5, vy: 6 }
+    const f = { ...initial(), y: 6, vx: direction * 7.5, cyclic: direction, collective: 1, vy: 6 }
     step(f, direction, 1, false, true)
     const bomb = f.shots[0]
     const start = f.x
@@ -330,19 +334,20 @@ test('full speed coasting overshoots a pad while countersteering arrests drift',
   expect(Math.abs(brake.vx)).toBeLessThan(0.3)
 })
 test.each([
-  [1.4, -2, true],
-  [1.6, -2, false],
-  [0, -2.5, false],
+  [0.29, -0.48, true],
+  [0.32, -0.48, false],
+  [-0.32, -0.48, false],
+  [0, -0.55, false],
 ] as const)('coastal touchdown at lateral speed %s and descent %s', (vx, vy, safe) => {
   for (const x of [0, 48]) {
-    const f = { ...initial(), x, y: (x === 0 ? 3 : 0) + 0.01, vx, vy }
+    const f = { ...initial(), x, y: (x === 0 ? 3 : 0) + 0.004, vx, vy }
     step(f, 0, 0)
     expect(f.end).toBe(safe ? '' : 'Hard landing')
   }
 })
 test.each([false, true])('touchdown on a civilian is fatal in either direction, cave=%s', cave => {
   for (const heading of [-1, 1]) {
-    const f = { ...initial(cave), x: 50, y: 0.01, vy: -1, heading, facing: heading }
+    const f = { ...initial(cave), x: 50, y: 0.004, vy: -0.4, heading, facing: heading }
     step(f, 0, 0)
     expect(f.end).toBe('')
     expect(f.people).toHaveLength(2)
@@ -351,17 +356,17 @@ test.each([false, true])('touchdown on a civilian is fatal in either direction, 
   }
 })
 test('a centered touchdown lets civilians walk under stationary skids', () => {
-  const f = { ...initial(), x: 48, y: 0.01, vy: -1 }
+  const f = { ...initial(), x: 48, y: 0.004, vy: -0.4 }
   for (let i = 0; i < 130; i++) step(f, 0, 0)
   expect(f.end).toBe('')
   expect(f.aboard).toBe(2)
 })
 test('touchdown checks walkers on the correct pad and excludes passengers', () => {
-  const f = { ...initial(), x: 0, y: 3.01, vy: -1, exited: 1, aboard: 1 }
+  const f = { ...initial(), x: 0, y: 3.004, vy: -0.4, exited: 1, aboard: 1 }
   f.people[0].x = -1
   step(f, 0, 0)
   expect(f.people).toHaveLength(2)
-  const returning = { ...initial(), x: 50, y: 0.01, vy: -1, aboard: 3 }
+  const returning = { ...initial(), x: 50, y: 0.004, vy: -0.4, aboard: 3 }
   step(returning, 0, 0)
   expect(returning.people).toHaveLength(3)
 })
@@ -370,8 +375,8 @@ test.each([false, true])(
   cave => {
     const f = initial(cave)
     for (let tick = 0; tick < 30; tick++) step(f, 1, 1)
-    expect(f.vx).toBeGreaterThan(3)
-    expect(f.vx).toBeLessThan(3.5)
+    expect(f.vx).toBeGreaterThan(1.7)
+    expect(f.vx).toBeLessThan(2.4)
     expect(f.vy).toBeLessThan(4)
     const altitude = f.y
     for (let tick = 0; tick < 30; tick++) step(f, -1, 0)
@@ -380,3 +385,18 @@ test.each([false, true])(
     expect(f.end).toBe('')
   },
 )
+test('a short reversal still carries momentum from the previous command', () => {
+  const f = { ...initial(), x: 15, y: 6 }
+  for (let i = 0; i < 30; i++) step(f, 1, 1)
+  const { vx, vy } = f
+  step(f, -1, -1)
+  expect(f.vx).toBeGreaterThan(vx)
+  expect(f.vy).toBeGreaterThan(vy)
+})
+test('both missions reject a 6 m/s descent even with level skids', () => {
+  for (const cave of [false, true]) {
+    const f = { ...initial(cave), x: 48, y: 0.005, vy: -0.6 }
+    step(f, 0, 0)
+    expect(f.end).toBe('Hard landing')
+  }
+})

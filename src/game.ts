@@ -10,6 +10,8 @@ export const initial = (cave = false, specs = loadout()) => ({
   ...arsenal(),
   armor: specs.maxHealth,
   people: islanders.map(x => ({ x, origin: x, stride: 0, walking: false, safe: false })),
+  cyclic: 0,
+  collective: 0,
   heading: 1,
   facing: 1,
   bank: 0,
@@ -24,8 +26,7 @@ export const initial = (cave = false, specs = loadout()) => ({
   end: '',
 })
 export type Flight = ReturnType<typeof initial>
-export const landingLimits = (cave: boolean) =>
-  cave ? { drift: 6, descent: 5.95 } : { drift: 1.5, descent: 2.2 }
+export const landingLimits = { drift: 0.3, descent: 0.5 }
 export const dt = 1 / 60
 export function step(f: Flight, x: number, y: number, forward = false, down = false) {
   f.cues.length = 0
@@ -40,17 +41,20 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   const { response, speed } = f.specs
   if (x) f.heading = x
   f.facing = Math.min(1, Math.max(-1, f.facing + f.heading * 0.04 * response))
-  const reversing = x * f.vx < 0
-  // At 60 Hz the stock aircraft takes about 1.9 s to reach 90% speed.
+  // The rotor disc takes time to tilt and unload, even after key release.
   const grounded = f.y === surface(f, f.x) && f.vy === 0
-  const drag = x === 0 ? (f.cave ? 0.02 : 0.009) : reversing ? 0.016 : 0.02
-  if (grounded && y <= 0) f.vx *= 0.7
-  else f.vx += (x * speed - f.vx) * drag * response
-  f.bank +=
-    ((f.y > surface(f, f.x) ? -0.014 * f.vx - 0.012 * (speed * x - f.vx) : 0) - f.bank) *
-    0.05 *
-    response
-  f.vy += (y * 6 - f.vy) * 0.032 * response
+  f.cyclic += (x - f.cyclic) * 0.075 * response
+  f.collective += (y - f.collective) * 0.09 * response
+  const drag = 0.004 + 0.013 * Math.abs(f.cyclic)
+  if (grounded && y <= 0) {
+    f.vx *= 0.7
+    f.cyclic = 0
+  } else {
+    f.vx += (0.017 * speed * f.cyclic - drag * f.vx) * response
+  }
+  const pitch = grounded ? 0 : (-0.04 * f.vx) / speed - 0.15 * f.cyclic
+  f.bank += (pitch - f.bank) * 0.05 * response
+  f.vy += (6 * f.collective - f.vy) * 0.026 * response
   f.x = Math.max(-11, Math.min(61, f.x + f.vx * dt))
   f.y = Math.min(14, f.y + f.vy * dt)
   if (f.y === 14) f.vy = 0
@@ -68,7 +72,7 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   const pad = pads.findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
   const ground = surface(f, f.x)
   if (f.y <= ground && pad >= 0) {
-    const { drift: maxDrift, descent: maxDescent } = landingLimits(f.cave)
+    const { drift: maxDrift, descent: maxDescent } = landingLimits
     if (!grounded) {
       // Check once at touchdown, before anyone starts walking to the door.
       const nose = f.facing < 0 ? -1 : 1
@@ -86,6 +90,7 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
     if (!f.end && (f.vy < -maxDescent || Math.abs(f.vx) > maxDrift)) f.end = 'Hard landing'
     f.y = ground
     f.vy = 0
+    f.collective = 0
   } else if (f.y <= ground)
     f.end = f.cave || f.x <= 5 || f.x >= 42 ? 'Rocky landing' : 'Lost at sea'
   if (!f.end) transfer(f, f.y === ground && Math.abs(f.vx) < 1 ? pad : -1)

@@ -19,14 +19,16 @@ function dial(panel: HTMLElement, label: string, max: number) {
   const needle = box.querySelector('.needle')!
   const output = box.querySelector('output')!
   const limit = box.querySelector('.limit')!
+  // Expand the low-speed end so precise touchdown adjustments are visible.
+  const scale = (value: number) => Math.sqrt(Math.min(value / max, 1))
   let lastLimit = -1
   return (value: number, safe: number) => {
     if (safe !== lastLimit) {
       lastLimit = safe
-      arc.setAttribute('stroke-dasharray', (Math.PI * 50 * safe) / max + ' 200')
+      arc.setAttribute('stroke-dasharray', Math.PI * 50 * scale(safe) + ' 200')
       limit.textContent = 'LAND ≤ ' + safe * 10
     }
-    needle.setAttribute('transform', 'rotate(' + (180 * Math.min(value / max, 1) - 90) + ' 60 56)')
+    needle.setAttribute('transform', 'rotate(' + (180 * scale(value) - 90) + ' 60 56)')
     const reading = (value * 10).toFixed(1)
     if (output.value !== reading) output.value = reading
     box.classList.toggle('unsafe', value > safe)
@@ -36,8 +38,7 @@ export function instruments(panel: HTMLElement) {
   const horizontal = dial(panel, 'SPEED', 10)
   const vertical = dial(panel, 'DESCENT', 7)
   return (f: Flight) => {
-    const limits = landingLimits(f.cave)
-    horizontal(Math.abs(f.vx), limits.drift)
-    vertical(Math.max(0, -f.vy), limits.descent)
+    horizontal(Math.abs(f.vx), landingLimits.drift)
+    vertical(Math.max(0, -f.vy), landingLimits.descent)
   }
 }

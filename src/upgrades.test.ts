@@ -28,15 +28,17 @@ test('speed and handling have independent effects', () => {
   expect(nimble.vx).toBeLessThan(standard.vx)
   for (const f of [standard, nimble, fast]) {
     f.x = 0
-    for (let i = 0; i < 420; i++) {
+    for (let i = 0; i < 500; i++) {
       f.x = 15
       step(f, 1, 0)
     }
   }
   expect(nimble.vx).toBeCloseTo(standard.vx)
   expect(fast.vx).toBeCloseTo(9.375)
-  step(standard, 0, 0)
-  step(nimble, 0, 0)
+  for (let i = 0; i < 20; i++) {
+    step(standard, 0, 0)
+    step(nimble, 0, 0)
+  }
   expect(nimble.vx).toBeLessThan(standard.vx)
 })
 test('weapon feeds shorten both cooldowns', () => {
@@ -57,13 +59,12 @@ test.each([loadout(), loadout(['armor']), loadout(['seats', 'armor'])])(
     for (let trip = 0; trip < Math.ceil(3 / specs.capacity); trip++) {
       for (const dir of [1, -1]) {
         fly(dir === 1 ? 30 : 60, 0, 1)
-        fly(414, dir)
-        // Descend while countersteering, then let residual lift settle the skids.
-        const descent = dir === 1 ? 66 : 36
-        fly(Math.min(43, descent), -dir, -1)
-        if (descent > 43) fly(descent - 43, 0, -1)
-        else fly(43 - descent, -dir)
-        fly(140)
+        fly(417, dir)
+        // Brake horizontally, then arrest the descent with a short lift input.
+        fly(47, -dir, -1)
+        fly(dir === 1 ? 38 : 5, 0, -1)
+        fly(dir === 1 ? 25 : 22, 0, 1)
+        fly(110)
         expect(f.aboard, f.end).toBe(
           dir === 1 ? Math.min(specs.capacity, 3 - trip * specs.capacity) : 0,
         )

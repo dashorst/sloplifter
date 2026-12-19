@@ -57,3 +57,25 @@ test('tank warns before shooting and destroys a stationary helicopter', () => {
   for (let i = 0; i < 300; i++) step(f, 0, 0)
   expect(f.end).toBe('Shot down')
 })
+test.each([
+  [-4, 1, 1, 'Lighthouse · tail rotor'],
+  [-4.8, 1, -1, 'Lighthouse · main rotor'],
+  [-9, 6.6, -1, 'Lighthouse · fuselage'],
+  [58, 2.7, 1, 'House · fuselage'],
+  [61, 1, -1, 'Tree'],
+  [16, 0, 1, 'Bridge · skids'],
+] as const)('scenery impact at %s, %s', (x, y, heading, expected) => {
+  const f = { ...initial(), x, y, heading, facing: heading }
+  for (const t of f.tanks) t.alive = false
+  step(f, 0, 0)
+  expect(f.end).toContain(expected)
+})
+test('overfly the lighthouse and land on either pad in either direction', () => {
+  for (const heading of [-1, 1]) {
+    for (const x of [-9, -3.6, 0, 3.6, 44.4, 48, 51.6]) {
+      const f = { ...initial(), x, y: x === -9 ? 8 : 0, heading, facing: heading }
+      step(f, 0, 0)
+      expect(f.end).toBe('')
+    }
+  }
+})

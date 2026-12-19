@@ -29,6 +29,13 @@ for (const engine of [webkit, chromium]) {
     await page.screenshot({ path: '/tmp/' + engine.name() + 'fly.png' })
     await page.keyboard.press('p')
     await page.getByText('Resume →').waitFor({ timeout: 2000 })
+    await page.keyboard.press('r')
+    await page.keyboard.down('w')
+    await page.waitForTimeout(380)
+    await page.keyboard.up('w')
+    await page.keyboard.down('a')
+    await page.getByRole('heading', { name: 'Lighthouse' }).waitFor({ timeout: 5000 })
+    await page.keyboard.up('a')
     if (errors.length) throw errors[0]
   } finally {
     await browser.close()

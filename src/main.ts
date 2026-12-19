@@ -1,3 +1,4 @@
+import { yaw, pads } from './obstacles'
 import { battlefield } from './effects'
 import './style.css'
 import * as T from 'three'
@@ -23,7 +24,7 @@ world.add(sun, new T.HemisphereLight(0xfffaff, 0x9397bb, 1.85))
 const heli = helicopter(),
   base = island(true),
   house = island(false)
-house.position.x = 48
+house.position.x = pads[1]
 const buoys = [buoy(), buoy(), buoy()]
 world.add(...buoys)
 const people = [person(), person(), person()]
@@ -91,9 +92,10 @@ function change(next: string) {
   if (!flying) {
     panel.classList.add('overlay')
     title.style.fontSize = 'min(8vw,12vh)'
-    title.textContent = f.end || 'Paused'
-    message.textContent =
-      f.saved === 3
+    title.textContent = f.end.split(' · ')[0] || 'Paused'
+    message.textContent = f.end.includes(' · ')
+      ? 'Impact with the ' + f.end.split(' · ')[1] + '. Keep clear of the scenery.'
+      : f.saved === 3
         ? 'All three islanders are safe.'
         : f.end === 'Shot down' || f.end === 'Collision'
           ? 'Dodge the red line or fire down from above.'
@@ -173,7 +175,8 @@ function frame(now: number) {
           : target
             ? 'BOARDING'
             : 'UNLOADING'
-    el('guide').textContent = f.y === 0 && f.x < 4 && !f.aboard ? '↑ LIFT OFF   /   ISLAND →' : hint
+    el('guide').textContent =
+      f.y === 0 && Math.abs(f.x) <= 3.6 && !f.aboard ? '↑ LIFT OFF   /   ISLAND →' : hint
     if (f.flash) el('guide').textContent = 'HIT  /  ARMOR ' + f.armor
     else if (f.tanks.some(t => t.alive && t.charge >= 0.7))
       el('guide').textContent = '⚠ MOVE  /  TANK LOCK'
@@ -204,15 +207,10 @@ function frame(now: number) {
     intro ? (portrait ? 1.7 : 4) + Math.sin(spin * 0.065) * 0.18 : f.y,
     0,
   )
-  heli.body.rotation.set(
-    0,
-    intro ? -0.42 : -Math.PI / 2 + f.facing * 1.42,
-    intro ? -0.065 : f.bank,
-    'ZXY',
-  )
+  heli.body.rotation.set(0, intro ? -0.42 : yaw(f.facing), intro ? -0.065 : f.bank, 'ZXY')
   heli.body.visible = !f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end
   drawBattle(f, !intro)
-  base.position.set(intro ? width * 0.08 : 0, intro ? -2.6 : 0, 0)
+  base.position.set(intro ? width * 0.08 + 4 : 0, intro ? -2.6 : 0, 0)
   base.visible = !intro || !portrait
   house.visible = !intro
   buoys.forEach((b, i) => {

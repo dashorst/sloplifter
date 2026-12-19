@@ -1,0 +1,57 @@
+import type { Flight } from './game'
+
+export const pads = [0, 48]
+export const tower = -9,
+  cottage = 10
+export const trees = Array.from({ length: 6 }, (_, i) => ({
+  x: 12.5 + i * 0.67,
+  height: 1.7 + ((i * 17) % 7) * 0.38,
+}))
+
+// Skyline in the flight plane, measured from the level of the skids.
+function obstacle(x: number, y: number) {
+  const dx = Math.abs(x - tower)
+  if (
+    (dx < 0.7 && y <= 5.55) ||
+    (dx < 0.85 && y >= 5.45 && y <= 5.65) ||
+    (dx < 0.47 && y <= 6.05) ||
+    (dx < 0.9 && y >= 6.35 && y <= 7.005 - (dx * 0.65) / 0.9)
+  )
+    return 'Lighthouse'
+  const house = Math.abs(x - pads[1] - cottage)
+  if ((house <= 1.5 && y <= 2) || (house <= 1.42 && y <= 3.2 - house * 0.98)) return 'House'
+  const distance = x < 0 ? -x : x - pads[1]
+  if (distance > 11.5 && trees.some(t => y <= t.height * (1 - Math.abs(distance - t.x) / 0.925)))
+    return 'Tree'
+}
+
+export function yaw(facing: number) {
+  return -Math.PI / 2 + facing * 1.42
+}
+
+export function collision(f: Flight) {
+  const c = Math.cos(f.bank),
+    s = Math.sin(f.bank),
+    side = Math.cos(yaw(f.facing))
+  // Project local coordinates using the same yaw and bank as the helicopter.
+  function check(x: number, y: number, part: string) {
+    const hit = obstacle(f.x + c * x - s * y, f.y + s * x + c * y)
+    if (hit) return hit + ' · ' + part
+  }
+  // Check the swept rotor discs independently of blade animation speed.
+  for (let i = -16; i <= 16; i++) {
+    const u = i / 16
+    const main = check(3.68 * u, 2.59, 'main rotor')
+    if (main) return main
+    const tail = check(side * (-4 + 0.66 * u), 1.88 - 0.66 * Math.sqrt(1 - u * u), 'tail rotor')
+    if (tail) return tail
+  }
+  for (let i = -16; i <= 16; i++) {
+    const u = i / 16
+    const hull = check(1.75 * u, 0.11, 'fuselage')
+    if (hull) return hull
+    const boom = check(side * (-2.61 + 1.55 * u), 1.39 - 0.25 * u, 'tail boom')
+    if (boom) return boom
+  }
+  if (f.y <= 0 && f.tanks.some(t => Math.abs(f.x - t.center) <= 6.5)) return 'Bridge · skids'
+}

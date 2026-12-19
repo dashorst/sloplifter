@@ -1,3 +1,4 @@
+import { tower, cottage, trees } from './obstacles'
 import * as T from 'three'
 const ink = 0x172d40,
   gold = 0xffac16,
@@ -62,18 +63,19 @@ export function island(home: boolean) {
   add(g, 0xeab35a, 0, -0.1, 0, 7.2, 0.2, 3)
   for (let i = -3; i <= 3; i++) add(g, ink, i, -0.11, 1.51, 0.45, 0.18, 0.02).rotation.z = 0.35
   for (const x of [-3.55, 3.55]) add(g, white, x, 0.08, -1, 0.16, 0.17, 0.16)
-  for (let i = 0; i < 9; i++) {
-    const x = s * (4 + i * 0.67),
-      h = 1.7 + ((i * 17) % 7) * 0.38
+  for (let i = 0; i < trees.length; i++) {
+    const x = s * trees[i].x,
+      h = trees[i].height
     add(g, 0x243b41, x, -1, -4, 3, 2, 3, round)
     add(g, i % 2 ? 0x20404b : 0x29535b, x, h / 2, -4, 1.85, h, 2, new T.ConeGeometry(0.5, 1, 6))
   }
+  add(g, 0x344653, s * 9.5, -0.6, -2, 12, 1.2, 3)
   if (home) {
     for (let i = 0; i < 5; i++)
       add(
         g,
         i % 2 ? red : white,
-        -5,
+        tower,
         0.56 + i * 1.1,
         -2,
         1.4 - i * 0.1,
@@ -81,13 +83,13 @@ export function island(home: boolean) {
         1,
         new T.CylinderGeometry(0.45, 0.5, 1, 10),
       )
-    add(g, ink, -5, 5.55, -2, 1.7, 0.2, 1.6)
-    add(g, gold, -5, 6, -2, 0.94, 0.8, 1)
-    add(g, red, -5, 6.68, -2, 1.8, 0.65, 1.7, new T.ConeGeometry(0.5, 1, 8))
+    add(g, ink, tower, 5.55, -2, 1.7, 0.2, 1.6)
+    add(g, gold, tower, 6, -2, 0.94, 0.8, 1)
+    add(g, red, tower, 6.68, -2, 1.8, 0.65, 1.7, new T.ConeGeometry(0.5, 1, 8))
   } else {
-    add(g, white, 5, 1, -2, 3, 2, 2)
-    add(g, red, 5, 2.5, -2, 4, 1.4, 3, new T.ConeGeometry(0.5, 1, 4))
-    add(g, ink, 5, 0.75, -0.98, 0.8, 1.5, 0.1)
+    add(g, white, cottage, 1, -2, 3, 2, 2)
+    add(g, red, cottage, 2.5, -2, 4, 1.4, 3, new T.ConeGeometry(0.5, 1, 4))
+    add(g, ink, cottage, 0.75, -0.98, 0.8, 1.5, 0.1)
   }
   return g
 }

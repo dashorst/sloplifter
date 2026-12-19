@@ -1,5 +1,5 @@
 import { arsenal, combat } from './combat'
-export const pads = [0, 48]
+import { pads, collision } from './obstacles'
 export const initial = () => ({
   ...arsenal(),
   heading: 1,
@@ -24,7 +24,7 @@ export function step(f: Flight, x: number, y: number, forward = false, down = fa
   f.vx += (x * 10 - f.vx) * (reversing ? 0.085 : 0.055)
   f.bank += ((f.y > 0 ? -0.014 * f.vx - 0.012 * (10 * x - f.vx) : 0) - f.bank) * 0.12
   f.vy += (y * 6 - f.vy) * 0.08
-  f.x = Math.max(-4, Math.min(52, f.x + f.vx * dt))
+  f.x = Math.max(-11, Math.min(61, f.x + f.vx * dt))
   f.y = Math.min(14, f.y + f.vy * dt)
   if (f.y === 14) f.vy = 0
   combat(f, forward, down, dt)
@@ -33,7 +33,12 @@ export function step(f: Flight, x: number, y: number, forward = false, down = fa
     f.end = 'Collision'
     return
   }
-  const pad = pads.findIndex(p => Math.abs(p - f.x) <= 3.6)
+  const impact = collision(f)
+  if (impact) {
+    f.end = impact
+    return
+  }
+  const pad = pads.findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
   if (f.y <= 0 && pad >= 0) {
     if (f.vy < -5.95 || Math.abs(f.vx) > 6) f.end = 'Hard landing'
     f.y = f.vy = 0

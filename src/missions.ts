@@ -107,7 +107,7 @@ export const missions: Record<MissionId, Mission> = {
     id: 'last-light',
     name: 'Last Light',
     story:
-      'A deep chasm cuts three tourists off from the cave entrance. Only a sliver of daylight reaches the far side.',
+      'A deep chasm cuts three tourists off from the cave entrance. Beyond it the cave is pitch dark.',
     objective: 'Bring all three to the lookout before darkness falls in two minutes.',
     setting: 'cave',
     route: gallery,

@@ -1,3 +1,4 @@
+import { rock } from './cave'
 import type { Flight } from './game'
 
 export const pads = [0, 48]
@@ -35,7 +36,9 @@ export function collision(f: Flight) {
     side = Math.cos(yaw(f.facing))
   // Project local coordinates using the same yaw and bank as the helicopter.
   function check(x: number, y: number, part: string) {
-    const hit = obstacle(f.x + c * x - s * y, f.y + s * x + c * y)
+    const px = f.x + c * x - s * y,
+      py = f.y + s * x + c * y
+    const hit = f.cave && px > 0 ? rock(px, py) : obstacle(px, py)
     if (hit) return hit + ' · ' + part
   }
   // Check the swept rotor discs independently of blade animation speed.
@@ -45,6 +48,10 @@ export function collision(f: Flight) {
     if (main) return main
     const tail = check(side * (-4 + 0.66 * u), 1.88 - 0.66 * Math.sqrt(1 - u * u), 'tail rotor')
     if (tail) return tail
+    if (f.cave) {
+      const upper = check(side * (-4 + 0.66 * u), 1.88 + 0.66 * Math.sqrt(1 - u * u), 'tail rotor')
+      if (upper) return upper
+    }
   }
   for (let i = -16; i <= 16; i++) {
     const u = i / 16

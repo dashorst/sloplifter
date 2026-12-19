@@ -1,7 +1,8 @@
 import { arsenal, combat, islanders } from './combat'
 import { pads, collision } from './obstacles'
-export const initial = () => ({
-  ...arsenal(),
+export const initial = (cave = false) => ({
+  cave,
+  ...arsenal(cave),
   people: islanders.map(x => ({ x, stride: 0, walking: false })),
   heading: 1,
   facing: 1,

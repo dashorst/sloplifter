@@ -55,6 +55,14 @@ for (const engine of [webkit, chromium]) {
     await page.keyboard.down('a')
     await page.getByRole('heading', { name: 'Lighthouse' }).waitFor({ timeout: 5000 })
     await page.keyboard.up('a')
+    await page.setViewportSize({ width: 980, height: 600 })
+    await page.click('#caves')
+    await page.getByText(/LIFT OFF.*CAVE/).waitFor({ timeout: 3000 })
+    await page.screenshot({ path: '/tmp/' + engine.name() + 'cave.png' })
+    await page.keyboard.down('w')
+    await page.waitForTimeout(1500)
+    await page.keyboard.down('d')
+    await page.getByRole('heading', { name: 'Cave roof' }).waitFor({ timeout: 6000 })
     if (errors.length) throw errors[0]
   } finally {
     await browser.close()

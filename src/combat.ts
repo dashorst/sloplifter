@@ -1,3 +1,4 @@
+import { rock } from './cave'
 import type { Flight } from './game'
 
 export const islanders = [50, 50.68, 51.36]
@@ -5,11 +6,11 @@ export type Cue = 'alert' | 'gun' | 'cannon' | 'hit' | 'explosion'
 type Shot = { x: number; y: number; vx: number; vy: number; enemy: boolean }
 type Burst = { x: number; y: number; life: number }
 
-export function arsenal() {
+export function arsenal(cave = false) {
   return {
     casualty: -1,
     jet: { x: -6, y: 0, active: false, destroyed: false, fired: false, delay: 0 },
-    tanks: [16, 32].map(center => ({
+    tanks: (cave ? [] : [16, 32]).map(center => ({
       center,
       x: center,
       speed: 1.35,
@@ -30,7 +31,7 @@ export function arsenal() {
 // the marked lane avoids both the burst and the aircraft.
 function attackRun(f: Flight, dt: number) {
   const j = f.jet
-  if (j.destroyed) return
+  if (f.cave || j.destroyed) return
   if (!j.active) {
     j.delay = Math.max(0, j.delay - dt)
     if (j.delay || !f.aboard || f.x < 12 || f.x > 42) return
@@ -102,6 +103,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
       oldY = s.y
     s.x += s.vx * dt
     s.y += s.vy * dt
+    if (f.cave && rock(s.x, s.y)) return false
     if (s.enemy) {
       if (Math.hypot(s.x - f.x, s.y - f.y - 1) < 1.15) {
         if (!f.flash) {

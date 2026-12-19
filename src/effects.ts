@@ -32,6 +32,10 @@ export function battlefield(world: T.Scene) {
     jet.position.set(f.jet.x, f.jet.y, 0)
     lane.visible = f.jet.active && f.jet.x < f.x
     lane.position.set(f.jet.x, f.jet.y, -1)
+    bridges.forEach((b, i) => {
+      b.visible = !f.cave
+      patrols[i].body.visible = false
+    })
     f.tanks.forEach((t, i) => {
       bridges[i].position.x = t.center
       const { body, gun, aim } = patrols[i]

@@ -55,7 +55,7 @@ export function helicopter() {
   add(body, white, -4, 1.88, 0.33, 0.23, 0.23, 0.15, round)
   return { body, rotor, tail }
 }
-export function island(home: boolean) {
+export function island(home: boolean, shelter = false) {
   const g = new T.Group(),
     s = home ? -1 : 1
   add(g, 0x25394a, 0, -1.85, -1, 14, 3.3, 6, new T.DodecahedronGeometry(0.5))
@@ -63,6 +63,7 @@ export function island(home: boolean) {
   add(g, 0xeab35a, 0, -0.1, 0, 7.2, 0.2, 3)
   for (let i = -3; i <= 3; i++) add(g, ink, i, -0.11, 1.51, 0.45, 0.18, 0.02).rotation.z = 0.35
   for (const x of [-3.55, 3.55]) add(g, white, x, 0.08, -1, 0.16, 0.17, 0.16)
+  if (shelter) return g
   for (let i = 0; i < trees.length; i++) {
     const x = s * trees[i].x,
       h = trees[i].height

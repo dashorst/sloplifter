@@ -180,3 +180,41 @@ test.each([
   expect(f.casualty).toBe(victim)
   expect(f.end).toBe(victim < 0 ? '' : 'Friendly fire')
 })
+test('sea cave rescue clears the low arch and high ridge in both directions', () => {
+  const f = initial(true)
+  function fly(ticks: number, x = 0, y = 0) {
+    for (let i = 0; i < ticks; i++) {
+      step(f, x, y)
+      if (f.end) break
+    }
+    if (f.saved !== 3) expect(f.end, `at ${f.x}, ${f.y}`).toBe('')
+  }
+  expect(f.tanks).toHaveLength(0)
+  for (const dir of [1, -1]) {
+    const rise = dir === 1 ? 40 : 85
+    fly(rise, 0, 1)
+    fly(144, dir)
+    fly(100)
+    fly(45, 0, dir)
+    fly(144, dir)
+    fly(100)
+    fly(125 - rise - 14, 0, -1)
+    fly(60)
+    for (let i = 0; i < 7 && f.y > 0; i++) {
+      fly(3, 0, -1)
+      fly(30)
+    }
+    fly(300)
+    expect(f.jet.active).toBe(false)
+    expect(f.aboard).toBe(dir === 1 ? 3 : 0)
+  }
+  expect(f.end).toBe('Mission complete')
+})
+test.each([
+  [15, 6, 'Cave roof'],
+  [33, 6, 'Cave floor'],
+] as const)('cave collision at %s', (x, y, hit) => {
+  const f = { ...initial(true), x, y }
+  step(f, 0, 0)
+  expect(f.end).toContain(hit)
+})

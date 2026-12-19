@@ -1,3 +1,4 @@
+import { grotto } from './grotto'
 import { islanders } from './combat'
 import { createSound } from './audio'
 import { yaw, pads } from './obstacles'
@@ -27,6 +28,10 @@ const heli = helicopter(),
   base = island(true),
   house = island(false)
 house.position.x = pads[1]
+const cave = grotto(),
+  shelter = island(false, true)
+shelter.position.x = pads[1]
+world.add(cave, shelter)
 const buoys = [buoy(), buoy(), buoy()]
 world.add(...buoys)
 const people = islanders.map(() => person())
@@ -71,6 +76,9 @@ function change(next: string) {
   volume()
   const flying = mode === 'fly'
   panel.hidden = flying
+  el('caves').hidden = next === 'pause'
+  el('caves').textContent = f.cave ? '01 · North Sound' : '02 · Sea caves'
+  document.querySelector('small')!.textContent = f.cave ? '02 / SEA CAVES' : '01 / NORTH SOUND'
   el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
   if (!flying) {
     panel.classList.add('overlay')
@@ -95,11 +103,15 @@ function change(next: string) {
 }
 function start() {
   if (mode !== 'pause') {
-    f = initial()
+    f = initial(f.cave)
   }
   change('fly')
 }
 el('start').onclick = start
+el('caves').onclick = () => {
+  f = initial(!f.cave)
+  change('fly')
+}
 el('pause').onclick = () => change('pause')
 window.onblur = () => {
   if (mode === 'fly') change('pause')
@@ -158,9 +170,10 @@ function frame(now: number) {
     sound?.fly(f.vx, f.vy)
     const target = f.aboard + f.saved === 3 ? 0 : 48,
       delta = target - f.x
+    const destination = f.cave ? 'CAVE → ' : 'ISLAND → '
     const hint =
       Math.abs(delta) > 3.6
-        ? (delta > 0 ? 'ISLAND → ' : '← BASE ') + Math.round(Math.abs(delta) * 10) + ' m'
+        ? (delta > 0 ? destination : '← BASE ') + Math.round(Math.abs(delta) * 10) + ' m'
         : f.y > 0
           ? '↓ LAND SLOWLY'
           : target
@@ -170,7 +183,7 @@ function frame(now: number) {
       f.saved === 3
         ? 'WALKING TO SAFETY'
         : f.y === 0 && Math.abs(f.x) <= 3.6 && !f.aboard
-          ? '↑ LIFT OFF   /   ISLAND →'
+          ? '↑ LIFT OFF   /   ' + destination
           : hint
     if (f.y === 0 && Math.abs(f.x) <= 3.6 && f.aboard) el('guide').textContent = 'UNLOADING'
     if (f.flash) el('guide').textContent = 'HIT  /  ARMOR ' + f.armor
@@ -209,9 +222,10 @@ function frame(now: number) {
   drawBattle(f, !intro)
   base.position.set(intro ? width * 0.08 + 4 : 0, intro ? -2.6 : 0, 0)
   base.visible = !intro || !portrait
-  house.visible = !intro
+  house.visible = !intro && !f.cave
+  cave.visible = shelter.visible = f.cave
   buoys.forEach((b, i) => {
-    b.visible = !intro
+    b.visible = !intro && !f.cave
     b.position.set(12 * (i + 1), -0.6 + 0.12 * Math.sin(i + spin * 0.1), 0)
   })
   people.forEach((p, i) => {

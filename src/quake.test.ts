@@ -10,7 +10,7 @@ function seeded(seed: number) {
 }
 test('zero delay starts the rock falling on the tremor tick', () => {
   const rolls = [0, 0, 0, 0, 0.5, 0]
-  const f = initial(true, undefined, () => rolls.shift() ?? 0)
+  const f = initial('high-pass', undefined, () => rolls.shift() ?? 0)
   expect(f.pickup).toBe(96)
   expect(f.ticksLeft).toBe(collapseSeconds * 60)
   expect(f.rocks.length).toBeGreaterThan(10)
@@ -31,7 +31,7 @@ test('zero delay starts the rock falling on the tremor tick', () => {
   expect(b.falling).toBe(false)
 })
 test('tremors can pass without a fall and repeat on different counters', () => {
-  const f = initial(true, undefined, seeded(10))
+  const f = initial('high-pass', undefined, seeded(10))
   f.x = 44
   f.y = 8
   const gaps = new Set<number>()
@@ -47,8 +47,8 @@ test('tremors can pass without a fall and repeat on different counters', () => {
   expect(quiet).toBeGreaterThan(0)
 })
 test('final quakes last longer, repeat sooner and can drop multiple rocks', () => {
-  const early = initial(true, undefined, () => 0.1)
-  const late = initial(true, undefined, () => 0.1)
+  const early = initial('high-pass', undefined, () => 0.1)
+  const late = initial('high-pass', undefined, () => 0.1)
   late.ticksLeft = 180
   for (const f of [early, late]) {
     f.x = 50
@@ -61,20 +61,20 @@ test('final quakes last longer, repeat sooner and can drop multiple rocks', () =
   expect(late.rocks.filter(b => b.warning)).toHaveLength(2)
 })
 test('collapse blocks the entrance even with all survivors aboard', () => {
-  const f = { ...initial(true), x: 20, y: 4, exited: 2, saved: 2, aboard: 2, ticksLeft: 1 }
+  const f = { ...initial('high-pass'), x: 20, y: 4, exited: 2, saved: 2, aboard: 2, ticksLeft: 1 }
   step(f, 0, 0)
   expect(f.sealed).toBe(true)
   expect(f.end).toBe(collapseFailure)
 })
 test('survivors already outside can still reach safety', () => {
-  const f = { ...initial(true), aboard: 2, ticksLeft: 1 }
+  const f = { ...initial('high-pass'), aboard: 2, ticksLeft: 1 }
   for (let i = 0; i < 250; i++) step(f, 0, 0)
   expect(f.sealed).toBe(true)
   expect(f.saved).toBe(2)
   expect(f.end).toBe('Mission complete')
 })
 test('starter can complete both High Pass trips before collapse', () => {
-  const f = initial(true, undefined, seeded(42))
+  const f = initial('high-pass', undefined, seeded(42))
   function fly(ticks: number, x = 0, y = 0) {
     for (let i = 0; i < ticks && !f.end; i++) step(f, x, y)
     if (f.end) expect(f.end, `at ${f.x},${f.y}`).toBe('Mission complete')
@@ -102,7 +102,7 @@ test('starter can complete both High Pass trips before collapse', () => {
   expect(f.end).toBe('Mission complete')
 })
 test('a late tremor can still pass without debris', () => {
-  const f = initial(true, undefined, () => 0.99)
+  const f = initial('high-pass', undefined, () => 0.99)
   f.x = 50
   f.y = 8
   f.ticksLeft = 125
@@ -113,7 +113,7 @@ test('a late tremor can still pass without debris', () => {
   expect(f.rocks.every(b => !b.warning && !b.falling)).toBe(true)
 })
 test('the same part of the tunnel can shed rocks again without leaving it', () => {
-  const f = initial(true, undefined, () => 0)
+  const f = initial('high-pass', undefined, () => 0)
   f.x = 44
   f.y = 8
   const times: number[] = []
@@ -128,7 +128,7 @@ test.each([
   [1800, 119],
   [2, 102],
 ])('maximum release delay at %i ticks remaining', (ticks, max) => {
-  const f = initial(true)
+  const f = initial('high-pass')
   f.x = 44
   f.y = 8
   f.ticksLeft = ticks

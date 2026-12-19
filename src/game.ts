@@ -1,3 +1,4 @@
+import { shoppingTicks, type MissionId } from './missions'
 import { beach, quayEdge, shoreline } from './coast'
 import { cavePickup } from './cave'
 import { collapseFailure, collapseSeconds, hazards, quake } from './quake'
@@ -7,9 +8,15 @@ import { advanceTide, tideTicks, baseHeight, surface } from './tide'
 import { arsenal, combat } from './combat'
 import { collision } from './obstacles'
 export const civilianCounts = { coast: 3, cave: 4 }
-export function initial(cave = false, specs = loadout(), random = Math.random) {
-  const pickup = cave ? cavePickup : beach
-  const total = cave ? civilianCounts.cave : civilianCounts.coast
+export function initial(
+  mission: MissionId = 'rising-tide',
+  specs = loadout(),
+  random = Math.random,
+) {
+  const cave = mission === 'high-pass',
+    daisy = mission === 'daisy'
+  const pickup = cave ? cavePickup : daisy ? 48 : beach
+  const total = daisy ? 1 : cave ? civilianCounts.cave : civilianCounts.coast
   const people = Array.from({ length: total }, (_, i) => {
     const origin = pickup + 2 + i * (cave ? 0.55 : 0.68)
     return { x: origin, origin, stride: 0, walking: false, safe: false }
@@ -18,6 +25,8 @@ export function initial(cave = false, specs = loadout(), random = Math.random) {
     random,
     nextShake: cave ? Math.round(100 + random() * 140) : 0,
     shake: 0,
+    mission,
+    daisy,
     cave,
     specs,
     pickup,
@@ -25,7 +34,7 @@ export function initial(cave = false, specs = loadout(), random = Math.random) {
     rocks: cave ? hazards() : [],
     sealed: false,
     total,
-    ticksLeft: cave ? collapseSeconds * 60 : tideTicks,
+    ticksLeft: daisy ? shoppingTicks : cave ? collapseSeconds * 60 : tideTicks,
     ...arsenal(),
     armor: specs.maxHealth,
     cyclic: 0,
@@ -54,13 +63,22 @@ export function step(f: Flight, x: number, y: number, forward = false, down = fa
   f.cues.length = 0
   if (f.end) return
   f.lossTimer = Math.max(0, f.lossTimer - dt)
+  if (f.daisy) {
+    f.ticksLeft--
+    if (!f.ticksLeft) {
+      f.end = 'Shops closed'
+      f.cues.push('alert')
+      return
+    }
+    if (f.ticksLeft === 600) f.cues.push('alert')
+  }
   advance(f, x, y, forward, down)
   quake(f, dt)
   if (f.end && f.end !== collapseFailure && f.end !== 'No survivors') {
     f.armor = 0
     if (f.end !== 'Bomb blast') f.cues.push('explosion')
   }
-  advanceTide(f)
+  if (!f.daisy) advanceTide(f)
   if (!f.end && f.saved === f.people.length) f.end = 'Mission complete'
 }
 function advance(f: Flight, x: number, y: number, forward: boolean, down: boolean) {
@@ -129,7 +147,8 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
     f.vy = 0
     f.collective = 0
   } else if (f.y <= ground)
-    f.end = f.cave || f.x <= quayEdge || f.x >= shoreline ? 'Rocky landing' : 'Lost at sea'
+    f.end =
+      f.cave || f.x <= quayEdge || f.x >= shoreline(f.pickup) ? 'Rocky landing' : 'Lost at sea'
   if (!f.end) transfer(f, f.y === ground && Math.abs(f.vx) < 1 ? pad : -1)
 }
 

@@ -28,6 +28,16 @@ for (const engine of [webkit, chromium]) {
     await page.screenshot({ path: '/tmp/' + engine.name() + '.png' })
     await page.getByText('Sound on').waitFor({ timeout: 3000 })
     await page.click('#start', { timeout: 3000 })
+    await page.getByRole('heading', { name: 'Driving Miss Daisy' }).waitFor({ timeout: 2000 })
+    await page.keyboard.press('Space')
+    await page.getByText(/DAISY → 480/).waitFor({ timeout: 3000 })
+    await page
+      .locator('#tide')
+      .filter({ hasText: /17:28:/ })
+      .waitFor({ timeout: 2000 })
+    await page.screenshot({ path: '/tmp/' + engine.name() + 'daisy.png' })
+    await page.reload()
+    await page.getByRole('button', { name: '02 · Rising Tide' }).click()
     await page.getByText(/Three tourists/).waitFor({ timeout: 2000 })
     if (await page.isVisible('#tide')) throw Error('Countdown during briefing')
     await page.keyboard.press('Space')
@@ -87,7 +97,7 @@ for (const engine of [webkit, chromium]) {
     await page.getByRole('heading', { name: 'Lighthouse' }).waitFor({ timeout: 6000 })
     await page.keyboard.up('d')
     await page.setViewportSize({ width: 980, height: 600 })
-    await page.click('#caves')
+    await page.getByRole('button', { name: '03 · High Pass' }).click()
     await page
       .getByText('Get all four out before the collapse and return them to the lookout.', {
         exact: true,
@@ -105,7 +115,7 @@ for (const engine of [webkit, chromium]) {
     if (await page.isVisible('#tide')) throw Error('Unexpected mountain countdown')
     await page.keyboard.up('w')
     await page.keyboard.up('d')
-    await page.click('#caves')
+    await page.getByRole('button', { name: '02 · Rising Tide' }).click()
     await page.keyboard.press('Escape')
     await page.locator('#tide').waitFor({ timeout: 2000 })
     await page.keyboard.down('w')
@@ -145,7 +155,7 @@ for (const engine of [webkit, chromium]) {
     await selected.filter({ hasText: 'Flight controls' }).waitFor({ timeout: 2000 })
     await page.reload()
     await page.getByText('Hangar · 0 cr').waitFor({ timeout: 3000 })
-    await page.click('#start')
+    await page.getByRole('button', { name: '02 · Rising Tide' }).click()
     await page
       .getByText('Rescue all three and fly them over the lighthouse to the city dock.', {
         exact: true,

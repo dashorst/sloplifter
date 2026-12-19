@@ -1,14 +1,56 @@
 import { expect, test } from 'vitest'
-import { missionActions } from './missions'
+import { missionActions, missionIds, shoppingClock } from './missions'
+import { initial, step } from './game'
+import { seaLevel } from './tide'
+import { fresh, settleReward, reward } from './upgrades'
 
-test.each([true, false])('success advances and replay stays on the same mission, cave=%s', cave => {
-  const actions = missionActions(cave, 'Mission complete')
-  expect(actions.primary.cave).toBe(!cave)
-  expect(actions.secondary.cave).toBe(cave)
-  expect(actions.secondary.label).toBe('Replay mission')
+test.each(missionIds)('success advances, failure retries and replay stays on %s', id => {
+  const actions = missionActions(id, 'Mission complete')
+  expect(actions.primary.id).toBe(missionIds[(missionIds.indexOf(id) + 1) % missionIds.length])
+  expect(actions.alternatives).toContainEqual({ label: 'Replay mission', id })
+  expect(missionActions(id, 'Shot down').primary).toEqual({ label: 'Retry →', id })
 })
-test.each([true, false])('failure defaults to retry, cave=%s', cave => {
-  const actions = missionActions(cave, 'Shot down')
-  expect(actions.primary).toEqual({ label: 'Retry →', cave })
-  expect(actions.secondary.cave).toBe(!cave)
+test('Miss Daisy boards, returns and walks to the shop in one trip', () => {
+  const f = initial('daisy')
+  expect(missionIds[0]).toBe(f.mission)
+  expect(shoppingClock(f.ticksLeft)).toBe('17:28:30')
+  expect(f.people).toHaveLength(1)
+  const water = seaLevel(f)
+  function fly(n: number, x = 0, y = 0) {
+    for (let i = 0; i < n && !f.end; i++) step(f, x, y)
+  }
+  for (const dir of [1, -1]) {
+    fly(dir === 1 ? 85 : 115, 0, 1)
+    fly(417, dir)
+    fly(47, -dir)
+    fly(dir === 1 ? 141 : 111, 0, -1)
+    fly(26, 0, 1)
+    fly(110)
+    expect(f.aboard, f.end).toBe(dir === 1 ? 1 : 0)
+    expect(f.end).toBe('')
+  }
+  fly(200)
+  expect(f.end).toBe('Mission complete')
+  expect(f.saved).toBe(1)
+  expect(seaLevel(f)).toBe(water)
+  const p = fresh()
+  const fare = reward(f.saved, true)
+  expect(settleReward(p, f.mission, fare)).toBe(200)
+  expect(settleReward(p, f.mission, fare)).toBe(0)
+  expect(settleReward(p, 'rising-tide', 400)).toBe(400)
+})
+test('the shops close at 17:30 even if Daisy is already aboard', () => {
+  const f = { ...initial('daisy'), aboard: 1, ticksLeft: 1 }
+  step(f, 0, 0)
+  expect(shoppingClock(f.ticksLeft)).toBe('17:30:00')
+  expect(f.end).toBe('Shops closed')
+  expect(f.armor).toBe(3)
+})
+
+test.each([1, 2])('Daisy must reach the door strictly before closing, %i ticks left', ticksLeft => {
+  const f = { ...initial('daisy'), exited: 1, ticksLeft }
+  f.people[0].x = -7.49
+  step(f, 0, 0)
+  expect(f.end).toBe(ticksLeft === 1 ? 'Shops closed' : 'Mission complete')
+  expect(f.saved).toBe(ticksLeft === 1 ? 0 : 1)
 })

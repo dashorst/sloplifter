@@ -1,3 +1,4 @@
+import { missionIds, type MissionId } from './missions'
 type Effects = {
   seats?: number
   health?: number
@@ -107,7 +108,7 @@ export const equipment = [
 type Upgrade = (typeof equipment)[number]['id']
 const byId = new Map<Upgrade, Part>(equipment.map(item => [item.id, item]))
 if (byId.size !== equipment.length) throw Error('Duplicate upgrade ID')
-export type MissionId = 'rising-tide' | 'high-pass'
+
 export type Profile = {
   paid: Partial<Record<MissionId, number>>
   credits: number
@@ -203,7 +204,7 @@ export function restore(): Profile {
       return true
     })
     const paid: Profile['paid'] = {}
-    for (const id of ['rising-tide', 'high-pass'] as const) {
+    for (const id of missionIds) {
       const amount = p.paid?.[id]
       if (Number.isSafeInteger(amount) && amount > 0) paid[id] = amount
     }

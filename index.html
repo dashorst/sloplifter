@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sloplifter · Coastal Rescue</title></head>
 <body><canvas id="sky"></canvas><canvas id="scene"></canvas>
 <header><strong>/// &nbsp; COASTAL RESCUE</strong><button id="hangar">Hangar</button><button id="sound" aria-label="Toggle audio" aria-keyshortcuts="M" title="Toggle sound (M)">Sound on</button><button id="pause" hidden>Pause</button></header>
-<main><small>01 &nbsp; / &nbsp; RISING TIDE</small><h1>SLOPLIFTER</h1><p>Rescue three tourists before the tide comes in.</p><p id="objective" hidden></p><button id="start">Start mission &nbsp; →</button> <button id="caves">02 · High Pass</button></main>
+<main><small>01 &nbsp; / &nbsp; DRIVING MISS DAISY</small><h1>SLOPLIFTER</h1><p>Get Miss Daisy to the shops before 17:30.</p><p id="objective" hidden></p><button id="start">Start mission &nbsp; →</button> <div id="missions"></div></main>
 <div id="instruments" hidden>
 <div class="telemetry">
 <div class="alt">ALTITUDE <span><output id="altitude">0</output> m</span></div>
@@ -22,7 +22,7 @@
 <section hidden><button data-key="a">←</button><button data-key="d">→</button><button data-key=" ">Fire</button><button data-key="f">Bomb</button><button data-key="s">↓</button><button data-key="w">↑</button></section>
 <dialog aria-labelledby="shop-title"><form method="dialog"><button>Done</button></form>
 <h2 id="shop-title">Hangar</h2><output></output>
-<details><summary>Rewards and repairs</summary><p>Full rescue · 400 credits for Rising Tide, 500 for High Pass. With casualties · 25 per survivor delivered. Each mission pays only the increase over your best previous reward. Repairs still apply on every flight. Repairs cost 100 credits per health point lost, even on restart. You can fly with a negative balance.</p></details>
+<details><summary>Rewards and repairs</summary><p>Miss Daisy pays 200 credits. Full rescue · 400 credits for Rising Tide, 500 for High Pass. With casualties · 25 per survivor delivered. Each mission pays only the increase over your best previous reward. Repairs still apply on every flight. Repairs cost 100 credits per health point lost, even on restart. You can fly with a negative balance.</p></details>
 <div class="filters">
 <input type="search" aria-label="Search upgrades" placeholder="Search upgrades">
 <select aria-label="Category"><option value="">All categories</option></select>

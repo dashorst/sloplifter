@@ -13,7 +13,7 @@ test('chart retains explored terrain on return and resets on restart', () => {
 })
 test('altitude reference follows the tide, pads and sloping cave floor', () => {
   const f = initial(),
-    cave = initial(true)
+    cave = initial('high-pass')
   expect(terrainHeight(f, 0)).toBe(f.y)
   expect(terrainHeight(f, 24)).toBe(seaLevel(f))
   expect(terrainHeight(f, f.pickup)).toBe(0)

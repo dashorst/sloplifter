@@ -13,19 +13,22 @@ A clone of the venerable early 80's game: Choplifter, but fully vibe coded.
 - [ ] add shortcut keys for start (s) etc, esc should pause the game, double escape return to main, main menu <enter> or s should start the game
 - [ ] perhaps not have 2 capacity at the start just 1 and increase time for each level
 
-- [ ] New level: driving miss Daisy: fly from a city to an island to pick-up miss Daisy for shopping. Deliver her before 17:30 otherwise the shops will close
+- [x] New level: Driving Miss Daisy: fly from a city to an island to pick-up miss Daisy for shopping. Deliver her before 17:30 otherwise the shops will close
 
 - [ ] New level: drilling platform: fly from city to the nearby oil rig to swap out the crew (bring from city to rig, return crew from rig to city), make sure the swap is complete before the storm comes
 
 - [ ] New level: drilling disaster: fly from city to another nearby oil rig that is aflame and about to explode, rescue the whole crew. Make sure you don't catch fire!
 
-## Sloplifter — playable first mission
+## Playing Sloplifter
 
 Run `npm ci` and `npm run dev`, then open the local URL in a WebGL 2 browser.
 Use WASD, arrows or touch controls. Climb above the lighthouse, then fly right. Release the
 controls to slow down and hover. Tap down over the yellow pad to land gently.
-The starter helicopter seats two. Fly over the lighthouse to the city dock to drop off passengers,
-then fly back for the third tourist. The tide reaches the beach after 120 seconds for every helicopter. P pauses, R restarts and M toggles sound.
+P pauses, R restarts and M toggles sound.
+
+1. **Driving Miss Daisy** — Pick up Daisy on the island and bring her back to the city dock. She must walk to the shop before 17:30. The clock starts at 17:28:30.
+2. **Rising Tide** — Return all three tourists to the city. The starter helicopter seats two. The tide reaches the beach after 120 seconds for every helicopter.
+3. **High Pass** — Bring four hikers back to the lookout before the cave seals.
 
 Each mission pays only the increase over your best previous reward. Repairs still apply on every flight.
 

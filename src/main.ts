@@ -1,5 +1,5 @@
 import { harbor, gulls } from './harbor'
-import { beach, quayEdge } from './coast'
+import { quayEdge, shoreline } from './coast'
 import { wreckage } from './wreck'
 import { intensity } from './quake'
 import { cavePickup } from './cave'
@@ -8,7 +8,14 @@ import { allPickedUp } from './rescue'
 import { hangar } from './hangar'
 import { reward, repairCost } from './upgrades'
 import { baseHeight, seaLevel } from './tide'
-import { briefing, missionActions } from './missions'
+import {
+  briefings,
+  missionActions,
+  numberOf,
+  shoppingClock,
+  missionIds,
+  type MissionId,
+} from './missions'
 import { grotto, rockfalls } from './grotto'
 import { createSound } from './audio'
 import { yaw } from './obstacles'
@@ -16,7 +23,7 @@ import { battlefield, damageSmoke, surf, searchlight } from './effects'
 import './style.css'
 import * as T from 'three'
 import { civilianCounts, initial, step, dt } from './game'
-import { helicopter, island, person, buoy } from './models'
+import { helicopter, island, person, buoy, storefront } from './models'
 import { paint, alpine } from './sky'
 const el = (id: string) => document.getElementById(id)!
 const updateDials = instruments(el('instruments'))
@@ -44,9 +51,10 @@ const heli = helicopter(),
   house = island(false)
 const city = harbor(),
   birds = gulls()
-base.add(city)
+const shops = storefront()
+base.add(city, shops)
 world.add(birds.flock)
-house.position.x = beach
+
 const lookout = island(true, false, true),
   cave = grotto(),
   shelter = island(false, true)
@@ -55,14 +63,16 @@ world.add(cave, shelter, lookout)
 const buoys = Array.from({ length: 4 }, () => buoy())
 world.add(...buoys)
 const people = Array.from({ length: Math.max(...Object.values(civilianCounts)) }, () => person())
+const daisy = person(true)
+world.add(daisy.body)
 const wreck = wreckage(world, heli)
 world.add(heli.body, base, house, ...people.map(p => p.body))
-let f = initial(),
+let f = initial(missionIds[0]),
   mode = 'intro',
   muted = false
 const shop = hangar(() => {
   if (mode === 'briefing') {
-    f = initial(f.cave, shop.specs())
+    f = initial(f.mission, shop.specs())
     change('briefing')
   }
 })
@@ -71,9 +81,11 @@ let width = 0,
 function backdrop() {
   const draw = f.cave ? alpine : paint
   draw(el('sky') as HTMLCanvasElement)
-  document.querySelector('strong')!.textContent = f.cave
-    ? '///  ALPINE RESCUE'
-    : '///  COASTAL RESCUE'
+  document.querySelector('strong')!.textContent = f.daisy
+    ? '///  CITY FLIGHTS'
+    : f.cave
+      ? '///  ALPINE RESCUE'
+      : '///  COASTAL RESCUE'
 }
 function resize() {
   backdrop()
@@ -125,17 +137,18 @@ function change(next: string) {
   el('hangar').hidden = flying || next === 'pause' || next === 'crash'
   el('health').hidden = briefingOpen || next === 'end'
   el('objective').hidden = !briefingOpen
-  el('tide').hidden = !flying || (f.cave ? f.sealed : allPickedUp(f))
-  el('caves').hidden = next === 'pause' || briefingOpen
-  document.querySelector('small')!.textContent = f.cave ? '02 / HIGH PASS' : '01 / RISING TIDE'
+  el('tide').hidden = !flying || (f.cave ? f.sealed : !f.daisy && allPickedUp(f))
+  el('missions').hidden = next !== 'end'
+  document.querySelector('small')!.textContent =
+    numberOf(f.mission) + ' / ' + briefings[f.mission].name.toUpperCase()
   el('pause').hidden = document.querySelector('section')!.hidden = !flying
   if (next === 'crash') return
   if (!flying) {
     panel.classList.add('overlay')
     message.hidden = false
     if (briefingOpen) {
-      const info = briefing(f.cave, f.ticksLeft / 60)
-      document.querySelector('small')!.textContent = 'MISSION BRIEFING / 0' + (f.cave ? 2 : 1)
+      const info = briefings[f.mission]
+      document.querySelector('small')!.textContent = 'MISSION BRIEFING / ' + numberOf(f.mission)
       title.style.fontSize = 'clamp(28px,6vw,64px)'
       title.textContent = info.name
       message.textContent = info.story
@@ -150,7 +163,7 @@ function change(next: string) {
     if (f.end) {
       const losses = f.total - f.people.length
       const result = reward(f.saved, f.end === 'Mission complete', losses)
-      const earned = shop.award(f.cave ? 'high-pass' : 'rising-tide', result)
+      const earned = shop.award(f.mission, result)
       const payout =
         '+' +
         earned +
@@ -158,27 +171,44 @@ function change(next: string) {
         (earned < result ? ' · ' + (result - earned) + ' already paid' : '')
       const repairs = repairCost(f.specs.maxHealth, f.armor)
       const part = f.end.split(' · ')[1]
-      const summary =
-        (part ? 'Impact · ' + part + ' / ' : '') +
-        f.saved +
-        ' of ' +
-        f.total +
-        ' rescued' +
-        (losses ? ' · ' + losses + ' lost' : '')
+      const summary = f.daisy
+        ? f.end === 'Mission complete'
+          ? 'Miss Daisy reached the shop at ' + shoppingClock(f.ticksLeft)
+          : 'Miss Daisy missed the shops'
+        : (part ? 'Impact · ' + part + ' / ' : '') +
+          f.saved +
+          ' of ' +
+          f.total +
+          ' rescued' +
+          (losses ? ' · ' + losses + ' lost' : '')
       message.textContent =
         summary + '   /   ' + payout + (repairs ? ' · Repairs −' + repairs + ' cr' : '')
     }
-    const actions = missionActions(f.cave, f.end)
+    const actions = missionActions(f.mission, f.end)
     el('start').textContent = actions.primary.label
-    el('caves').textContent = actions.secondary.label
-    if (f.end) el('start').focus()
+    if (f.end) {
+      showMissions()
+      el('start').focus()
+    }
   }
 }
-function start(cave = f.cave) {
+function showMissions() {
+  const { alternatives } = missionActions(f.mission, f.end)
+  el('missions').replaceChildren(
+    ...alternatives.map(action => {
+      const button = document.createElement('button')
+      button.textContent = action.label
+      button.onclick = () => start(action.id)
+      return button
+    }),
+  )
+}
+showMissions()
+function start(id: MissionId = f.mission) {
   if (mode !== 'pause' && mode !== 'briefing') {
     const replay = mode === 'end' && f.end === 'Mission complete'
-    const changed = cave !== f.cave
-    f = initial(cave, shop.specs())
+    const changed = id !== f.mission
+    f = initial(id, shop.specs())
     if (changed) backdrop()
     if (mode === 'intro' || changed || replay) {
       change('briefing')
@@ -187,8 +217,8 @@ function start(cave = f.cave) {
   }
   change('fly')
 }
-el('start').onclick = () => start(missionActions(f.cave, f.end).primary.cave)
-el('caves').onclick = () => start(missionActions(f.cave, f.end).secondary.cave)
+el('start').onclick = () => start(missionActions(f.mission, f.end).primary.id)
+
 el('pause').onclick = () => change('pause')
 window.onblur = () => {
   if (mode === 'fly') change('pause')
@@ -260,19 +290,20 @@ function frame(now: number) {
 
     sound?.fly(f.vx, f.vy)
     const seconds = Math.ceil(f.ticksLeft / 60)
-    el('tide').hidden = mode !== 'fly' || (f.cave ? f.sealed : allPickedUp(f))
-    el('tide').textContent =
-      (f.cave ? 'COLLAPSE  ' : 'RISING TIDE  ') +
-      Math.floor(seconds / 60) +
-      ':' +
-      String(seconds % 60).padStart(2, '0')
+    el('tide').hidden = mode !== 'fly' || (f.cave ? f.sealed : !f.daisy && allPickedUp(f))
+    el('tide').textContent = f.daisy
+      ? shoppingClock(f.ticksLeft)
+      : (f.cave ? 'COLLAPSE  ' : 'RISING TIDE  ') +
+        Math.floor(seconds / 60) +
+        ':' +
+        String(seconds % 60).padStart(2, '0')
     el('tide').classList.toggle('urgent', seconds <= 10)
     const home = baseHeight(f.cave)
     const target = f.aboard === f.specs.capacity || allPickedUp(f) ? 0 : f.pickup,
       delta = target - f.x
-    const destination = f.cave ? 'CAVE → ' : 'BEACH → '
+    const destination = f.daisy ? 'DAISY → ' : f.cave ? 'CAVE → ' : 'BEACH → '
     const guide = el('guide')
-    const direction = target ? destination : '← BASE '
+    const direction = target ? destination : f.daisy ? '← SHOPS ' : '← BASE '
     guide.textContent = direction + Math.round(Math.abs(delta) * 10) + ' m'
     if (Math.abs(delta) <= 3.6) {
       if (f.y > (target ? 0 : home))
@@ -307,10 +338,10 @@ function frame(now: number) {
   if (intro || mode === 'fly') spin += elapsed * 23
   heli.rotor.rotation.y = spin
   heli.tail.rotation.z = -spin * 2
-  const zoom = intro ? Math.min(2.45, width * 0.086) : Math.min(1, width / 10)
+  const zoom = intro ? Math.min(2.45, width * 0.077) : Math.min(1, width / 10)
   heli.body.scale.setScalar(zoom)
   heli.body.position.set(
-    intro ? (portrait ? 0.06 : 0.29) * width : f.x,
+    intro ? (portrait ? 0.06 : 0.305) * width : f.x,
     intro ? (portrait ? 1.7 : 4) + Math.sin(spin * 0.065) * 0.18 : f.y,
     0,
   )
@@ -325,19 +356,24 @@ function frame(now: number) {
   drawSurf(!intro && !f.cave, level, spin / 23)
   base.position.y = baseHeight(false)
   base.visible = !f.cave && !intro
+  shops.visible = f.daisy
   birds.flock.visible = !f.cave
   lookout.visible = f.cave
+  house.position.x = f.pickup
   house.visible = !intro && !f.cave
   cave.visible = shelter.visible = f.cave
   buoys.forEach((b, i) => {
-    b.visible = !intro && !f.cave
+    b.visible = !intro && !f.cave && quayEdge + 11 * (i + 1) < shoreline(f.pickup)
     b.position.set(quayEdge + 11 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)
   })
-  people.forEach((p, i) => {
+  daisy.body.visible = false
+  people.forEach((model, i) => {
+    model.body.visible = false
+    const p = f.daisy ? daisy : model
     const waiting = i >= f.exited + f.aboard
     const person = f.people[i]
-    p.body.visible = !!person && !intro && (i < f.exited || waiting)
     if (!person) return
+    p.body.visible = !intro && (i < f.exited || waiting)
     p.body.position.set(person.x, 0, 1.8 + i * 0.04)
     p.pose(person.stride, person.walking, waiting)
     if (!waiting) p.body.position.y += baseHeight(f.cave)

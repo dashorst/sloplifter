@@ -1,13 +1,5 @@
-import {
-  equipment,
-  loadout,
-  persist,
-  equip,
-  restore,
-  slotOf,
-  settleReward,
-  type MissionId,
-} from './upgrades'
+import type { MissionId } from './missions'
+import { equipment, loadout, persist, equip, restore, slotOf, settleReward } from './upgrades'
 
 export function hangar(onChange: () => void) {
   const profile = restore()

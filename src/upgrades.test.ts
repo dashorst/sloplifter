@@ -27,8 +27,8 @@ test('credits buy gear once, with free refits and no overdraft', () => {
 })
 test('speed and handling have independent effects', () => {
   const standard = initial(),
-    nimble = initial(false, loadout(['handling'])),
-    fast = initial(false, loadout(['speed']))
+    nimble = initial('rising-tide', loadout(['handling'])),
+    fast = initial('rising-tide', loadout(['speed']))
   for (const f of [standard, nimble, fast]) {
     f.y = 8
     step(f, -1, 0)
@@ -51,7 +51,7 @@ test('speed and handling have independent effects', () => {
   expect(nimble.vx).toBeLessThan(standard.vx)
 })
 test('weapon feeds shorten both cooldowns', () => {
-  const f = initial(false, loadout(['weapons', 'light']))
+  const f = initial('rising-tide', loadout(['weapons', 'light']))
   f.y = 8
   step(f, 0, 0, true, true)
   expect(f.cooldown).toBeCloseTo(0.105)
@@ -61,7 +61,7 @@ test('weapon feeds shorten both cooldowns', () => {
 test.each([loadout(), loadout(['armor']), loadout(['seats', 'armor'])])(
   'coastal rescue works with $capacity seats',
   specs => {
-    const f = initial(false, specs)
+    const f = initial('rising-tide', specs)
     function fly(n: number, x = 0, y = 0) {
       for (let i = 0; i < n && !f.end; i++) step(f, x, y)
     }
@@ -138,7 +138,7 @@ test.each([
   [0, -1.6, 3],
 ])('reinforced touchdown with drift %s and descent %s costs %s HP', (vx, vy, damage) => {
   for (const cave of [false, true]) {
-    const f = initial(cave, loadout(['integrity', 'armor']))
+    const f = initial(cave ? 'high-pass' : 'rising-tide', loadout(['integrity', 'armor']))
     f.y += 0.004
     f.vx = vx
     f.vy = vy

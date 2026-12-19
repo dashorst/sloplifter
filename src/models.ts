@@ -125,8 +125,23 @@ export function island(home: boolean, shelter = false, alpine = false) {
   }
   return g
 }
-export function person() {
+export function storefront() {
+  const shop = new T.Group()
+  // The shop occupies the same quay building as the rescue station.
+  add(shop, 0xffddb5, -5.65, 1.42, -0.74, 2.1, 2.8, 0.12)
+  add(shop, 0x27586a, -5.76, 1.17, -0.62, 1.65, 1.66, 0.14)
+  add(shop, 0xffca67, -5.76, 1.14, -0.52, 1.48, 1.5, 0.1)
+  add(shop, ink, -5.76, 1.14, -0.44, 0.09, 1.5, 0.1)
+  for (let i = 0; i < 11; i++) {
+    const color = i % 2 ? white : 0xb53751
+    add(shop, color, -9.5 + i * 0.5, 2.5, -0.4, 0.51, 0.22, 1.52).rotation.x = 0.32
+    add(shop, color, -9.5 + i * 0.5, 2.17, 0.32, 0.51, 0.29, 0.12)
+  }
+  return shop
+}
+export function person(daisy = false) {
   const p = new T.Group()
+  const coat = daisy ? 0x982e82 : red
   const limbs = new T.Group()
   p.add(limbs)
   for (const side of [-1, 1]) {
@@ -135,12 +150,18 @@ export function person() {
     leg.position.set(side * 0.075, 0.47, side * 0.1)
     arm.position.set(side * 0.18, 0.82, side * 0.18)
     add(leg, ink, 0, -0.23, 0, 0.135, 0.46, 0.14)
-    add(arm, red, 0, -0.19, 0, 0.115, 0.39, 0.12)
+    add(arm, coat, 0, -0.19, 0, 0.115, 0.39, 0.12)
     limbs.add(leg, arm)
   }
-  add(p, red, 0, 0.65, 0, 0.46, 0.55, 0.35)
+  add(p, coat, 0, 0.65, 0, 0.46, 0.55, 0.35)
   add(p, 0xffcb89, 0, 1, 0, 0.39, 0.39, 0.4, round)
-  add(p, gold, 0, 1.18, 0, 0.46, 0.14, 0.42)
+  if (daisy) {
+    add(p, white, 0, 1.18, 0, 0.76, 0.08, 0.56)
+    add(p, coat, 0, 1.28, 0, 0.41, 0.19, 0.4)
+    add(p, gold, 0.17, 1.28, 0.21, 0.13, 0.13, 0.12, round)
+    add(p, 0xffae42, 0.31, 0.36, 0.25, 0.26, 0.29, 0.18)
+    add(p, coat, 0, 0.46, 0, 0.6, 0.35, 0.45, new T.CylinderGeometry(0.36, 0.5, 1, 8))
+  } else add(p, gold, 0, 1.18, 0, 0.46, 0.14, 0.42)
   return {
     body: p,
     pose(stride: number, walking: boolean, waiting: boolean) {

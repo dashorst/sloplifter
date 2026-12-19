@@ -4,7 +4,7 @@ import { rock } from './cave'
 import { expect, test } from 'vitest'
 import { initial, step } from './game'
 test('round trip with expanded cabin', () => {
-  const f = initial(false, loadout(['seats']))
+  const f = initial('rising-tide', loadout(['seats']))
   function fly(ticks: number, x = 0, y = 0) {
     for (let i = 0; i < ticks; i++) step(f, x, y)
   }
@@ -191,7 +191,7 @@ test.each([
   expect(f.end).toBe('')
 })
 test('alpine cave rescue clears the low arch and high ridge in both directions', () => {
-  const f = initial(true, loadout(['seats']), () => 0.99)
+  const f = initial('high-pass', loadout(['seats']), () => 0.99)
   function fly(ticks: number, x = 0, y = 0) {
     for (let i = 0; i < ticks; i++) {
       step(f, x, y)
@@ -228,7 +228,7 @@ test.each([
   [15, 6, 'Cave roof'],
   [33, 6, 'Cave floor'],
 ] as const)('cave collision at %s', (x, y, hit) => {
-  const f = { ...initial(true), x, y }
+  const f = { ...initial('high-pass'), x, y }
   step(f, 0, 0)
   expect(f.end).toContain(hit)
 })
@@ -239,7 +239,11 @@ test('mountain approach has open sky above the sloping entrance', () => {
   expect(rock(16, 5)).toBeUndefined()
 })
 test.each([false, true])('each passenger triggers one cue per stage, cave=%s', cave => {
-  const f = { ...initial(cave, loadout(['seats'])), x: cave ? 96 : 72, y: 0 }
+  const f = {
+    ...initial(cave ? 'high-pass' : 'rising-tide', loadout(['seats'])),
+    x: cave ? 96 : 72,
+    y: 0,
+  }
   const cues: string[] = []
   function wait(ticks: number) {
     for (let i = 0; i < ticks; i++) {
@@ -292,7 +296,7 @@ test.each([-1, 0, 1])(
   },
 )
 test('rock intercepts falling bombs above the cave floor', () => {
-  const f = { ...initial(true), x: 33, y: 9 }
+  const f = { ...initial('high-pass'), x: 33, y: 9 }
   for (let i = 0; i < 40; i++) step(f, 0, 0, false, i === 0)
   expect(f.bursts[0].y).toBeGreaterThan(6)
   expect(f.shots).toHaveLength(0)
@@ -335,7 +339,7 @@ test('the last point of armor can be lost to a single self-inflicted blast', () 
 
 test('neither civilian rescue triggers an interceptor', () => {
   for (const cave of [false, true]) {
-    const f = { ...initial(cave), x: 40, y: 6, aboard: 3 }
+    const f = { ...initial(cave ? 'high-pass' : 'rising-tide'), x: 40, y: 6, aboard: 3 }
     for (let i = 0; i < 180; i++) step(f, 0, 0)
     expect(f.jet.active).toBe(false)
     expect(f.jet.fired).toBe(false)
@@ -368,7 +372,14 @@ test.each([
 })
 test.each([false, true])('touchdown on a civilian is fatal in either direction, cave=%s', cave => {
   for (const heading of [-1, 1]) {
-    const f = { ...initial(cave), x: cave ? 98 : 74, y: 0.004, vy: -0.4, heading, facing: heading }
+    const f = {
+      ...initial(cave ? 'high-pass' : 'rising-tide'),
+      x: cave ? 98 : 74,
+      y: 0.004,
+      vy: -0.4,
+      heading,
+      facing: heading,
+    }
     step(f, 0, 0)
     expect(f.end).toBe('')
     expect(f.people).toHaveLength(cave ? 3 : 2)
@@ -394,7 +405,7 @@ test('touchdown checks walkers on the correct pad and excludes passengers', () =
 test.each([false, true])(
   'stock helicopter builds speed gradually and keeps climbing after release, cave=%s',
   cave => {
-    const f = initial(cave)
+    const f = initial(cave ? 'high-pass' : 'rising-tide')
     for (let tick = 0; tick < 30; tick++) step(f, 1, 1)
     expect(f.vx).toBeGreaterThan(1.7)
     expect(f.vx).toBeLessThan(2.4)
@@ -416,7 +427,12 @@ test('a short reversal still carries momentum from the previous command', () => 
 })
 test('both missions penalize a 6 m/s descent even with level skids', () => {
   for (const cave of [false, true]) {
-    const f = { ...initial(cave), x: cave ? 96 : 72, y: 0.005, vy: -0.6 }
+    const f = {
+      ...initial(cave ? 'high-pass' : 'rising-tide'),
+      x: cave ? 96 : 72,
+      y: 0.005,
+      vy: -0.6,
+    }
     step(f, 0, 0)
     expect(f.armor).toBe(2)
   }

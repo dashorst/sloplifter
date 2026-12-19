@@ -19,11 +19,11 @@ export function advanceTide(f: Flight) {
 }
 
 export const baseHeight = (cave: boolean) => (cave ? 0 : 3)
-export const seaLevel = (f: Flight) => 1.25 - (3.75 * f.ticksLeft) / tideTicks
+export const seaLevel = (f: Flight) => (f.daisy ? -2.5 : 1.25 - (3.75 * f.ticksLeft) / tideTicks)
 export function surface(f: Flight, x: number) {
   if (f.cave) return 0
   if (x <= quayEdge) return baseHeight(false)
-  if (x >= shoreline || f.tanks.some(t => Math.abs(t.center - x) <= 5)) return 0
+  if (x >= shoreline(f.pickup) || f.tanks.some(t => Math.abs(t.center - x) <= 5)) return 0
   return seaLevel(f)
 }
 

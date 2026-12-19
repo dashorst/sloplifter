@@ -49,7 +49,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
     for (let i = Math.max(0, Math.ceil(x(left))); i < Math.min(w, x(right)); i++) {
       const pos = (i * (f.pickup + 30)) / w - 14
       const level = y(terrainHeight(f, pos))
-      const sea = !f.cave && pos > quayEdge && pos < shoreline
+      const sea = !f.cave && pos > quayEdge && pos < shoreline(f.pickup)
       ctx.fillStyle = sea ? '#216995' : '#407775'
       ctx.fillRect(i, level, 1, h)
       ctx.fillStyle = sea ? '#62ceff' : '#83d6be'

@@ -4,7 +4,12 @@ import { allPickedUp } from './rescue'
 import { loadout, reward } from './upgrades'
 
 test.each([false, true])('a skid casualty still allows a reduced payout, cave=%s', cave => {
-  const f = { ...initial(cave, loadout(['seats'])), x: cave ? 98 : 74, y: 0.004, vy: -0.4 }
+  const f = {
+    ...initial(cave ? 'high-pass' : 'rising-tide', loadout(['seats'])),
+    x: cave ? 98 : 74,
+    y: 0.004,
+    vy: -0.4,
+  }
   for (let i = 0; i < 140; i++) step(f, 0, 0)
   expect(f.aboard).toBe(cave ? 3 : 2)
   expect(allPickedUp(f)).toBe(true)

@@ -1,34 +1,52 @@
 import { collapseSeconds } from './quake'
-export function missionActions(cave: boolean, end: string) {
-  const other = cave ? '01 · Rising Tide' : '02 · High Pass'
-  if (end === 'Mission complete') {
-    return {
-      primary: { label: cave ? 'Back to Rising Tide →' : 'Next mission →', cave: !cave },
-      secondary: { label: 'Replay mission', cave },
-    }
-  }
-  return {
-    primary: { label: end ? 'Retry →' : 'Resume →', cave },
-    secondary: { label: other, cave: !cave },
-  }
-}
+import { tideTicks } from './tide'
 
-export function briefing(cave: boolean, seconds: number) {
-  return cave
-    ? {
-        name: 'High Pass',
-        story:
-          'Four hikers are trapped deep in the mountain. Tremors are shaking rocks loose. The entrance will collapse in ' +
-          collapseSeconds / 60 +
-          ' minutes.',
-        objective: 'Get all four out before the collapse and return them to the lookout.',
-      }
-    : {
-        name: 'Rising Tide',
-        story:
-          'Three tourists are trapped on an island beach. The rising tide will sweep them away in ' +
-          seconds +
-          ' seconds.',
-        objective: 'Rescue all three and fly them over the lighthouse to the city dock.',
-      }
+export const missionIds = ['daisy', 'rising-tide', 'high-pass'] as const
+export type MissionId = (typeof missionIds)[number]
+export const shoppingTicks = 90 * 60
+export const briefings = {
+  daisy: {
+    name: 'Driving Miss Daisy',
+    story:
+      'Miss Daisy is waiting on the island. The city shops close at 17:30, and she still has shopping to do.',
+    objective:
+      'Fly over the lighthouse, pick her up and get her to the shop door before closing time.',
+  },
+  'rising-tide': {
+    name: 'Rising Tide',
+    story:
+      'Three tourists are trapped on an island beach. The rising tide will sweep them away in ' +
+      tideTicks / 60 +
+      ' seconds.',
+    objective: 'Rescue all three and fly them over the lighthouse to the city dock.',
+  },
+  'high-pass': {
+    name: 'High Pass',
+    story:
+      'Four hikers are trapped deep in the mountain. Tremors are shaking rocks loose. The entrance will collapse in ' +
+      collapseSeconds / 60 +
+      ' minutes.',
+    objective: 'Get all four out before the collapse and return them to the lookout.',
+  },
+}
+export function shoppingClock(ticksLeft: number) {
+  const seconds = 17 * 3600 + 30 * 60 - Math.ceil(ticksLeft / 60)
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map(n => String(n).padStart(2, '0'))
+    .join(':')
+}
+export const numberOf = (id: MissionId) => String(missionIds.indexOf(id) + 1).padStart(2, '0')
+export function missionActions(id: MissionId, end: string) {
+  const won = end === 'Mission complete'
+  const next = missionIds[missionIds.indexOf(id) + 1]
+  const primary = won
+    ? { id: next ?? missionIds[0], label: next ? 'Next mission →' : 'Back to Driving Miss Daisy →' }
+    : { id, label: end ? 'Retry →' : 'Resume →' }
+  const alternatives = missionIds
+    .filter(other => other !== primary.id)
+    .map(other => ({
+      id: other,
+      label: other === id ? 'Replay mission' : numberOf(other) + ' · ' + briefings[other].name,
+    }))
+  return { primary, alternatives }
 }

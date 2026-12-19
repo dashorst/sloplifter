@@ -25,7 +25,7 @@ test('one islander left behind is still in danger', () => {
 })
 test('boarding the last person on the final tick beats the tide', () => {
   const f = {
-    ...initial(false, loadout(['seats'])),
+    ...initial('rising-tide', loadout(['seats'])),
     aboard: 2,
     x: 72,
     y: 0,
@@ -40,7 +40,7 @@ test('boarding the last person on the final tick beats the tide', () => {
   expect(f.end).toBe('')
 })
 test('High Pass counts down independently of the tide', () => {
-  const f = initial(true)
+  const f = initial('high-pass')
   for (let i = 0; i < 600; i++) step(f, 0, 0)
   expect(f.ticksLeft).toBe(120 * 60 - 600)
   expect(f.end).toBe('')
@@ -69,7 +69,7 @@ test('a low return approach strikes the seawall', () => {
 
 test('all cabins see the same two-minute tide', () => {
   for (const specs of [loadout(['armor']), loadout(), loadout(['seats'])]) {
-    const f = initial(false, specs)
+    const f = initial('rising-tide', specs)
     expect(f.pickup).toBe(72)
     expect(f.ticksLeft / 60).toBe(120)
     expect(seaLevel(f)).toBe(-2.5)

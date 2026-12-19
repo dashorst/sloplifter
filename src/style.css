@@ -654,3 +654,28 @@ dialog li:focus-within {
 dialog li {
   padding-inline: 7px;
 }
+#missions:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+#missions button {
+  font-size: 13px;
+  background: #102837e8;
+  color: #fff4db;
+}
+#missions button:hover {
+  background: #315567;
+}
+@media (max-height: 520px) {
+  main:has(#missions:not([hidden])) {
+    top: 18%;
+    max-height: 80dvh;
+    overflow: auto;
+    touch-action: pan-y;
+  }
+  #missions:not([hidden]) {
+    margin-top: 7px;
+  }
+}

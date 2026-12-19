@@ -1,4 +1,4 @@
-import { beach, lighthouse, quayEdge } from './coast'
+import { lighthouse, quayEdge } from './coast'
 import { baseHeight } from './tide'
 import { rock } from './cave'
 import type { Flight } from './game'
@@ -11,7 +11,7 @@ export const trees = Array.from({ length: 6 }, (_, i) => ({
 }))
 
 // Skyline in the flight plane, measured from the level of the skids.
-function obstacle(x: number, y: number, cave: boolean) {
+function obstacle(x: number, y: number, cave: boolean, pickup: number) {
   const dx = Math.abs(x - (cave ? lookoutX : lighthouse))
   if (
     (dx < 0.7 && y <= 5.55) ||
@@ -20,9 +20,9 @@ function obstacle(x: number, y: number, cave: boolean) {
     (dx < 0.9 && y >= 6.35 && y <= 7.005 - (dx * 0.65) / 0.9)
   )
     return 'Lighthouse'
-  const house = Math.abs(x - beach - cottage)
+  const house = Math.abs(x - pickup - cottage)
   if ((house <= 1.5 && y <= 2) || (house <= 1.42 && y <= 3.2 - house * 0.98)) return 'House'
-  const distance = x < 0 ? -x : x - beach
+  const distance = x < 0 ? -x : x - pickup
   if (
     (cave || x > 0) &&
     distance > 11.5 &&
@@ -48,7 +48,7 @@ export function collision(f: Flight) {
     const hit =
       f.cave && px > 0
         ? rock(px, py)
-        : obstacle(px, px <= quayEdge ? py - baseHeight(f.cave) : py, f.cave)
+        : obstacle(px, px <= quayEdge ? py - baseHeight(f.cave) : py, f.cave, f.pickup)
     if (hit) return (f.cave && hit === 'Lighthouse' ? 'Lookout' : hit) + ' · ' + part
   }
   // Check the swept rotor discs independently of blade animation speed.

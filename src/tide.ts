@@ -14,3 +14,12 @@ export function advanceTide(f: Flight) {
     f.cues.push('alert')
   }
 }
+
+export const baseHeight = (cave: boolean) => (cave ? 0 : 3)
+export const seaLevel = (ticksLeft: number) => 1.25 - (3.75 * ticksLeft) / tideTicks
+export function surface(f: Flight, x: number) {
+  if (f.cave) return 0
+  if (x <= 5) return baseHeight(false)
+  if (x >= 42 || f.tanks.some(t => Math.abs(t.center - x) <= 5)) return 0
+  return seaLevel(f.ticksLeft)
+}

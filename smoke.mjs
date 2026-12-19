@@ -50,8 +50,10 @@ for (const engine of [webkit, chromium]) {
     await page.keyboard.up('w')
     await page.locator('#health[aria-valuenow="3"]').waitFor({ timeout: 2000 })
     await page.keyboard.down('d')
-    // Pitched shots can destroy a patrol before it locks on.
-    await page.getByText('TANK LOCK', { exact: false }).waitFor({ timeout: 8000 })
+    await page
+      .locator('#guide')
+      .filter({ hasText: /BEACH → 3/ })
+      .waitFor({ timeout: 8000 })
     await page.keyboard.down('Space')
     await page.waitForTimeout(150)
     await page.keyboard.up('Space')

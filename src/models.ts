@@ -64,6 +64,22 @@ export function island(home: boolean, shelter = false, alpine = false) {
   for (let i = -3; i <= 3; i++) add(g, ink, i, -0.11, 1.51, 0.45, 0.18, 0.02).rotation.z = 0.35
   for (const x of [-3.55, 3.55]) add(g, white, x, 0.08, -1, 0.16, 0.17, 0.16)
   if (shelter) return g
+  if (home && !alpine) {
+    add(g, 0x243849, -5, -4, -1, 20, 7, 3)
+    for (let i = 0; i < 8; i++) {
+      add(
+        g,
+        i % 2 ? 0x304558 : 0x344c5f,
+        3.7 - i * 2.5,
+        -4,
+        -0.4,
+        2.4,
+        7,
+        2,
+        new T.DodecahedronGeometry(0.55),
+      )
+    }
+  }
   if (!home) {
     add(g, 0xe3aa60, 2, -1.7, 1.65, 14, 3.32, 0.2)
     add(g, 0xffdb94, 2, -0.26, 1.68, 14, 0.4, 0.21)

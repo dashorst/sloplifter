@@ -1,3 +1,4 @@
+import { baseHeight } from './tide'
 import { rock } from './cave'
 import type { Flight } from './game'
 
@@ -38,7 +39,9 @@ export function collision(f: Flight) {
   function check(x: number, y: number, part: string) {
     const px = f.x + c * x - s * y,
       py = f.y + s * x + c * y
-    const hit = f.cave && px > 0 ? rock(px, py) : obstacle(px, py)
+    if (!f.cave && px <= 5 && f.x > 5 && py < 3) return 'Cliff · ' + part
+    const hit =
+      f.cave && px > 0 ? rock(px, py) : obstacle(px, px <= 5 ? py - baseHeight(f.cave) : py)
     if (hit) return (f.cave && hit === 'Lighthouse' ? 'Lookout' : hit) + ' · ' + part
   }
   // Check the swept rotor discs independently of blade animation speed.

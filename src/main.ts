@@ -1,4 +1,4 @@
-import { floodFailure, tideTicks } from './tide'
+import { floodFailure, baseHeight, seaLevel } from './tide'
 import { missionActions } from './missions'
 import { grotto } from './grotto'
 import { islanders } from './combat'
@@ -92,7 +92,7 @@ function change(next: string) {
   el('health').hidden = false
   el('tide').hidden = !flying || f.cave || f.aboard + f.exited === 3
   el('caves').hidden = next === 'pause'
-  document.querySelector('small')!.textContent = f.cave ? '02 / HIGH PASS' : '01 / NORTH SOUND'
+  document.querySelector('small')!.textContent = f.cave ? '02 / HIGH PASS' : '01 / RISING TIDE'
   el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
   if (!flying) {
     panel.classList.add('overlay')
@@ -196,13 +196,15 @@ function frame(now: number) {
     el('tide').hidden = mode !== 'fly' || f.cave || f.aboard + f.exited === 3
     el('tide').textContent = 'RISING TIDE  0:' + String(seconds).padStart(2, '0')
     el('tide').classList.toggle('urgent', seconds <= 10)
+    const home = baseHeight(f.cave)
     const target = f.aboard + f.exited === 3 ? 0 : 48,
       delta = target - f.x
     const destination = f.cave ? 'CAVE → ' : 'BEACH → '
+    const altitude = f.y - (target ? 0 : home)
     const hint =
       Math.abs(delta) > 3.6
         ? (delta > 0 ? destination : '← BASE ') + Math.round(Math.abs(delta) * 10) + ' m'
-        : f.y > 0
+        : altitude > 0
           ? '↓ LAND SLOWLY'
           : target
             ? 'BOARDING'
@@ -210,23 +212,23 @@ function frame(now: number) {
     el('guide').textContent =
       f.exited === 3
         ? 'WALKING TO SAFETY'
-        : f.y === 0 && Math.abs(f.x) <= 3.6 && !f.aboard
+        : f.y === home && Math.abs(f.x) <= 3.6 && !f.aboard
           ? '↑ LIFT OFF   /   ' + destination
           : hint
-    if (f.y === 0 && Math.abs(f.x) <= 3.6 && f.aboard) el('guide').textContent = 'UNLOADING'
+    if (f.y === home && Math.abs(f.x) <= 3.6 && f.aboard) el('guide').textContent = 'UNLOADING'
     if (f.blastWarning)
       el('guide').textContent = f.flash ? 'BLAST HIT  /  HEALTH ' + f.armor : 'BLAST WAVE'
     else if (f.flash) el('guide').textContent = 'HIT  /  HEALTH ' + f.armor
     else if (f.jet.active && f.jet.x < f.x) el('guide').textContent = '← JET   /   CLIMB OR DIVE'
     else if (f.tanks.some(t => t.alive && t.charge >= 0.7))
       el('guide').textContent = '⚠ MOVE  /  TANK LOCK'
-    else if (f.y > 0 && Math.abs(delta) <= 3.6) {
+    else if (altitude > 0 && Math.abs(delta) <= 3.6) {
       el('guide').textContent =
         Math.abs(f.vx) > 6
           ? 'BRAKE'
           : f.vy < -5
             ? 'EASE UP'
-            : '↓ LAND  /  ' + Math.ceil(f.y * 10) + ' m'
+            : '↓ LAND  /  ' + Math.ceil(altitude * 10) + ' m'
     }
     const health =
       f.end && f.end !== floodFailure && f.end !== 'Mission complete' && f.casualty < 0
@@ -252,15 +254,16 @@ function frame(now: number) {
   heli.body.visible = !f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end
   smoke(f, mode === 'fly' ? elapsed : 0)
   drawBattle(f, !intro)
-  drawSurf(!intro && !f.cave, 1 - f.ticksLeft / tideTicks, spin / 23)
-  base.position.set(intro ? width * 0.08 + 4 : 0, intro ? -2.6 : 0, 0)
+  const level = seaLevel(f.ticksLeft)
+  drawSurf(!intro && !f.cave, level, spin / 23)
+  base.position.set(intro ? width * 0.08 + 4 : 0, intro ? -2.6 : baseHeight(f.cave), 0)
   base.visible = !f.cave && (!intro || !portrait)
   lookout.visible = f.cave
   house.visible = !intro && !f.cave
   cave.visible = shelter.visible = f.cave
   buoys.forEach((b, i) => {
     b.visible = !intro && !f.cave
-    b.position.set(12 * (i + 1), -0.6 + 0.12 * Math.sin(i + spin * 0.1), 0)
+    b.position.set(12 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)
   })
   people.forEach((p, i) => {
     const waiting = i >= f.exited + f.aboard
@@ -268,9 +271,10 @@ function frame(now: number) {
     p.body.visible = !intro && i !== f.casualty && (i < f.exited || waiting)
     p.body.position.set(person.x, 0, 1.8 + i * 0.04)
     p.pose(person.stride, person.walking, waiting)
+    if (!waiting) p.body.position.y += baseHeight(f.cave)
   })
   // Keep both the cabin and the walkers in frame on narrow screens.
-  const escort = f.exited > 0 && f.y === 0 && Math.abs(f.x) <= 3.6
+  const escort = f.exited > 0 && f.y === baseHeight(f.cave) && Math.abs(f.x) <= 3.6
   const focus = escort ? Math.max(0, 8 + f.x - width / 2) : 0
   const lookAhead = f.cave ? Math.min(3, width * 0.1) * Math.max(0, 1 - f.x / 22) : 0
   camera.position.set(

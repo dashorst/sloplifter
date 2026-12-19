@@ -33,7 +33,7 @@ export function battlefield(world: T.Scene) {
     lane.visible = f.jet.active && f.jet.x < f.x
     lane.position.set(f.jet.x, f.jet.y, -1)
     bridges.forEach((b, i) => {
-      b.visible = !f.cave
+      b.visible = i < f.tanks.length
       patrols[i].body.visible = false
     })
     f.tanks.forEach((t, i) => {
@@ -124,11 +124,11 @@ export function damageSmoke(world: T.Scene) {
   }
 }
 
-// A shallow surf layer in front of the sand and people, local to the beach.
+// Continuous foreground water across the entire flight path.
 export function surf(world: T.Scene) {
   const water = new T.Group()
   world.add(water)
-  const strips = 80
+  const strips = 640
   const positions = new Float32Array((strips + 1) * 6)
   const geometry = new T.BufferGeometry()
   const vertices = new T.BufferAttribute(positions, 3)
@@ -142,7 +142,7 @@ export function surf(world: T.Scene) {
   const colors = new T.BufferAttribute(new Float32Array((strips + 1) * 8), 4)
   for (let i = 0; i <= strips; i++) {
     const alpha = Math.min(1, i / 15, (strips - i) / 15)
-    colors.setXYZW(i * 2, 1, 1, 1, 0)
+    colors.setXYZW(i * 2, 1, 1, 1, 0.48)
     colors.setXYZW(i * 2 + 1, 1, 1, 1, alpha)
   }
   geometry.setAttribute('color', colors)
@@ -160,22 +160,17 @@ export function surf(world: T.Scene) {
   const crest = new T.BufferGeometry()
   const foam = new T.BufferAttribute(new Float32Array((strips + 1) * 3), 3)
   crest.setAttribute('position', foam)
-  crest.setDrawRange(6, strips - 11)
+
   const line = new T.Line(crest, new T.LineBasicMaterial({ color: 0xd9fffa }))
   sheet.frustumCulled = line.frustumCulled = false
   water.add(sheet, line)
-  return (visible: boolean, progress: number, time: number) => {
+  return (visible: boolean, level: number, time: number) => {
     water.visible = visible
     if (!visible) return
     for (let i = 0; i <= strips; i++) {
       const x = i / strips
-      const level =
-        -1.85 +
-        3.1 * progress +
-        0.055 * Math.sin(x * 48 + time * 3) +
-        0.04 * Math.sin(x * 18 - time * 4)
-      const y = -1.95 + (level + 1.95) * Math.min(1, x * 5, (1 - x) * 5)
-      const px = 38 + x * 21
+      const px = -100 + x * 256
+      const y = level + 0.055 * Math.sin(px * 2.4 + time * 3) + 0.04 * Math.sin(px - time * 4)
       vertices.setXYZ(i * 2, px, -7, 2.1)
       vertices.setXYZ(i * 2 + 1, px, y, 2.1)
       foam.setXYZ(i, px, y, 2.12)

@@ -1,16 +1,16 @@
-import { advanceTide, tideTicks } from './tide'
+import { advanceTide, tideTicks, baseHeight, surface } from './tide'
 import { arsenal, combat, islanders } from './combat'
 import { pads, collision } from './obstacles'
 export const initial = (cave = false) => ({
   cave,
   ticksLeft: tideTicks,
-  ...arsenal(cave),
+  ...arsenal(),
   people: islanders.map(x => ({ x, stride: 0, walking: false, safe: false })),
   heading: 1,
   facing: 1,
   bank: 0,
   x: 0,
-  y: 0,
+  y: baseHeight(cave),
   vx: 0,
   vy: 0,
   aboard: 0,
@@ -33,7 +33,7 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   f.facing = Math.min(1, Math.max(-1, f.facing + f.heading * 0.1))
   const reversing = x * f.vx < 0
   f.vx += (x * 10 - f.vx) * (reversing ? 0.085 : 0.055)
-  f.bank += ((f.y > 0 ? -0.014 * f.vx - 0.012 * (10 * x - f.vx) : 0) - f.bank) * 0.12
+  f.bank += ((f.y > surface(f, f.x) ? -0.014 * f.vx - 0.012 * (10 * x - f.vx) : 0) - f.bank) * 0.12
   f.vy += (y * 6 - f.vy) * 0.08
   f.x = Math.max(-11, Math.min(61, f.x + f.vx * dt))
   f.y = Math.min(14, f.y + f.vy * dt)
@@ -50,11 +50,14 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
     return
   }
   const pad = pads.findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
-  if (f.y <= 0 && pad >= 0) {
+  const ground = surface(f, f.x)
+  if (f.y <= ground && pad >= 0) {
     if (f.vy < -5.95 || Math.abs(f.vx) > 6) f.end = 'Hard landing'
-    f.y = f.vy = 0
-  } else if (f.y <= 0) f.end = f.cave ? 'Rocky landing' : 'Lost at sea'
-  if (!f.end) transfer(f, f.y === 0 && Math.abs(f.vx) < 1 ? pad : -1)
+    f.y = ground
+    f.vy = 0
+  } else if (f.y <= ground)
+    f.end = f.cave || f.x <= 5 || f.x >= 42 ? 'Rocky landing' : 'Lost at sea'
+  if (!f.end) transfer(f, f.y === ground && Math.abs(f.vx) < 1 ? pad : -1)
 }
 
 function transfer(f: Flight, pad: number) {

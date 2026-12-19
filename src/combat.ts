@@ -1,3 +1,4 @@
+import { surface } from './tide'
 import { rock } from './cave'
 import type { Flight } from './game'
 
@@ -7,11 +8,11 @@ export type Cue = RescueCue | 'release' | 'alert' | 'gun' | 'cannon' | 'hit' | '
 type Shot = { x: number; y: number; vx: number; vy: number; enemy: boolean; bomb?: boolean }
 type Burst = { x: number; y: number; life: number }
 
-export function arsenal(cave = false) {
+export function arsenal(centers: number[] = []) {
   return {
     casualty: -1,
     jet: { x: -6, y: 0, active: false, destroyed: false, fired: false, delay: 0 },
-    tanks: (cave ? [] : [16, 32]).map(center => ({
+    tanks: centers.map(center => ({
       center,
       x: center,
       speed: 1.35,
@@ -82,7 +83,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     f.cooldown = 0.14
   }
   f.bombDelay = Math.max(0, f.bombDelay - dt)
-  if (down && !f.bombDelay && f.y > 0) {
+  if (down && !f.bombDelay && f.y > surface(f, f.x)) {
     shots.push({ x: f.x, y: f.y + 0.2, vx: f.vx, vy: f.vy, enemy: false, bomb: true })
     f.cues.push('release')
     f.bombDelay = 0.8
@@ -158,7 +159,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
         return false
       }
     }
-    return s.y >= 0 && s.y < 18 && s.x > -6 && s.x < 54
+    return s.y >= surface(f, s.x) && s.y < 18 && s.x > -6 && s.x < 54
   })
   if (f.casualty >= 0) f.end = 'Friendly fire'
   else if (jet.active && Math.abs(jet.x - f.x) < 2.8 && Math.abs(jet.y - f.y - 1) < 1.4) {
@@ -174,12 +175,13 @@ function flyBomb(f: Flight, b: Shot, dt: number) {
   b.x += b.vx * dt
   b.y += b.vy * dt - 0.5 * gravity * dt * dt
   b.vy -= gravity * dt
+  const ground = surface(f, b.x)
   const x = b.x,
-    y = Math.max(0, b.y)
+    y = Math.max(ground, b.y)
   const jet = f.jet
   const contact = f.tanks.some(t => t.alive && Math.abs(t.x - x) < 1.45 && y <= 1.55)
   const airHit = jet.active && Math.abs(jet.x - x) < 2.1 && Math.abs(jet.y - y) < 0.65
-  if (y > 0 && !contact && !airHit && !(f.cave && rock(x, y))) return true
+  if (y > ground && !contact && !airHit && !(f.cave && rock(x, y))) return true
 
   repelHelicopter(f, x, y)
   const near = (px: number, py: number) => Math.hypot(x - px, y - py) <= blastRadius

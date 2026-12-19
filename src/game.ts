@@ -23,7 +23,7 @@ export function step(f: Flight, x: number, y: number, forward = false, down = fa
   f.cues.length = 0
   if (f.end) return
   advance(f, x, y, forward, down)
-  if (f.end && f.saved < 3 && f.casualty < 0) f.cues.push('explosion')
+  if (f.end && f.saved < 3 && f.casualty < 0 && f.end !== 'Bomb blast') f.cues.push('explosion')
 }
 function advance(f: Flight, x: number, y: number, forward: boolean, down: boolean) {
   if (x) f.heading = x

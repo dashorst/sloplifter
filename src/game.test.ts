@@ -283,3 +283,30 @@ test.each([
   for (let i = 0; i < 50; i++) step(f, 0, 0, false, i === 0)
   expect(f.end === 'Friendly fire').toBe(hit)
 })
+test.each([
+  [0.6, 2, true],
+  [1.5, 3, true],
+  [3, 3, false],
+] as const)('hover bomb at altitude %s scales knockback and damage', (y, armor, pushed) => {
+  const f = { ...initial(), y }
+  for (let i = 0; i < 60 && !f.bursts.length; i++) step(f, 0, 0, false, i === 0)
+  expect(f.bursts).toHaveLength(1)
+  expect(f.armor).toBe(armor)
+  expect(f.vy > 0).toBe(pushed)
+  expect(f.vx).toBe(0)
+})
+test('an offset blast pushes away from the detonation without stacking damage', () => {
+  const f = { ...initial(), y: 0.5, flash: 0.2 }
+  f.shots.push({ x: 1, y: 0.01, vx: 0, vy: -2, enemy: false, bomb: true })
+  step(f, 0, 0)
+  expect(f.vx).toBeLessThan(0)
+  expect(f.vy).toBeGreaterThan(0)
+  expect(f.armor).toBe(3)
+})
+test('the last point of armor can be lost to a single self-inflicted blast', () => {
+  const f = { ...initial(), y: 0.5, armor: 1 }
+  for (let i = 0; i < 60 && !f.end; i++) step(f, 0, 0, false, i === 0)
+  expect(f.end).toBe('Bomb blast')
+  expect(f.armor).toBe(0)
+  expect(f.cues).toEqual(['explosion'])
+})

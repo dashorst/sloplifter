@@ -22,6 +22,7 @@ export function arsenal(cave = false) {
     cues: [] as Cue[],
     shots: [] as Shot[],
     bursts: [] as Burst[],
+    blastWarning: 0,
     bombDelay: 0,
     cooldown: 0,
     armor: 3,
@@ -58,6 +59,7 @@ function attackRun(f: Flight, dt: number) {
 export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
   const { shots, bursts, tanks, jet } = f
   attackRun(f, dt)
+  f.blastWarning = Math.max(0, f.blastWarning - dt)
   f.flash = Math.max(0, f.flash - dt)
   f.bursts = bursts.filter(b => {
     b.life -= dt
@@ -172,12 +174,14 @@ function flyBomb(f: Flight, b: Shot, dt: number) {
   b.x += b.vx * dt
   b.y += b.vy * dt - 0.5 * gravity * dt * dt
   b.vy -= gravity * dt
-  const { x, y } = b
+  const x = b.x,
+    y = Math.max(0, b.y)
   const jet = f.jet
   const contact = f.tanks.some(t => t.alive && Math.abs(t.x - x) < 1.45 && y <= 1.55)
   const airHit = jet.active && Math.abs(jet.x - x) < 2.1 && Math.abs(jet.y - y) < 0.65
   if (y > 0 && !contact && !airHit && !(f.cave && rock(x, y))) return true
 
+  repelHelicopter(f, x, y)
   const near = (px: number, py: number) => Math.hypot(x - px, y - py) <= blastRadius
   for (const t of f.tanks) if (near(t.x, 0.8)) t.alive = false
   if (jet.active && near(jet.x, jet.y)) {
@@ -190,4 +194,22 @@ function flyBomb(f: Flight, b: Shot, dt: number) {
   f.bursts.push({ x, y, life: 0.55 })
   f.cues.push('explosion')
   return false
+}
+
+// Measure from the lower fuselage. The outer pressure wave affects flight
+// without spending armor or granting temporary protection from enemy fire.
+function repelHelicopter(f: Flight, x: number, y: number) {
+  const dx = f.x - x,
+    dy = f.y + 0.6 - y
+  const distance = Math.hypot(dx, dy)
+  if (distance >= blastRadius) return
+  const impulse = 10 * (1 - distance / blastRadius)
+  f.vx += distance ? (impulse * dx) / distance : 0
+  f.vy += distance ? (impulse * dy) / distance : impulse
+  f.blastWarning = 0.65
+  if (distance <= 1.65 && !f.flash) {
+    f.flash = 0.65
+    if (--f.armor === 0) f.end = 'Bomb blast'
+    else f.cues.push('hit')
+  }
 }

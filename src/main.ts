@@ -94,19 +94,21 @@ function change(next: string) {
     title.style.fontSize = 'min(8vw,12vh)'
     title.textContent = f.end.split(' · ')[0] || 'Paused'
     message.textContent =
-      f.casualty >= 0
-        ? 'An islander was killed by friendly fire. Keep fire clear of the pickup pad.'
-        : f.end === 'Midair collision'
-          ? 'Climb or dive away from the red flight path.'
-          : f.end.includes(' · ')
-            ? 'Impact with the ' + f.end.split(' · ')[1] + '. Keep clear of the scenery.'
-            : f.saved === 3
-              ? 'All three islanders are safe.'
-              : f.end === 'Shot down' || f.end === 'Collision'
-                ? 'Dodge the red line or drop bombs from above.'
-                : f.end
-                  ? 'Slow down over the yellow pad before landing.'
-                  : 'Release controls to hover.'
+      f.end === 'Bomb blast'
+        ? 'Your own bomb destroyed the helicopter. Drop from higher up.'
+        : f.casualty >= 0
+          ? 'An islander was killed by friendly fire. Keep fire clear of the pickup pad.'
+          : f.end === 'Midair collision'
+            ? 'Climb or dive away from the red flight path.'
+            : f.end.includes(' · ')
+              ? 'Impact with the ' + f.end.split(' · ')[1] + '. Keep clear of the scenery.'
+              : f.saved === 3
+                ? 'All three islanders are safe.'
+                : f.end === 'Shot down' || f.end === 'Collision'
+                  ? 'Dodge the red line or drop bombs from above.'
+                  : f.end
+                    ? 'Slow down over the yellow pad before landing.'
+                    : 'Release controls to hover.'
     const actions = missionActions(f.cave, f.end)
     el('start').textContent = actions.primary.label
     el('caves').textContent = actions.secondary.label
@@ -201,7 +203,9 @@ function frame(now: number) {
           ? '↑ LIFT OFF   /   ' + destination
           : hint
     if (f.y === 0 && Math.abs(f.x) <= 3.6 && f.aboard) el('guide').textContent = 'UNLOADING'
-    if (f.flash) el('guide').textContent = 'HIT  /  ARMOR ' + f.armor
+    if (f.blastWarning)
+      el('guide').textContent = f.flash ? 'BLAST HIT  /  ARMOR ' + f.armor : 'BLAST WAVE'
+    else if (f.flash) el('guide').textContent = 'HIT  /  ARMOR ' + f.armor
     else if (f.jet.active && f.jet.x < f.x) el('guide').textContent = '← JET   /   CLIMB OR DIVE'
     else if (f.tanks.some(t => t.alive && t.charge >= 0.7))
       el('guide').textContent = '⚠ MOVE  /  TANK LOCK'

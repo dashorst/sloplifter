@@ -51,9 +51,9 @@ test('forward shots destroy a patrol and expire', () => {
   expect(f.tanks[0].alive).toBe(false)
   expect(f.shots).toHaveLength(0)
 })
-test('downward fire hits while hovering', () => {
+test('hover bomb hits the patrol', () => {
   const f = { ...initial(), x: 16, y: 7 }
-  for (let i = 0; i < 20; i++) step(f, 0, 0, false, true)
+  for (let i = 0; i < 48; i++) step(f, 0, 0, false, true)
   expect(f.tanks[0].alive).toBe(false)
   expect(f.bursts.length).toBe(1)
 })
@@ -96,14 +96,14 @@ test('sound cues track shots, impacts and the final crash once', () => {
   }
   expect(cues).toEqual(['cannon', 'hit', 'cannon', 'hit', 'cannon', 'explosion'])
 })
-test('one burst for a destroyed tank and no repeated gun sound during cooldown', () => {
+test('bomb release and detonation each play once', () => {
   const f = { ...initial(), x: 16, y: 7 }
   const cues: string[] = []
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 55; i++) {
     step(f, 0, 0, false, i < 4)
     cues.push(...f.cues)
   }
-  expect(cues).toEqual(['gun', 'explosion'])
+  expect(cues).toEqual(['release', 'explosion'])
 })
 test('return flight gets a warning and can shoot down the jet', () => {
   const f = { ...initial(), x: 40, y: 8, aboard: 3, heading: -1, facing: -1 }
@@ -132,10 +132,10 @@ test('a forward shot can kill a waiting islander before boarding', () => {
   expect(f.aboard).toBe(0)
   expect(f.cues).toEqual(['gun', 'hit'])
 })
-test('downward fire only hits islanders still on the pad', () => {
-  for (const aboard of [0, 1]) {
+test('bomb blast affects waiting islanders but spares passengers aboard', () => {
+  for (const aboard of [0, 3]) {
     const f = { ...initial(), x: 50, y: 5, aboard }
-    for (let i = 0; i < 15; i++) step(f, 0, 0, false, i === 0)
+    for (let i = 0; i < 50; i++) step(f, 0, 0, false, i === 0)
     expect(f.casualty).toBe(aboard ? -1 : 0)
     expect(f.end).toBe(aboard ? '' : 'Friendly fire')
   }
@@ -246,4 +246,40 @@ test.each([false, true])('each passenger triggers one cue per stage, cave=%s', c
   wait(240)
   expect(cues.slice(6)).toEqual(['safe', 'safe', 'safe'])
   expect(f.end).toBe('Mission complete')
+})
+test.each([-1, 1])('cannon follows nose pitch in direction %i', heading => {
+  const f = { ...initial(), heading, facing: heading, vx: heading * 10, y: 6 }
+  step(f, heading, 0, true)
+  const shot = f.shots[0]
+  expect(shot.vx * heading).toBeGreaterThan(0)
+  expect(shot.vy).toBeLessThan(0)
+  expect(shot.vy / shot.vx).toBeCloseTo(Math.tan(f.bank))
+})
+test.each([-1, 0, 1])(
+  'bomb keeps release velocity in direction %i while helicopter turns',
+  direction => {
+    const f = { ...initial(), y: 6, vx: direction * 10, vy: 6 }
+    step(f, direction, 1, false, true)
+    const bomb = f.shots[0]
+    const start = f.x
+    expect(bomb.vy).toBeGreaterThan(0)
+    for (let i = 1; i < 30; i++) step(f, -direction, 0, false, true)
+    expect(f.shots.filter(s => s.bomb)).toHaveLength(1)
+    expect(bomb.x).toBeCloseTo(start + direction * 5)
+    expect(bomb.vy).toBeCloseTo(-3)
+  },
+)
+test('rock intercepts falling bombs above the cave floor', () => {
+  const f = { ...initial(true), x: 33, y: 9 }
+  for (let i = 0; i < 40; i++) step(f, 0, 0, false, i === 0)
+  expect(f.bursts[0].y).toBeGreaterThan(6)
+  expect(f.shots).toHaveLength(0)
+})
+test.each([
+  [48, true],
+  [46, false],
+] as const)('blast range near the rescue pad at %s', (x, hit) => {
+  const f = { ...initial(), x, y: 5 }
+  for (let i = 0; i < 50; i++) step(f, 0, 0, false, i === 0)
+  expect(f.end === 'Friendly fire').toBe(hit)
 })

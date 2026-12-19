@@ -95,7 +95,7 @@ function change(next: string) {
     title.textContent = f.end.split(' · ')[0] || 'Paused'
     message.textContent =
       f.casualty >= 0
-        ? 'Your shot killed an islander. Keep fire clear of the pickup pad.'
+        ? 'An islander was killed by friendly fire. Keep fire clear of the pickup pad.'
         : f.end === 'Midair collision'
           ? 'Climb or dive away from the red flight path.'
           : f.end.includes(' · ')
@@ -103,7 +103,7 @@ function change(next: string) {
             : f.saved === 3
               ? 'All three islanders are safe.'
               : f.end === 'Shot down' || f.end === 'Collision'
-                ? 'Dodge the red line or fire down from above.'
+                ? 'Dodge the red line or drop bombs from above.'
                 : f.end
                   ? 'Slow down over the yellow pad before landing.'
                   : 'Release controls to hover.'

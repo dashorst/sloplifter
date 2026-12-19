@@ -54,6 +54,12 @@ export function battlefield(world: T.Scene) {
       mesh.material.color.setHex(color)
     }
     for (const s of f.shots) {
+      if (s.bomb) {
+        const speed = Math.hypot(s.vx, s.vy) || 1
+        spark(s.x, s.y, 0.24, 0x151c29)
+        spark(s.x - (0.23 * s.vx) / speed, s.y - (0.23 * s.vy) / speed, 0.14, 0xffbc39)
+        continue
+      }
       spark(s.x, s.y, s.enemy ? 0.23 : 0.14, s.enemy ? 0xff3521 : 0xfff783)
       spark(s.x - s.vx * 0.012, s.y - s.vy * 0.012, 0.09, 0xff8722)
     }

@@ -3,8 +3,8 @@ import type { Flight } from './game'
 
 export const islanders = [50, 50.68, 51.36]
 export type RescueCue = 'board' | 'exit' | 'safe'
-export type Cue = RescueCue | 'alert' | 'gun' | 'cannon' | 'hit' | 'explosion'
-type Shot = { x: number; y: number; vx: number; vy: number; enemy: boolean }
+export type Cue = RescueCue | 'release' | 'alert' | 'gun' | 'cannon' | 'hit' | 'explosion'
+type Shot = { x: number; y: number; vx: number; vy: number; enemy: boolean; bomb?: boolean }
 type Burst = { x: number; y: number; life: number }
 
 export function arsenal(cave = false) {
@@ -22,6 +22,7 @@ export function arsenal(cave = false) {
     cues: [] as Cue[],
     shots: [] as Shot[],
     bursts: [] as Burst[],
+    bombDelay: 0,
     cooldown: 0,
     armor: 3,
     flash: 0,
@@ -63,17 +64,26 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     return b.life > 0
   })
   f.cooldown = Math.max(0, f.cooldown - dt)
-  if ((forward || down) && !f.cooldown) {
-    const vertical = down
+  if (forward && !f.cooldown) {
+    const c = Math.cos(f.bank),
+      s = Math.sin(f.bank)
+    const dx = c * f.heading,
+      dy = s * f.heading
     shots.push({
-      x: f.x + (vertical ? 0 : 1.6 * f.heading),
-      y: f.y + (vertical ? 0.3 : 1),
-      vx: vertical ? 0 : 32 * f.heading,
-      vy: vertical ? -32 : 0,
+      x: f.x - s + 1.6 * dx,
+      y: f.y + c + 1.6 * dy,
+      vx: 32 * dx,
+      vy: 32 * dy,
       enemy: false,
     })
     f.cues.push('gun')
     f.cooldown = 0.14
+  }
+  f.bombDelay = Math.max(0, f.bombDelay - dt)
+  if (down && !f.bombDelay && f.y > 0) {
+    shots.push({ x: f.x, y: f.y + 0.2, vx: f.vx, vy: f.vy, enemy: false, bomb: true })
+    f.cues.push('release')
+    f.bombDelay = 0.8
   }
   for (const tank of tanks) {
     if (!tank.alive) continue
@@ -102,6 +112,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
   f.shots = shots.filter(s => {
     const oldX = s.x,
       oldY = s.y
+    if (s.bomb) return flyBomb(f, s, dt)
     s.x += s.vx * dt
     s.y += s.vy * dt
     if (f.cave && rock(s.x, s.y)) return false
@@ -151,4 +162,32 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
   else if (jet.active && Math.abs(jet.x - f.x) < 2.8 && Math.abs(jet.y - f.y - 1) < 1.4) {
     f.end = 'Midair collision'
   }
+}
+
+const gravity = 18,
+  blastRadius = 2.4
+
+function flyBomb(f: Flight, b: Shot, dt: number) {
+  // Integrate constant acceleration without coupling to later flight inputs.
+  b.x += b.vx * dt
+  b.y += b.vy * dt - 0.5 * gravity * dt * dt
+  b.vy -= gravity * dt
+  const { x, y } = b
+  const jet = f.jet
+  const contact = f.tanks.some(t => t.alive && Math.abs(t.x - x) < 1.45 && y <= 1.55)
+  const airHit = jet.active && Math.abs(jet.x - x) < 2.1 && Math.abs(jet.y - y) < 0.65
+  if (y > 0 && !contact && !airHit && !(f.cave && rock(x, y))) return true
+
+  const near = (px: number, py: number) => Math.hypot(x - px, y - py) <= blastRadius
+  for (const t of f.tanks) if (near(t.x, 0.8)) t.alive = false
+  if (jet.active && near(jet.x, jet.y)) {
+    jet.active = false
+    jet.destroyed = true
+  }
+  if (f.casualty < 0) {
+    f.casualty = f.people.findIndex((person, i) => i >= f.exited + f.aboard && near(person.x, 0.6))
+  }
+  f.bursts.push({ x, y, life: 0.55 })
+  f.cues.push('explosion')
+  return false
 }

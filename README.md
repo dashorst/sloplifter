@@ -27,6 +27,8 @@ controls to slow down and hover. Tap down over the yellow pad to land gently.
 The starter helicopter seats two. Fly over the lighthouse to the city dock to drop off passengers,
 then fly back for the third tourist. The tide reaches the beach after 120 seconds for every helicopter. P pauses, R restarts and M toggles sound.
 
+Each mission pays only the increase over your best previous reward. Repairs still apply on every flight.
+
 Run `npm test` for the flight simulation. Build with `npm run build` and serve
 `dist/` over HTTP with `npm run preview`. With preview running on port 4173,
 run `npx playwright install chromium webkit` and `node smoke.mjs` to check

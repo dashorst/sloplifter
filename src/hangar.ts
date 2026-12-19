@@ -1,4 +1,13 @@
-import { equipment, loadout, persist, equip, restore, slotOf } from './upgrades'
+import {
+  equipment,
+  loadout,
+  persist,
+  equip,
+  restore,
+  slotOf,
+  settleReward,
+  type MissionId,
+} from './upgrades'
 
 export function hangar(onChange: () => void) {
   const profile = restore()
@@ -157,6 +166,11 @@ export function hangar(onChange: () => void) {
   return {
     dialog,
     specs: () => loadout(profile.active),
+    award(mission: MissionId, result: number) {
+      const earned = settleReward(profile, mission, result)
+      if (earned) save()
+      return earned
+    },
     adjustCredits(amount: number) {
       if (!amount) return
       profile.credits += amount

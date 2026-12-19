@@ -107,8 +107,14 @@ export const equipment = [
 type Upgrade = (typeof equipment)[number]['id']
 const byId = new Map<Upgrade, Part>(equipment.map(item => [item.id, item]))
 if (byId.size !== equipment.length) throw Error('Duplicate upgrade ID')
-export type Profile = { credits: number; owned: Upgrade[]; active: Upgrade[] }
-export const fresh = (): Profile => ({ credits: 0, owned: [], active: [] })
+export type MissionId = 'rising-tide' | 'high-pass'
+export type Profile = {
+  paid: Partial<Record<MissionId, number>>
+  credits: number
+  owned: Upgrade[]
+  active: Upgrade[]
+}
+export const fresh = (): Profile => ({ paid: {}, credits: 0, owned: [], active: [] })
 function thresholds(tenths: number) {
   return { safe: tenths / 100, orange: tenths / 50 }
 }
@@ -162,6 +168,15 @@ export function reward(delivered: number, complete: boolean, losses = 0) {
   if (losses > 0) return 25 * delivered
   return 100 * delivered + (complete ? 100 : 0)
 }
+export function settleReward(profile: Profile, mission: MissionId, result: number) {
+  const previous = profile.paid[mission] ?? 0
+  const earned = Math.max(0, result - previous)
+  if (earned) {
+    profile.credits += earned
+    profile.paid[mission] = result
+  }
+  return earned
+}
 export function repairCost(before: number, after: number) {
   return Math.max(0, before - after) * 100
 }
@@ -187,7 +202,12 @@ export function restore(): Profile {
       if (slot) slots.add(slot)
       return true
     })
-    return { credits: p.credits, owned, active }
+    const paid: Profile['paid'] = {}
+    for (const id of ['rising-tide', 'high-pass'] as const) {
+      const amount = p.paid?.[id]
+      if (Number.isSafeInteger(amount) && amount > 0) paid[id] = amount
+    }
+    return { credits: p.credits, owned, active, paid }
   } catch {
     return fresh()
   }

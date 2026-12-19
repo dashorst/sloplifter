@@ -149,8 +149,13 @@ function change(next: string) {
     message.hidden = !f.end
     if (f.end) {
       const losses = f.total - f.people.length
-      const earned = reward(f.saved, f.end === 'Mission complete', losses)
-      shop.adjustCredits(earned)
+      const result = reward(f.saved, f.end === 'Mission complete', losses)
+      const earned = shop.award(f.cave ? 'high-pass' : 'rising-tide', result)
+      const payout =
+        '+' +
+        earned +
+        ' credits' +
+        (earned < result ? ' · ' + (result - earned) + ' already paid' : '')
       const repairs = repairCost(f.specs.maxHealth, f.armor)
       const part = f.end.split(' · ')[1]
       const summary =
@@ -161,11 +166,7 @@ function change(next: string) {
         ' rescued' +
         (losses ? ' · ' + losses + ' lost' : '')
       message.textContent =
-        summary +
-        '   /   +' +
-        earned +
-        ' credits' +
-        (repairs ? ' · Repairs −' + repairs + ' cr' : '')
+        summary + '   /   ' + payout + (repairs ? ' · Repairs −' + repairs + ' cr' : '')
     }
     const actions = missionActions(f.cave, f.end)
     el('start').textContent = actions.primary.label

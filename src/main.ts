@@ -400,7 +400,9 @@ window.onkeydown = e => {
   }
   if (mode.kind === 'title' || mode.kind === 'crash' || mode.kind === 'over') return
   const { run } = mode
-  if (mode.kind === 'briefing' && [' ', 'escape'].includes(k)) {
+  const focused = document.activeElement
+  const otherButton = focused instanceof HTMLButtonElement && focused !== el('start')
+  if (mode.kind === 'briefing' && shortcut && (k === 'escape' || (k === ' ' && !otherButton))) {
     e.preventDefault()
     change({ kind: 'fly', run })
     return
@@ -411,7 +413,9 @@ window.onkeydown = e => {
   else if (shortcut && k === 'r') retry(run)
   else if (mode.kind === 'fly') keys.add(k)
 }
-window.onkeyup = e => keys.delete(key(e))
+window.onkeyup = e => {
+  keys.delete(key(e))
+}
 document.querySelectorAll<HTMLButtonElement>('[data-key]').forEach(b => {
   b.onpointerdown = e => {
     b.setPointerCapture(e.pointerId)

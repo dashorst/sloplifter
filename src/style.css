@@ -687,7 +687,7 @@ dialog li {
   background: #315567;
 }
 @media (max-height: 520px) {
-  main:has(#missions:not([hidden])) {
+  main:not(.briefing):has(#missions:not([hidden])) {
     top: 18%;
     max-height: 80dvh;
     overflow: auto;

@@ -28,8 +28,8 @@ controls to slow down and hover. Tap down over the yellow pad to land gently.
 P pauses, R restarts and M toggles sound.
 
 A run plays the missions below in order. Completing a mission unlocks the
-next one, and unlocked missions can be replayed from the end screen. Completing
-High Pass wins the campaign.
+next one. Every unlocked mission can be replayed from the briefing and the end
+screen. Completing High Pass wins the campaign.
 
 You start with three helicopters, shown in the header. A crash destroys one.
 A missed deadline, a flooded beach, a sealed cave or losing every civilian

@@ -118,6 +118,13 @@ export function settle(run: Run, o: Outcome): Settlement {
   }
 }
 
+const named = (id: MissionId) => numberOf(id) + ' · ' + missions[id].name
+
+export const others = (run: Run, id: MissionId) =>
+  selectable(run)
+    .filter(other => other !== id)
+    .map(other => ({ id: other, label: named(other) }))
+
 export function actions(run: Run, id: MissionId, end: string) {
   const next = missionIds[missionIds.indexOf(id) + 1]
   const primary =
@@ -128,7 +135,7 @@ export function actions(run: Run, id: MissionId, end: string) {
     .filter(other => other !== primary.id)
     .map(other => ({
       id: other,
-      label: other === id ? 'Replay mission' : numberOf(other) + ' · ' + missions[other].name,
+      label: other === id ? 'Replay mission' : named(other),
     }))
   return { primary, alternatives }
 }

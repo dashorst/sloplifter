@@ -12,6 +12,7 @@ import {
   loadRun,
   loadScores,
   newRun,
+  others,
   outcome,
   repairCost,
   saveRun,
@@ -265,7 +266,10 @@ function screenFor(m: Shown): Screen {
         message: f.mission.story,
         objective: f.mission.objective,
         primary: { label: 'Fly now →', act: () => change({ kind: 'fly', run: m.run }) },
-        choices: [],
+        choices: others(m.run, f.mission.id).map(o => ({
+          label: o.label,
+          act: () => brief(m.run, o.id),
+        })),
       }
     case 'pause':
       return {

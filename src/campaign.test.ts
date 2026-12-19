@@ -5,6 +5,7 @@ import {
   loadRun,
   loadScores,
   newRun,
+  others,
   outcome,
   rank,
   runScore,
@@ -107,6 +108,14 @@ describe('campaign order', () => {
         { id: 'rising-tide', label: 'Replay mission' },
       ],
     })
+  })
+
+  test('the briefing offers every other unlocked mission', () => {
+    expect(others(newRun(today), 'daisy')).toEqual([])
+    expect(others(reached('last-light'), 'rising-tide')).toEqual([
+      { id: 'daisy', label: '01 · Driving Miss Daisy' },
+      { id: 'last-light', label: '03 · Last Light' },
+    ])
   })
 
   test('completing the last mission wins the campaign', () => {

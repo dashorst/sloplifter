@@ -49,8 +49,10 @@ export function step(f: Flight, x: number, y: number, forward = false, down = fa
   f.lossTimer = Math.max(0, f.lossTimer - dt)
   advance(f, x, y, forward, down)
   quake(f, dt)
-  if (f.end && f.end !== collapseFailure && f.end !== 'No survivors' && f.end !== 'Bomb blast')
-    f.cues.push('explosion')
+  if (f.end && f.end !== collapseFailure && f.end !== 'No survivors') {
+    f.armor = 0
+    if (f.end !== 'Bomb blast') f.cues.push('explosion')
+  }
   advanceTide(f)
   if (!f.end && f.saved === f.people.length) f.end = 'Mission complete'
 }

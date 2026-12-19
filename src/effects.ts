@@ -95,7 +95,7 @@ export function damageSmoke(world: T.Scene) {
   let delay = 0,
     index = 0
   return (f: Flight, elapsed: number) => {
-    if (f.armor === f.specs.maxHealth) {
+    if (!f.armor || f.armor === f.specs.maxHealth) {
       if (delay === 0) return
       for (const p of pool) p.mesh.visible = false
       delay = 0
@@ -203,7 +203,7 @@ export function searchlight(world: T.Scene) {
   const lamp = new T.Mesh(new T.SphereGeometry(0.14), new T.MeshBasicMaterial({ color: 0xfff9bb }))
   world.add(beam, lamp)
   return (f: Flight) => {
-    lamp.visible = beam.visible = f.specs.light
+    lamp.visible = beam.visible = f.specs.light && f.armor > 0
     lamp.position.set(f.x + 1.5 * f.facing, f.y + 0.7, 1.4)
     beam.position.copy(lamp.position)
     beam.scale.x = f.facing

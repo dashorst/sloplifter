@@ -1,10 +1,11 @@
+import { wreckage } from './wreck'
 import { intensity } from './quake'
 import { cavePickup } from './cave'
 import { instruments } from './instruments'
 import { allPickedUp } from './rescue'
 import { hangar } from './hangar'
 import { reward } from './upgrades'
-import { rescueSeconds, floodFailure, baseHeight, seaLevel } from './tide'
+import { rescueSeconds, baseHeight, seaLevel } from './tide'
 import { briefing, missionActions } from './missions'
 import { grotto, rockfalls } from './grotto'
 import { islanders } from './combat'
@@ -49,6 +50,7 @@ world.add(cave, shelter, lookout)
 const buoys = [buoy(), buoy(), buoy()]
 world.add(...buoys)
 const people = islanders.map(() => person())
+const wreck = wreckage(world, heli)
 world.add(heli.body, base, house, ...people.map(p => p.body))
 let f = initial(),
   mode = 'intro',
@@ -104,17 +106,19 @@ function change(next: string) {
   volume()
   const flying = mode === 'fly'
   el('instruments').hidden = !flying
-  panel.hidden = flying
+  canvas.dataset.mode = next
+  panel.hidden = flying || next === 'crash'
   document.querySelector('footer')!.hidden = next !== 'pause'
   const briefingOpen = next === 'briefing'
   panel.classList.toggle('briefing', briefingOpen)
-  el('hangar').hidden = flying || next === 'pause'
+  el('hangar').hidden = flying || next === 'pause' || next === 'crash'
   el('health').hidden = el('counts').hidden = briefingOpen || next === 'end'
   el('objective').hidden = !briefingOpen
   el('tide').hidden = !flying || (f.cave ? f.sealed : allPickedUp(f))
   el('caves').hidden = next === 'pause' || briefingOpen
   document.querySelector('small')!.textContent = f.cave ? '02 / HIGH PASS' : '01 / RISING TIDE'
   el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
+  if (next === 'crash') return
   if (!flying) {
     panel.classList.add('overlay')
     message.hidden = false
@@ -189,6 +193,7 @@ window.onkeydown = e => {
     el('sound').click()
     return
   }
+  if (mode === 'crash') return
   if (mode === 'briefing' && [' ', 'escape'].includes(k)) {
     e.preventDefault()
     start()
@@ -233,7 +238,7 @@ function frame(now: number) {
         for (const cue of f.cues) sound.play(cue, cue === 'rumble' ? intensity(f.ticksLeft) : 0)
       remaining -= dt
       if (f.end) {
-        change('end')
+        change(f.armor === 0 ? 'crash' : 'end')
         break
       }
     }
@@ -267,10 +272,7 @@ function frame(now: number) {
     else if (f.flash) guide.textContent = 'HIT  /  HEALTH ' + f.armor
     else if (f.jet.active && f.jet.x < f.x) guide.textContent = '← JET'
     else if (f.tanks.some(t => t.alive && t.charge >= 0.7)) guide.textContent = '⚠ TANK LOCK'
-    const health =
-      f.end && f.end !== floodFailure && f.end !== 'Mission complete' && f.end !== 'No survivors'
-        ? 0
-        : f.armor
+    const health = f.armor
     if (
       el('health').getAttribute('aria-valuenow') !== String(health) ||
       el('health').getAttribute('aria-valuemax') !== String(f.specs.maxHealth)
@@ -300,7 +302,8 @@ function frame(now: number) {
     0,
   )
   heli.body.rotation.set(0, intro ? -0.42 : yaw(f.facing), intro ? -0.065 : f.bank, 'ZXY')
-  heli.body.visible = !f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end
+  heli.body.visible = f.armor > 0 && (!f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end)
+  if (wreck(f, elapsed) && mode === 'crash') change('end')
   beam(f)
   smoke(f, mode === 'fly' ? elapsed : 0)
   drawRocks(f)

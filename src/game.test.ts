@@ -130,7 +130,7 @@ test('an altitude change avoids a return attack', () => {
     for (let i = 0; i < 250; i++) step(f, 0, climb)
     expect(f.jet.fired).toBe(true)
     expect(f.end).toBe(climb ? '' : 'Midair collision')
-    expect(f.armor).toBe(climb ? 3 : 2)
+    expect(f.armor).toBe(climb ? 3 : 0)
   }
 })
 test('a forward shot can kill a waiting islander before boarding', () => {

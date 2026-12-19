@@ -38,6 +38,7 @@ export function createSound(ctx: AudioContext) {
 
   // Pitch drop, noise cutoff, decay time and peak gain.
   const voices = {
+    rumble: [80, 32, 260, 1.65, 0.23],
     alert: [520, 1040, 380, 0.55, 0.13],
     release: [820, 190, 630, 0.35, 0.09],
     gun: [460, 95, 4200, 0.12, 0.15],
@@ -77,6 +78,7 @@ export function createSound(ctx: AudioContext) {
     tone.frequency.exponentialRampToValueAtTime(low, now + duration * 0.35)
     tone.connect(env).connect(master)
     const crack = air(env, cutoff)
+    if (cue === 'rumble') crack.playbackRate.value = 0.55
     env.gain.setValueAtTime(0, now)
     env.gain.linearRampToValueAtTime(peak, now + 0.004)
     env.gain.exponentialRampToValueAtTime(0.0001, end)

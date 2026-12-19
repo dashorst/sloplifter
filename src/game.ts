@@ -1,30 +1,42 @@
+import { cavePickup } from './cave'
+import { collapseFailure, collapseSeconds, hazards, quake } from './quake'
 import { loseCivilian } from './rescue'
 import { loadout } from './upgrades'
 import { advanceTide, tideTicks, baseHeight, surface } from './tide'
 import { arsenal, combat, islanders } from './combat'
-import { pads, collision } from './obstacles'
-export const initial = (cave = false, specs = loadout()) => ({
-  cave,
-  specs,
-  ticksLeft: tideTicks,
-  ...arsenal(),
-  armor: specs.maxHealth,
-  people: islanders.map(x => ({ x, origin: x, stride: 0, walking: false, safe: false })),
-  cyclic: 0,
-  collective: 0,
-  heading: 1,
-  facing: 1,
-  bank: 0,
-  x: 0,
-  y: baseHeight(cave),
-  vx: 0,
-  vy: 0,
-  aboard: 0,
-  exited: 0,
-  saved: 0,
-  timer: 0,
-  end: '',
-})
+import { collision } from './obstacles'
+export function initial(cave = false, specs = loadout()) {
+  const pickup = cave ? cavePickup : 48
+  const people = islanders.map(start => {
+    const origin = start + (pickup - 48)
+    return { x: origin, origin, stride: 0, walking: false, safe: false }
+  })
+  return {
+    cave,
+    specs,
+    pickup,
+    people,
+    rocks: cave ? hazards() : [],
+    sealed: false,
+    ticksLeft: cave ? collapseSeconds * 60 : tideTicks,
+    ...arsenal(),
+    armor: specs.maxHealth,
+    cyclic: 0,
+    collective: 0,
+    heading: 1,
+    facing: 1,
+    bank: 0,
+    x: 0,
+    y: baseHeight(cave),
+    vx: 0,
+    vy: 0,
+    aboard: 0,
+    exited: 0,
+    saved: 0,
+    timer: 0,
+    end: '',
+  }
+}
 export type Flight = ReturnType<typeof initial>
 export const landingLimits = { drift: 0.3, descent: 0.5 }
 export const dt = 1 / 60
@@ -33,7 +45,9 @@ export function step(f: Flight, x: number, y: number, forward = false, down = fa
   if (f.end) return
   f.lossTimer = Math.max(0, f.lossTimer - dt)
   advance(f, x, y, forward, down)
-  if (f.end && f.end !== 'No survivors' && f.end !== 'Bomb blast') f.cues.push('explosion')
+  quake(f, dt)
+  if (f.end && f.end !== collapseFailure && f.end !== 'No survivors' && f.end !== 'Bomb blast')
+    f.cues.push('explosion')
   advanceTide(f)
   if (!f.end && f.saved === f.people.length) f.end = 'Mission complete'
 }
@@ -55,7 +69,7 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   const pitch = grounded ? 0 : (-0.04 * f.vx) / speed - 0.15 * f.cyclic
   f.bank += (pitch - f.bank) * 0.05 * response
   f.vy += (6 * f.collective - f.vy) * 0.026 * response
-  f.x = Math.max(-11, Math.min(61, f.x + f.vx * dt))
+  f.x = Math.max(-11, Math.min(f.pickup + 13, f.x + f.vx * dt))
   f.y = Math.min(14, f.y + f.vy * dt)
   if (f.y === 14) f.vy = 0
   combat(f, forward, down, dt)
@@ -69,7 +83,7 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
     f.end = impact
     return
   }
-  const pad = pads.findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
+  const pad = [0, f.pickup].findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
   const ground = surface(f, f.x)
   if (f.y <= ground && pad >= 0) {
     const { drift: maxDrift, descent: maxDescent } = landingLimits

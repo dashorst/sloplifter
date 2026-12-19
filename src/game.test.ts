@@ -192,11 +192,11 @@ test('alpine cave rescue clears the low arch and high ridge in both directions',
   for (const dir of [1, -1]) {
     const rise = dir === 1 ? 40 : 85
     fly(rise, 0, 1)
-    fly(225, dir)
+    fly(dir === 1 ? 225 : 609, dir)
     fly(47, -dir)
     fly(100)
     fly(45, 0, dir)
-    fly(225, dir)
+    fly(dir === 1 ? 609 : 225, dir)
     fly(47, -dir)
     fly(100)
     fly(dir === 1 ? 111 : 64, 0, -1)
@@ -227,7 +227,7 @@ test('mountain approach has open sky above the sloping entrance', () => {
   expect(rock(16, 5)).toBeUndefined()
 })
 test.each([false, true])('each passenger triggers one cue per stage, cave=%s', cave => {
-  const f = { ...initial(cave, loadout(['seats'])), x: 48, y: 0 }
+  const f = { ...initial(cave, loadout(['seats'])), x: cave ? 96 : 48, y: 0 }
   const cues: string[] = []
   function wait(ticks: number) {
     for (let i = 0; i < ticks; i++) {
@@ -347,7 +347,7 @@ test.each([
 })
 test.each([false, true])('touchdown on a civilian is fatal in either direction, cave=%s', cave => {
   for (const heading of [-1, 1]) {
-    const f = { ...initial(cave), x: 50, y: 0.004, vy: -0.4, heading, facing: heading }
+    const f = { ...initial(cave), x: cave ? 98 : 50, y: 0.004, vy: -0.4, heading, facing: heading }
     step(f, 0, 0)
     expect(f.end).toBe('')
     expect(f.people).toHaveLength(2)
@@ -395,7 +395,7 @@ test('a short reversal still carries momentum from the previous command', () => 
 })
 test('both missions reject a 6 m/s descent even with level skids', () => {
   for (const cave of [false, true]) {
-    const f = { ...initial(cave), x: 48, y: 0.005, vy: -0.6 }
+    const f = { ...initial(cave), x: cave ? 96 : 48, y: 0.005, vy: -0.6 }
     step(f, 0, 0)
     expect(f.end).toBe('Hard landing')
   }

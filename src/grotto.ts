@@ -1,3 +1,5 @@
+import type { Flight } from './game'
+import { entrance, hazards } from './quake'
 import * as T from 'three'
 import { passage, ridge } from './cave'
 
@@ -18,14 +20,14 @@ export function grotto() {
       [22, 14],
       [26, 14],
       [30, 24],
-      [100, 24],
-      [100, -8],
+      [110, 24],
+      [110, -8],
       [14, -8],
     ],
     0x183e53,
     -8,
   )
-  for (let i = 0; i < 27; i++) {
+  for (let i = 0; i < 57; i++) {
     const x = 17 + i * 1.6
     const height = 3 + Math.sin(i * 3) * 2
     slab(
@@ -65,8 +67,8 @@ export function grotto() {
   for (const edge of [1, 2]) {
     const sign = edge === 1 ? -1 : 1
     const line = passage.filter(p => edge === 1 || p[0] >= 15).map(p => [p[0], p[edge]])
-    if (edge === 1) slab([...line, [59, -9], [5, -9]], 0x0b1a2e, -2)
-    else slab([...line, [59, 26], ...ridge.slice(1).reverse()], 0x14283c, -2)
+    if (edge === 1) slab([...line, [107, -9], [5, -9]], 0x0b1a2e, -2)
+    else slab([...line, [107, 26], ...ridge.slice(1).reverse()], 0x14283c, -2)
     for (let i = 1; i < line.length; i++) {
       const [x, y] = line[i - 1],
         [u, v] = line[i]
@@ -148,13 +150,57 @@ export function grotto() {
   )
   slab(
     [
-      [59, -9],
-      [59, 25],
-      [100, 25],
-      [100, -9],
+      [107, -9],
+      [107, 25],
+      [160, 25],
+      [160, -9],
     ],
     0x0b1a2e,
     -1,
   )
   return group
+}
+
+export function rockfalls(world: T.Scene) {
+  const rubble = new T.Group()
+  world.add(rubble)
+  const stone = new T.DodecahedronGeometry(1)
+  const basalt = new T.MeshStandardMaterial({ color: 0x64778b, flatShading: true })
+  for (let i = 0; i < 18; i++) {
+    const block = new T.Mesh(stone, basalt)
+    block.position.set(entrance + (i % 3) * 0.65, 2.1 + Math.floor(i / 3) * 1.3, 1)
+    block.rotation.z = i * 2.7
+    block.scale.set(0.9, 1.3, 0.85)
+    rubble.add(block)
+  }
+  const warning = new T.MeshBasicMaterial({ color: 0xffae47, transparent: true })
+  const zones = hazards().map(({ x, roof, floor }) => {
+    const group = new T.Group()
+    const boulder = new T.Mesh(stone, basalt)
+    boulder.scale.setScalar(0.52)
+    const markers = new T.Group()
+    for (let i = 0; i < 9; i++) {
+      const shard = new T.Mesh(stone, warning)
+      shard.scale.set(0.075, 0.16, 0.075)
+      shard.position.y = floor + ((roof - floor) * (i + 1)) / 10
+      markers.add(shard)
+    }
+    group.position.set(x, 0, 1.4)
+    group.add(boulder, markers)
+    world.add(group)
+    return { group, boulder, markers }
+  })
+  return (f: Flight) => {
+    rubble.visible = f.sealed
+    zones.forEach(({ group, boulder, markers }, i) => {
+      const b = f.rocks[i]
+      group.visible = !!b && !f.sealed && (b.warning > 0 || b.falling)
+      if (!group.visible) return
+      markers.visible = b.warning > 0
+      if (b.warning) warning.opacity = 0.65 + 0.35 * Math.sin(b.warning * 0.4)
+      boulder.position.y = b.y
+      boulder.rotation.z = b.y * 1.7
+      boulder.position.x = b.warning ? 0.09 * Math.sin(b.warning) : 0
+    })
+  }
 }

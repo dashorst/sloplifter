@@ -5,7 +5,8 @@ import type { Flight } from './game'
 
 export const islanders = [50, 50.68, 51.36]
 export type RescueCue = 'board' | 'exit' | 'safe'
-export type Cue = RescueCue | 'release' | 'alert' | 'gun' | 'cannon' | 'hit' | 'explosion'
+export type Cue =
+  RescueCue | 'rumble' | 'release' | 'alert' | 'gun' | 'cannon' | 'hit' | 'explosion'
 type Shot = { x: number; y: number; vx: number; vy: number; enemy: boolean; bomb?: boolean }
 type Burst = { x: number; y: number; life: number }
 
@@ -160,7 +161,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
         return false
       }
     }
-    return s.y >= surface(f, s.x) && s.y < 18 && s.x > -6 && s.x < 54
+    return s.y >= surface(f, s.x) && s.y < 18 && s.x > -6 && s.x < f.pickup + 6
   })
   if (jet.active && Math.abs(jet.x - f.x) < 2.8 && Math.abs(jet.y - f.y - 1) < 1.4) {
     f.end = 'Midair collision'

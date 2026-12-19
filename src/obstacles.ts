@@ -40,6 +40,7 @@ export function collision(f: Flight) {
     const px = f.x + c * x - s * y,
       py = f.y + s * x + c * y
     if (!f.cave && px <= 5 && f.x > 5 && py < 3) return 'Cliff · ' + part
+    if (f.sealed && px >= 15) return 'Rock wall · ' + part
     const hit =
       f.cave && px > 0 ? rock(px, py) : obstacle(px, px <= 5 ? py - baseHeight(f.cave) : py)
     if (hit) return (f.cave && hit === 'Lighthouse' ? 'Lookout' : hit) + ' · ' + part

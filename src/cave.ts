@@ -1,3 +1,4 @@
+export const cavePickup = 96
 // Each station describes horizontal position, floor and roof in world units.
 export const passage = [
   [5, 0, 18],
@@ -10,11 +11,19 @@ export const passage = [
   [31, 6.3, 15],
   [34, 6.5, 14],
   [38, 3, 15],
-  [41, -0.8, 12],
-  [48, -1, 13],
-  [52, -1, 13],
-  [56, 1, 7],
-  [59, 4, 4],
+  [44, 4, 15],
+  [50, 5.8, 13],
+  [56, 2, 12.8],
+  [62, 3.8, 16],
+  [68, 6.1, 14.5],
+  [75, 3, 13],
+  [81, 5.7, 15],
+  [86, 3, 14],
+  [89, -0.8, 13],
+  [cavePickup, -1, 13],
+  [100, -1, 13],
+  [104, 1, 7],
+  [107, 4, 4],
 ]
 export const ridge = [
   [15, 8.5],

@@ -1,10 +1,11 @@
+import { cavePickup } from './cave'
 import { instruments } from './instruments'
 import { allPickedUp } from './rescue'
 import { hangar } from './hangar'
 import { reward } from './upgrades'
 import { rescueSeconds, floodFailure, baseHeight, seaLevel } from './tide'
 import { briefing, missionActions } from './missions'
-import { grotto } from './grotto'
+import { grotto, rockfalls } from './grotto'
 import { islanders } from './combat'
 import { createSound } from './audio'
 import { yaw, pads } from './obstacles'
@@ -27,6 +28,7 @@ if (!canvas.getContext('webgl2', { alpha: true, antialias: true })) {
 const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
 const world = new T.Scene(),
   camera = new T.OrthographicCamera()
+const drawRocks = rockfalls(world)
 const drawBattle = battlefield(world)
 const beam = searchlight(world)
 const smoke = damageSmoke(world)
@@ -41,7 +43,7 @@ house.position.x = pads[1]
 const lookout = island(true, false, true),
   cave = grotto(),
   shelter = island(false, true)
-shelter.position.x = pads[1]
+shelter.position.x = cavePickup
 world.add(cave, shelter, lookout)
 const buoys = [buoy(), buoy(), buoy()]
 world.add(...buoys)
@@ -108,7 +110,7 @@ function change(next: string) {
   el('hangar').hidden = flying || next === 'pause'
   el('health').hidden = el('counts').hidden = briefingOpen || next === 'end'
   el('objective').hidden = !briefingOpen
-  el('tide').hidden = !flying || f.cave || allPickedUp(f)
+  el('tide').hidden = !flying || (f.cave ? f.sealed : allPickedUp(f))
   el('caves').hidden = next === 'pause' || briefingOpen
   document.querySelector('small')!.textContent = f.cave ? '02 / HIGH PASS' : '01 / RISING TIDE'
   el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
@@ -237,12 +239,15 @@ function frame(now: number) {
     updateDials(f)
     sound?.fly(f.vx, f.vy)
     const seconds = Math.ceil(f.ticksLeft / 60)
-    el('tide').hidden = mode !== 'fly' || f.cave || allPickedUp(f)
+    el('tide').hidden = mode !== 'fly' || (f.cave ? f.sealed : allPickedUp(f))
     el('tide').textContent =
-      'RISING TIDE  ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+      (f.cave ? 'COLLAPSE  ' : 'RISING TIDE  ') +
+      Math.floor(seconds / 60) +
+      ':' +
+      String(seconds % 60).padStart(2, '0')
     el('tide').classList.toggle('urgent', seconds <= 10)
     const home = baseHeight(f.cave)
-    const target = f.aboard === f.specs.capacity || allPickedUp(f) ? 0 : 48,
+    const target = f.aboard === f.specs.capacity || allPickedUp(f) ? 0 : f.pickup,
       delta = target - f.x
     const destination = f.cave ? 'CAVE → ' : 'BEACH → '
     const altitude = f.y - (target ? 0 : home)
@@ -258,6 +263,7 @@ function frame(now: number) {
     else if (f.blastWarning)
       guide.textContent = f.flash ? 'BLAST HIT  /  HEALTH ' + f.armor : 'BLAST WAVE'
     else if (f.flash) guide.textContent = 'HIT  /  HEALTH ' + f.armor
+    else if (f.rocks.some(b => b.warning || b.falling)) guide.textContent = '⚠ ROCKFALL'
     else if (f.jet.active && f.jet.x < f.x) guide.textContent = '← JET'
     else if (f.tanks.some(t => t.alive && t.charge >= 0.7)) guide.textContent = '⚠ TANK LOCK'
     const health =
@@ -296,6 +302,7 @@ function frame(now: number) {
   heli.body.visible = !f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end
   beam(f)
   smoke(f, mode === 'fly' ? elapsed : 0)
+  drawRocks(f)
   drawBattle(f, !intro)
   const level = seaLevel(f.ticksLeft)
   drawSurf(!intro && !f.cave, level, spin / 23)
@@ -326,6 +333,11 @@ function frame(now: number) {
     6 + Math.max(0, f.y - 8) * 0.29,
     50,
   )
+  const tremor = f.rocks.find(b => b.warning)
+  if (tremor) {
+    camera.position.x += 0.06 * Math.sin(tremor.warning * 1.7)
+    camera.position.y += 0.045 * Math.sin(tremor.warning * 2.1)
+  }
   renderer.render(world, camera)
   requestAnimationFrame(frame)
 }

@@ -1,3 +1,4 @@
+import { collapseSeconds } from './quake'
 export function missionActions(cave: boolean, end: string) {
   const other = cave ? '01 · Rising Tide' : '02 · High Pass'
   if (end === 'Mission complete') {
@@ -16,8 +17,11 @@ export function briefing(cave: boolean, seconds: number) {
   return cave
     ? {
         name: 'High Pass',
-        story: 'Three hikers are stranded in a cave beyond High Pass.',
-        objective: 'Return all three to the lookout.',
+        story:
+          'Three hikers are trapped deep in the mountain. Tremors are shaking rocks loose. The entrance will collapse in ' +
+          collapseSeconds / 60 +
+          ' minutes.',
+        objective: 'Get all three out before the collapse and return them to the lookout.',
       }
     : {
         name: 'Rising Tide',

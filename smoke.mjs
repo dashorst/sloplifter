@@ -1,5 +1,34 @@
+import { existsSync } from 'node:fs'
 import { chromium, webkit } from 'playwright'
-for (const engine of [webkit, chromium]) {
+const shots = process.env.SMOKE_SHOTS ?? '/tmp/'
+const engines = existsSync(webkit.executablePath()) ? [webkit, chromium] : [chromium]
+const runKey = 'sloplifter.run.v1'
+// Opens every mission up to the given one in the saved run, then reloads to the title.
+async function unlock(page, mission) {
+  await page.evaluate(
+    ([key, furthest]) =>
+      localStorage.setItem(
+        key,
+        JSON.stringify({ ...JSON.parse(localStorage.getItem(key)), furthest }),
+      ),
+    [runKey, mission],
+  )
+  await page.reload()
+  await page.getByRole('button', { name: 'Continue →' }).click()
+}
+// Lifts off from the city quay and dives into the seawall.
+async function ditch(page) {
+  await page.keyboard.down('w')
+  await page.waitForTimeout(400)
+  await page.keyboard.up('w')
+  await page.keyboard.down('d')
+  await page.waitForTimeout(1500)
+  await page.keyboard.down('s')
+  await page.locator('#scene[data-mode="crash"]').waitFor({ timeout: 15000 })
+  await page.keyboard.up('d')
+  await page.keyboard.up('s')
+}
+for (const engine of engines) {
   const browser = await engine.launch({
     executablePath: engine === chromium ? process.env.CHROMIUM_PATH : undefined,
   })
@@ -25,9 +54,10 @@ for (const engine of [webkit, chromium]) {
     })
     await page.goto('http://localhost:4173')
     await page.waitForTimeout(3200)
-    await page.screenshot({ path: '/tmp/' + engine.name() + '.png' })
+    await page.screenshot({ path: shots + engine.name() + '.png' })
     await page.getByText('Sound on').waitFor({ timeout: 3000 })
-    await page.click('#start', { timeout: 3000 })
+    if (await page.isVisible('#hangar')) throw Error('Hangar open without a run')
+    await page.getByRole('button', { name: 'New game →' }).click({ timeout: 3000 })
     await page.getByRole('heading', { name: 'Driving Miss Daisy' }).waitFor({ timeout: 2000 })
     await page.keyboard.press('Space')
     await page.getByText(/DAISY → 480/).waitFor({ timeout: 3000 })
@@ -35,9 +65,11 @@ for (const engine of [webkit, chromium]) {
       .locator('#tide')
       .filter({ hasText: /17:28:/ })
       .waitFor({ timeout: 2000 })
-    await page.screenshot({ path: '/tmp/' + engine.name() + 'daisy.png' })
+    await page.screenshot({ path: shots + engine.name() + 'daisy.png' })
     await page.reload()
-    await page.getByRole('button', { name: '02 · Rising Tide' }).click()
+    await page.getByRole('button', { name: 'Continue →' }).click()
+    await page.getByRole('heading', { name: 'Driving Miss Daisy' }).waitFor({ timeout: 2000 })
+    await unlock(page, 'rising-tide')
     await page.getByText(/Three tourists/).waitFor({ timeout: 2000 })
     if (await page.isVisible('#tide')) throw Error('Countdown during briefing')
     await page.keyboard.press('Space')
@@ -56,7 +88,7 @@ for (const engine of [webkit, chromium]) {
     await page.keyboard.up('f')
     await page.locator('#health[aria-valuenow="2"]').waitFor({ timeout: 2000 })
     await page.waitForTimeout(700)
-    await page.screenshot({ path: '/tmp/' + engine.name() + 'damage.png' })
+    await page.screenshot({ path: shots + engine.name() + 'damage.png' })
     await page.keyboard.press('r')
     await page.keyboard.down('w')
     await page.waitForTimeout(1800)
@@ -73,12 +105,12 @@ for (const engine of [webkit, chromium]) {
     await page.keyboard.up('Space')
     await page.keyboard.up('d')
     await page.keyboard.down('f')
-    await page.screenshot({ path: '/tmp/' + engine.name() + 'combat.png' })
+    await page.screenshot({ path: shots + engine.name() + 'combat.png' })
     await page.waitForTimeout(900)
     await page.keyboard.up('f')
     console.log(engine.name(), await page.innerText('#guide'))
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.screenshot({ path: '/tmp/' + engine.name() + 'fly.png' })
+    await page.screenshot({ path: shots + engine.name() + 'fly.png' })
     await page.keyboard.down('s')
     await page.locator('.dial.unsafe').filter({ hasText: 'DESCENT' }).waitFor({ timeout: 2000 })
     await page.keyboard.up('s')
@@ -93,23 +125,24 @@ for (const engine of [webkit, chromium]) {
     await page.keyboard.down('d')
     await page.locator('#scene[data-mode="crash"]').waitFor({ timeout: 5000 })
     await page.waitForTimeout(420)
-    await page.screenshot({ path: '/tmp/' + engine.name() + 'wreck.png' })
+    await page.screenshot({ path: shots + engine.name() + 'wreck.png' })
     await page.getByRole('heading', { name: 'Lighthouse' }).waitFor({ timeout: 6000 })
     await page.keyboard.up('d')
+    await page.getByText('HELICOPTERS 2/3').waitFor({ timeout: 2000 })
+    await page.getByRole('button', { name: '01 · Driving Miss Daisy' }).waitFor({ timeout: 2000 })
+    if (await page.isVisible('text=03 · Last Light')) throw Error('Locked mission offered')
     await page.setViewportSize({ width: 980, height: 600 })
-    await page.getByRole('button', { name: '03 · Last Light' }).click()
+    await unlock(page, 'last-light')
     await page.getByText(/A deep chasm/).waitFor({ timeout: 2000 })
     await page.click('#start')
     await page.getByText(/CAVE → 600/).waitFor({ timeout: 3000 })
     await page.locator('#tide').filter({ hasText: 'DUSK' }).waitFor({ timeout: 2000 })
-    await page.reload()
-    await page.getByRole('button', { name: '04 · Below the Rim' }).click()
+    await unlock(page, 'below-the-rim')
     await page.getByText(/Two more tourists/).waitFor({ timeout: 2000 })
     await page.click('#start')
     await page.getByText(/SHAFT → 400/).waitFor({ timeout: 3000 })
     if (await page.isVisible('#tide')) throw Error('Unexpected night countdown')
-    await page.reload()
-    await page.getByRole('button', { name: '05 · High Pass' }).click()
+    await unlock(page, 'high-pass')
     await page
       .getByText('Get all three out before the collapse and return them to the lookout.', {
         exact: true,
@@ -119,7 +152,7 @@ for (const engine of [webkit, chromium]) {
     await page.click('#start')
     await page.getByText(/CAVE → 960/).waitFor({ timeout: 3000 })
     await page.locator('#tide').filter({ hasText: 'COLLAPSE' }).waitFor({ timeout: 2000 })
-    await page.screenshot({ path: '/tmp/' + engine.name() + 'cave.png' })
+    await page.screenshot({ path: shots + engine.name() + 'cave.png' })
     await page.keyboard.down('w')
     await page.waitForTimeout(1500)
     await page.keyboard.down('d')
@@ -139,15 +172,20 @@ for (const engine of [webkit, chromium]) {
       .filter({ hasText: 'OVER BEACH' })
       .waitFor({ timeout: 20000 })
     await page.keyboard.up('d')
-    await page.screenshot({ path: '/tmp/' + engine.name() + 'beach.png' })
-    // This isolated browser context starts with an empty wallet.
-    await page.evaluate(() =>
+    await page.screenshot({ path: shots + engine.name() + 'beach.png' })
+    // A pre-campaign hangar profile becomes the saved run.
+    await page.evaluate(key => {
+      localStorage.removeItem(key)
       localStorage.setItem(
         'sloplifter.hangar.v1',
-        JSON.stringify({ credits: 600, owned: [], active: [] }),
-      ),
-    )
+        JSON.stringify({ credits: 600, owned: [], active: [], paid: { daisy: 200 } }),
+      )
+    }, runKey)
     await page.reload()
+    await page.getByRole('button', { name: 'Continue →' }).click()
+    await page.getByText(/Three tourists/).waitFor({ timeout: 2000 })
+    if (await page.evaluate(() => localStorage.getItem('sloplifter.hangar.v1')))
+      throw Error('Hangar profile kept after migration')
     await page.click('#hangar')
     const selected = page.locator('dialog li:focus')
     await page.keyboard.press('d')
@@ -166,17 +204,62 @@ for (const engine of [webkit, chromium]) {
     await page.keyboard.press('a')
     await selected.filter({ hasText: 'Flight controls' }).waitFor({ timeout: 2000 })
     await page.reload()
+    await page.getByRole('button', { name: 'Continue →' }).click()
     await page.getByText('Hangar · 0 cr').waitFor({ timeout: 3000 })
-    await page.getByRole('button', { name: '02 · Rising Tide' }).click()
     await page
       .getByText('Rescue all three and fly them over the lighthouse to the city dock.', {
         exact: true,
       })
       .waitFor({ timeout: 3000 })
-    await page.screenshot({ path: '/tmp/' + engine.name() + 'brief.png' })
+    await page.screenshot({ path: shots + engine.name() + 'brief.png' })
     await page.click('#hangar')
     await page.getByRole('button', { name: 'Remove' }).first().waitFor({ timeout: 3000 })
-    await page.screenshot({ path: '/tmp/' + engine.name() + 'hangar.png' })
+    await page.screenshot({ path: shots + engine.name() + 'hangar.png' })
+    await page.keyboard.press('Escape')
+
+    // Three crashes end the run, and a reload cannot undo one.
+    const run = await browser.newPage({ viewport: { width: 1100, height: 670 } })
+    run.on('pageerror', e => errors.push(e))
+    await run.goto('http://localhost:4173')
+    await run.getByRole('button', { name: 'New game →' }).click()
+    await run.keyboard.press('Space')
+    await ditch(run)
+    await run.getByText('Helicopter lost · 2 helicopters left', { exact: false }).waitFor()
+    await run.reload()
+    await run.getByText(/2 helicopters · Score 0/).waitFor({ timeout: 3000 })
+    await run.getByRole('button', { name: 'Continue →' }).click()
+    await run.getByText('HELICOPTERS 2/3').waitFor({ timeout: 2000 })
+    await run.getByText('Hangar · -300 cr').waitFor({ timeout: 2000 })
+    await run.keyboard.press('Space')
+    await ditch(run)
+    await run.getByRole('button', { name: 'Retry →' }).click({ timeout: 8000 })
+    await ditch(run)
+    await run.getByRole('heading', { name: 'Game over' }).waitFor({ timeout: 8000 })
+    await run.locator('#scores tr.latest').waitFor({ timeout: 2000 })
+    await run.screenshot({ path: shots + engine.name() + 'gameover.png' })
+    if (await run.evaluate(key => localStorage.getItem(key), runKey))
+      throw Error('Save kept after game over')
+    await run.reload()
+    await run.getByRole('button', { name: 'New game →' }).waitFor({ timeout: 3000 })
+    if ((await run.locator('#scores tbody tr').count()) !== 1) throw Error('Missing high score')
+    await run.screenshot({ path: shots + engine.name() + 'scores.png' })
+
+    // Starting over asks first and leaves the abandoned run out of the high scores.
+    await run.getByRole('button', { name: 'New game →' }).click()
+    await unlock(run, 'high-pass')
+    await run.reload()
+    await run.getByRole('button', { name: 'New game', exact: true }).click()
+    await run.getByRole('heading', { name: 'Start over?' }).waitFor({ timeout: 2000 })
+    await run.screenshot({ path: shots + engine.name() + 'confirm.png' })
+    await run.getByRole('button', { name: 'Keep my run' }).click()
+    await run.getByText(/SAVED RUN \/ 05 HIGH PASS/).waitFor({ timeout: 2000 })
+    await run.getByRole('button', { name: 'New game', exact: true }).click()
+    await run.getByRole('button', { name: 'Erase and start →' }).click()
+    await run.getByRole('heading', { name: 'Driving Miss Daisy' }).waitFor({ timeout: 2000 })
+    const fresh = await run.evaluate(key => JSON.parse(localStorage.getItem(key)), runKey)
+    if (fresh.furthest !== 'daisy' || fresh.helicopters !== 3) throw Error('Save not wiped')
+    await run.reload()
+    if ((await run.locator('#scores tbody tr').count()) !== 1) throw Error('Abandoned run recorded')
     if (errors.length) throw errors[0]
   } finally {
     await browser.close()

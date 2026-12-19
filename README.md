@@ -27,6 +27,14 @@ Use WASD, arrows or touch controls. Lift off and fly right. Release the
 controls to slow down and hover. Tap down over the yellow pad to land gently.
 P pauses, R restarts and M toggles sound.
 
+A run plays the missions below in order. Completing a mission unlocks the
+next one, and unlocked missions can be replayed from the end screen. Completing
+High Pass wins the campaign.
+
+You start with three helicopters, shown in the header. A crash destroys one.
+A missed deadline, a flooded beach, a sealed cave or losing every civilian
+costs none, so you can retry. Losing the last helicopter ends the run.
+
 1. **Driving Miss Daisy** — Pick up Daisy on the island and bring her back to the city dock. She must walk to the shop before 17:30. The clock starts at 17:28:30.
 2. **Rising Tide** — Fly over the lighthouse and return all three tourists to the city. The tide reaches the beach after 120 seconds for every helicopter.
 3. **Last Light** — Cross the chasm and return three tourists to the lookout before daylight fades in two minutes.
@@ -37,11 +45,28 @@ The helicopter starts with one passenger seat. Seats two, three and four cost 40
 
 Each mission pays only the increase over your best previous reward. Repairs still apply on every flight.
 
+A mission scores 100 per civilian delivered and 100 for completing it. A
+completed mission with a clock adds 10 points per whole second left. Rising
+Tide counts the tide time left when the last tourist boarded. Below the Rim has
+no clock and no time bonus. The run score adds each mission's best score, so
+replays can only raise it.
+
+The run saves itself after every flight, purchase and repair. A flight in
+progress is not saved, and reloading returns to the title. Continue resumes at
+the furthest unlocked mission. New game asks before erasing the saved run, and
+an erased run does not count as a high score. A lost or won run enters the top
+10 high scores and deletes the save. The high scores stay in this browser.
+A hangar profile from before the campaign becomes the saved run, with three
+helicopters and every mission it paid for unlocked.
+
 Run `npm run check` to lint and verify formatting with Biome, and `npm run format`
 to apply the formatting. Run `npm test` for the flight simulation. Build with `npm run build` and serve
 `dist/` over HTTP with `npm run preview`. With preview running on port 4173,
 run `npx playwright install chromium webkit` and `node smoke.mjs` to check
-startup, keyboard flight and pause. Real Safari and iOS touch testing remain open.
+startup, keyboard flight, pause, the saved run, game over and the high scores.
+The smoke test skips WebKit when it is not installed. Set `CHROMIUM_PATH` to use
+another Chromium build and `SMOKE_SHOTS` to choose the screenshot folder.
+Real Safari and iOS touch testing remain open.
 
 ### Bridge patrols
 

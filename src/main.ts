@@ -123,11 +123,31 @@ el('sound').onclick = () => {
   volume()
 }
 const keys = new Set<string>()
+const fps = el('fps')
+let sampleStart: number | undefined,
+  frames = 0
+function updateFps(now: number) {
+  if (sampleStart === undefined) {
+    sampleStart = now
+    return
+  }
+  frames++
+  const duration = now - sampleStart
+  if (duration < 500) return
+  fps.textContent = Math.round((frames * 1000) / duration) + ' FPS'
+  sampleStart = now
+  frames = 0
+}
 function change(next: string) {
   mode = next
   keys.clear()
   volume()
   const flying = mode === 'fly'
+  if (flying) {
+    sampleStart = undefined
+    frames = 0
+    fps.textContent = '— FPS'
+  }
   el('instruments').hidden = !flying
   canvas.dataset.mode = next
   panel.hidden = flying || next === 'crash'
@@ -267,6 +287,7 @@ function frame(now: number) {
   const intro = mode === 'intro',
     portrait = width < 22
   if (mode === 'fly') {
+    updateFps(now)
     remaining += elapsed
     while (remaining >= dt) {
       const healthBefore = f.armor

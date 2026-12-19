@@ -405,12 +405,30 @@ dialog aside {
 #counts #safe {
   color: #56edac;
 }
-#guide {
+#counts #status {
   grid-row: 1;
   grid-column: 1 / -1;
-  color: #ffdc70;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 0 2px;
+  background: none;
   white-space: nowrap;
   line-height: 1.25;
+}
+#guide {
+  color: #ffdc70;
+}
+#fps {
+  font-size: max(10px, 0.85em);
+  color: #aad5e4;
+}
+@media (min-width: 461px) and (max-width: 680px) {
+  #counts #status {
+    font-size: 10px;
+    padding: 0;
+  }
 }
 #chart {
   grid-row: 2;
@@ -504,7 +522,7 @@ dialog aside {
     letter-spacing: 0;
   }
   #instruments:not([hidden]) {
-    grid-template-columns: 1fr 1.3fr 1.2fr 1fr;
+    grid-template-columns: 1fr 1.3fr 1.45fr 1fr;
   }
   .alt {
     flex-direction: column;

@@ -180,6 +180,9 @@ section [data-key="f"] {
   #sound::after {
     content: " (M)";
   }
+  header:has(#pause:not([hidden])) #hangar::after {
+    content: " (H)";
+  }
 }
 #health {
   --fill: #55edaa;
@@ -776,4 +779,8 @@ main:has(#scores:not([hidden])) {
   #scores td {
     padding-right: 7px;
   }
+}
+#repair {
+  align-self: flex-start;
+  margin-top: 8px;
 }

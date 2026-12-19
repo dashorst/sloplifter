@@ -1,10 +1,18 @@
-import type { Run } from './campaign'
+import { repairCost, type Run } from './campaign'
+import type { Flight } from './game'
+import { blocker, refit, repair } from './refit'
 import { equipment, canPurchase, loadout, equip, slotOf } from './upgrades'
 
-// Sells and fits parts for the current run. changed() must store the run and call refresh().
-export function hangar(current: () => Run | undefined, changed: () => void) {
+// Sells and fits parts for the current run, and refits docked(), the flight standing
+// on the home pad, if there is one. changed() must store the run and call refresh().
+export function hangar(
+  current: () => Run | undefined,
+  docked: () => Flight | undefined,
+  changed: () => void,
+) {
   const dialog = document.querySelector('dialog')!
   const open = document.querySelector<HTMLButtonElement>('#hangar')!
+  const mend = dialog.querySelector<HTMLButtonElement>('#repair')!
   const list = dialog.querySelector('ul')!
   const summary = dialog.querySelector('output')!
   const search = dialog.querySelector('input')!
@@ -19,7 +27,7 @@ export function hangar(current: () => Run | undefined, changed: () => void) {
     item,
     text: [item.name, item.category, item.detail, slotOf(item.id)].join(' ').toLowerCase(),
   }))
-  function render(run: Run) {
+  function render(run: Run, f: Flight | undefined) {
     const owned = new Set(run.owned),
       active = new Set(run.active)
     const query = search.value.trim().toLowerCase()
@@ -44,10 +52,12 @@ export function hangar(current: () => Run | undefined, changed: () => void) {
       const name = document.createElement('h3')
       name.textContent = item.name
       const slot = slotOf(item.id)
+      const reason = f && blocker(f, run.active, item.id)
       description.append(name, item.detail)
-      if (slot) {
+      for (const text of [slot && slot + ' · Install one at a time', reason]) {
+        if (!text) continue
         const note = document.createElement('div')
-        note.textContent = slot + ' · Install one at a time'
+        note.textContent = text
         description.append(note)
       }
       const button = document.createElement('button')
@@ -56,9 +66,10 @@ export function hangar(current: () => Run | undefined, changed: () => void) {
         : owned.has(item.id)
           ? 'Install'
           : 'Buy · ' + item.price + ' cr'
-      button.disabled = !owned.has(item.id) && !canPurchase(run, item.id)
+      button.disabled = !!reason || (!owned.has(item.id) && !canPurchase(run, item.id))
       button.onclick = () => {
-        equip(run, item.id)
+        if (f) refit(run, f, item.id)
+        else equip(run, item.id)
         changed()
         focusRow(index)
       }
@@ -137,21 +148,33 @@ export function hangar(current: () => Run | undefined, changed: () => void) {
     if (!run) return
     open.textContent = 'Hangar · ' + run.credits + ' cr'
     if (!dialog.open) return
-    const stats = loadout(run.active)
+    const f = docked()
+    const stats = f?.specs ?? loadout(run.active)
     summary.textContent =
       run.credits +
       ' credits   /   ' +
       stats.capacity +
       (stats.capacity === 1 ? ' seat' : ' seats') +
       '   /   ' +
+      (f ? f.armor + '/' : '') +
       stats.maxHealth +
       ' health'
-    render(run)
+    mend.hidden = !f || f.armor === f.specs.maxHealth
+    if (f) mend.textContent = 'Repair · ' + repairCost(f.specs.maxHealth, f.armor) + ' cr'
+    render(run, f)
   }
-  open.onclick = () => {
+  mend.onclick = () => {
+    const run = current(),
+      f = docked()
+    if (!run || !f) return
+    repair(run, f)
+    changed()
+    focusRow(0)
+  }
+  function show() {
     dialog.showModal()
     refresh()
     focusRow(0)
   }
-  return { dialog, refresh }
+  return { dialog, refresh, show }
 }

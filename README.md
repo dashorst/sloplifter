@@ -25,7 +25,8 @@ A clone of the venerable early 80's game: Choplifter, but fully vibe coded.
 Run `npm ci` and `npm run dev`, then open the local URL in a WebGL 2 browser.
 Use WASD, arrows or touch controls. Lift off and fly right. Release the
 controls to slow down and hover. Tap down over the yellow pad to land gently.
-P pauses, R restarts and M toggles sound.
+P pauses, R restarts and M toggles sound. Standing on the home pad mid-mission,
+H or the Hangar button opens the hangar and holds the flight and its clock.
 
 A run plays the missions below in order. Completing a mission unlocks the
 next one. Every unlocked mission can be replayed from the briefing and the end
@@ -43,7 +44,12 @@ costs none, so you can retry. Losing the last helicopter ends the run.
 
 The helicopter starts with one passenger seat. Seats two, three and four cost 400, 800 and 800 credits respectively. Armor uses one seat but always leaves room for one passenger.
 
-Each mission pays only the increase over your best previous reward. Repairs still apply on every flight.
+Each mission pays only the increase over your best previous reward. Repairs
+cost 100 credits per health point lost. Land on the home pad and open the
+hangar to repair and to buy, fit or remove parts for the flight in progress.
+Seats taken by passengers cannot be removed, and armor plating adds or removes
+a health point together with the maximum. Damage left unrepaired is billed when
+the flight ends, crashes or restarts. A crash bills every lost health point.
 
 A mission scores 100 per civilian delivered. A flawless rescue, completing
 the mission without losing a civilian, adds 100 and, on a mission with a clock,
@@ -54,7 +60,8 @@ the next mission. The run score adds each mission's best score, so replays can
 only raise it.
 
 The run saves itself after every flight, purchase and repair. A flight in
-progress is not saved, and reloading returns to the title. Continue resumes at
+progress is not saved, and reloading returns to the title. Damage the
+abandoned flight left unrepaired is billed when the saved run loads. Continue resumes at
 the furthest unlocked mission. New game asks before erasing the saved run, and
 an erased run does not count as a high score. A lost or won run enters the top
 10 high scores and deletes the save. The high scores stay in this browser.

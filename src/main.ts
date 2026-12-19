@@ -5,6 +5,7 @@ import { intensity } from './quake'
 import { gallery, passage } from './cave'
 import { instruments } from './instruments'
 import { hangar } from './hangar'
+import { onHomePad } from './refit'
 import { loadout } from './upgrades'
 import {
   actions,
@@ -92,10 +93,12 @@ type Mode =
   | { kind: 'briefing'; run: Run }
   | { kind: 'fly'; run: Run }
   | { kind: 'pause'; run: Run }
+  // The hangar dialog is open over a flight paused on the home pad.
+  | { kind: 'refit'; run: Run }
   | { kind: 'crash'; after: Debrief | Over }
   | Debrief
   | Over
-type Shown = Exclude<Mode, { kind: 'fly' } | { kind: 'crash' }>
+type Shown = Exclude<Mode, { kind: 'fly' } | { kind: 'refit' } | { kind: 'crash' }>
 type Choice = { label: string; act: () => void }
 type Screen = {
   kicker: string
@@ -124,10 +127,12 @@ let f = initial(missionIds[0]),
   screen: Screen | undefined
 const shop = hangar(
   () => ('run' in mode ? mode.run : undefined),
+  () => (mode.kind === 'refit' ? f : undefined),
   () => {
     if (!('run' in mode)) return
     save(mode.run)
     if (mode.kind === 'briefing') brief(mode.run, f.mission.id)
+    if (mode.kind === 'refit') updateInstruments()
   },
 )
 function save(run: Run) {
@@ -168,7 +173,7 @@ window.addEventListener('resize', resize)
 let sound: ReturnType<typeof createSound> | undefined
 function volume() {
   if (!muted && mode.kind === 'fly') sound ??= createSound(new AudioContext())
-  sound?.setMode(!muted && mode.kind !== 'pause', mode.kind === 'fly')
+  sound?.setMode(!muted && mode.kind !== 'pause' && mode.kind !== 'refit', mode.kind === 'fly')
 }
 el('sound').onclick = () => {
   muted = !muted
@@ -196,30 +201,31 @@ function change(next: Mode) {
   keys.clear()
   volume()
   const { kind } = next
-  const flying = kind === 'fly'
+  const flying = kind === 'fly',
+    cockpit = flying || kind === 'refit'
   if (flying) {
     sampleStart = undefined
     frames = 0
     fps.textContent = '— FPS'
   }
-  el('instruments').hidden = !flying
+  el('instruments').hidden = !cockpit
   canvas.dataset.mode = kind
-  panel.hidden = flying || kind === 'crash'
+  panel.hidden = cockpit || kind === 'crash'
   document.querySelector('footer')!.hidden = kind !== 'pause'
   const briefingOpen = kind === 'briefing'
   panel.classList.toggle('briefing', briefingOpen)
   panel.classList.toggle('overlay', kind !== 'title' || next.confirming)
-  el('hangar').hidden = !('run' in next) || flying || kind === 'pause'
+  el('hangar').hidden = !('run' in next) || kind === 'pause' || (flying && !onHomePad(f))
   shop.refresh()
   const helicopters = helicoptersIn(next)
   el('fleet').hidden = helicopters === undefined
   el('fleet').textContent = fleet(helicopters ?? 0)
-  el('health').hidden = !flying
+  el('health').hidden = !cockpit
   el('objective').hidden = !briefingOpen
-  el('tide').hidden = !flying || timer(f).hidden
+  el('tide').hidden = !cockpit || timer(f).hidden
   el('front').hidden = f.mission.setting !== 'cave'
   el('pause').hidden = document.querySelector('section')!.hidden = !flying
-  if (flying || kind === 'crash') return
+  if (cockpit || kind === 'crash') return
   show(next)
 }
 function helicoptersIn(m: Mode): number | undefined {
@@ -386,6 +392,19 @@ el('start').onclick = () => screen?.primary.act()
 function pause() {
   if (mode.kind === 'fly') change({ kind: 'pause', run: mode.run })
 }
+// Mid-flight the hangar opens only on the home pad, and it holds the flight until closed.
+function openHangar() {
+  if (mode.kind !== 'fly') shop.show()
+  else if (onHomePad(f)) {
+    remaining = 0
+    change({ kind: 'refit', run: mode.run })
+    shop.show()
+  }
+}
+el('hangar').onclick = openHangar
+shop.dialog.addEventListener('close', () => {
+  if (mode.kind === 'refit') change({ kind: 'fly', run: mode.run })
+})
 el('pause').onclick = pause
 window.onblur = pause
 document.onvisibilitychange = () => {
@@ -414,6 +433,7 @@ window.onkeydown = e => {
   if (shortcut && k === 'p' && mode.kind === 'fly') pause()
   else if (shortcut && k === 'p' && mode.kind === 'pause') change({ kind: 'fly', run })
   else if (shortcut && k === 'r') retry(run)
+  else if (shortcut && k === 'h' && mode.kind === 'fly') openHangar()
   else if (mode.kind === 'fly') keys.add(k)
 }
 window.onkeyup = e => {
@@ -481,6 +501,7 @@ function updateInstruments() {
   }
   el('aboard').textContent = f.aboard + '/' + f.specs.capacity
   el('safe').textContent = f.saved + '/' + f.people.length
+  el('hangar').hidden = !onHomePad(f)
 }
 function frame(now: number) {
   const elapsed = Math.min(0.1, (now - last) / 1000)

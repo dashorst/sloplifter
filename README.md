@@ -25,7 +25,7 @@ Run `npm ci` and `npm run dev`, then open the local URL in a WebGL 2 browser.
 Use WASD, arrows or touch controls. Climb above the lighthouse, then fly right. Release the
 controls to slow down and hover. Tap down over the yellow pad to land gently.
 The starter helicopter seats two. Fly over the lighthouse to the city dock to drop off passengers,
-then fly back for the third tourist. The tide reaches the beach after 90 seconds, or 120 seconds with a one-seat cabin. P pauses, R restarts and M toggles sound.
+then fly back for the third tourist. The tide reaches the beach after 120 seconds for every helicopter. P pauses, R restarts and M toggles sound.
 
 Run `npm test` for the flight simulation. Build with `npm run build` and serve
 `dist/` over HTTP with `npm run preview`. With preview running on port 4173,

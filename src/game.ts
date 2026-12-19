@@ -25,7 +25,7 @@ export function initial(cave = false, specs = loadout(), random = Math.random) {
     rocks: cave ? hazards() : [],
     sealed: false,
     total,
-    ticksLeft: cave ? collapseSeconds * 60 : tideTicks(specs.capacity),
+    ticksLeft: cave ? collapseSeconds * 60 : tideTicks,
     ...arsenal(),
     armor: specs.maxHealth,
     cyclic: 0,

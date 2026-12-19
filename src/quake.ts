@@ -34,12 +34,11 @@ function tremor(f: Flight) {
   if (random() > 0.48 + 0.39 * strength) return
   const near = f.rocks.filter(b => !b.warning && !b.falling && Math.abs(b.x - f.x) < 13)
   if (!near.length) return
-  // Include the path ahead, so cruising blindly isn't a reliable dodge.
-  const ahead = near.filter(b => (b.x - f.x) * f.vx > 0)
-  const pool = ahead.length && random() < 0.75 ? ahead : near
-  const first = pool[Math.floor(random() * pool.length)]
+  const first = near[Math.floor(random() * near.length)]
   function loosen(b: typeof first) {
-    b.warning = Math.round(85 + random() * 42 - 25 * strength)
+    const maxDelay = Math.round(127 - 25 * strength)
+    b.warning = Math.floor(random() * (maxDelay + 1))
+    b.falling = b.warning === 0
     b.y = b.roof
     b.vy = 0
   }

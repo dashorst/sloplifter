@@ -265,7 +265,6 @@ function frame(now: number) {
     else if (f.blastWarning)
       guide.textContent = f.flash ? 'BLAST HIT  /  HEALTH ' + f.armor : 'BLAST WAVE'
     else if (f.flash) guide.textContent = 'HIT  /  HEALTH ' + f.armor
-    else if (f.rocks.some(b => b.warning || b.falling)) guide.textContent = '⚠ ROCKFALL'
     else if (f.jet.active && f.jet.x < f.x) guide.textContent = '← JET'
     else if (f.tanks.some(t => t.alive && t.charge >= 0.7)) guide.textContent = '⚠ TANK LOCK'
     const health =

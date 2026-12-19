@@ -8,8 +8,9 @@ function seeded(seed: number) {
     return seed / 2147483647
   }
 }
-test('rockfall covers the route and warns before impact', () => {
-  const f = initial(true, undefined, () => 0)
+test('zero delay starts the rock falling on the tremor tick', () => {
+  const rolls = [0, 0, 0, 0, 0.5, 0]
+  const f = initial(true, undefined, () => rolls.shift() ?? 0)
   expect(f.pickup).toBe(2 * initial().pickup)
   expect(f.ticksLeft).toBe(collapseSeconds * 60)
   expect(f.rocks.length).toBeGreaterThan(10)
@@ -21,8 +22,9 @@ test('rockfall covers the route and warns before impact', () => {
   step(f, 0, 0)
   expect(f.cues).toContain('rumble')
   const b = f.rocks.find(r => r.x === 44)!
-  expect(b.warning).toBeGreaterThan(60)
-  for (let i = 0; i < 60; i++) step(f, 0, 0)
+  expect(b.warning).toBe(0)
+  expect(b.falling).toBe(true)
+  expect(b.y).toBeLessThan(b.roof)
   expect(f.armor).toBe(3)
   for (let i = 0; i < 100; i++) step(f, 0, 0)
   expect(f.armor).toBe(2)
@@ -38,7 +40,7 @@ test('tremors can pass without a fall and repeat on different counters', () => {
     step(f, 0, 0)
     if (f.cues.includes('rumble')) {
       gaps.add(f.nextShake)
-      if (!f.rocks.some(b => b.warning)) quiet++
+      if (!f.rocks.some(b => b.warning || b.falling)) quiet++
     }
   }
   expect(gaps.size).toBeGreaterThan(2)
@@ -117,7 +119,25 @@ test('the same part of the tunnel can shed rocks again without leaving it', () =
   const times: number[] = []
   for (let i = 0; i < 500; i++) {
     step(f, 0, 0)
-    if (f.rocks.some(b => b.warning === 1)) times.push(i)
+    if (f.rocks.some(b => b.falling && b.vy > -0.4)) times.push(i)
   }
   expect(times.length).toBeGreaterThan(1)
+})
+test.each([
+  [7200, 127],
+  [1800, 119],
+  [2, 102],
+])('maximum release delay at %i ticks remaining', (ticks, max) => {
+  const f = initial(true)
+  f.x = 44
+  f.y = 8
+  f.ticksLeft = ticks
+  f.nextShake = 1
+  const rolls = [0, 0, 0, 0, 0.999999, 0.99]
+  f.random = () => rolls.shift() ?? 0
+  step(f, 0, 0)
+  const b = f.rocks.find(r => r.warning > 0)!
+  // The tremor tick consumes the first stationary tick.
+  expect(b.warning).toBe(max - 1)
+  expect(b.y).toBe(b.roof)
 })

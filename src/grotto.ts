@@ -1,5 +1,5 @@
 import { nightLight, rayCount } from './nightLight'
-import { daylightTicks } from './missions'
+import { timeLeft } from './missions'
 import type { Flight } from './game'
 import { entrance, hazards } from './quake'
 import * as T from 'three'
@@ -319,9 +319,9 @@ export function lastLight(world: T.Scene) {
   veil.renderOrder = -1
   world.add(veil)
   return (f: Flight) => {
-    veil.visible = f.dusk
+    veil.visible = f.mission.lighting === 'dusk'
     if (!veil.visible) return
-    uniforms.day.value = f.ticksLeft / daylightTicks
+    uniforms.day.value = timeLeft(f)
     uniforms.lamp.value.set(f.x + 1.5 * f.facing, f.y + 0.7)
     uniforms.facing.value = f.facing
     uniforms.power.value = f.armor ? f.specs.lightRange : 0
@@ -405,8 +405,8 @@ export function nightGallery(world: T.Scene) {
   mask.renderOrder = 5
   world.add(mask)
   return (f: Flight) => {
-    mask.visible = f.night
-    if (!f.night) return
+    mask.visible = f.mission.lighting === 'night'
+    if (!mask.visible) return
     const beam = trace(f)
     uniforms.origin.value.set(beam.x, beam.y)
     uniforms.axis.value.set(Math.cos(beam.angle), Math.sin(beam.angle))

@@ -1,8 +1,7 @@
-import { collapseSeconds } from './quake'
 import { loadout } from './upgrades'
 import { expect, test } from 'vitest'
 import { initial, step } from './game'
-import { floodFailure, tideTicks, seaLevel } from './tide'
+import { tideTicks, seaLevel } from './tide'
 
 test('two alerts precede the flood, without damaging the helicopter', () => {
   const f = initial()
@@ -12,7 +11,7 @@ test('two alerts precede the flood, without damaging the helicopter', () => {
     if (f.cues.includes('alert')) warnings.push(f.ticksLeft)
   }
   expect(warnings).toEqual([600, 300, 0])
-  expect(f.end).toBe(floodFailure)
+  expect(f.end).toBe('Beach flooded')
   expect(f.cues).toEqual(['alert'])
   expect(f.armor).toBe(3)
   expect(initial().ticksLeft).toBe(tideTicks)
@@ -43,7 +42,7 @@ test('boarding the last person on the final tick beats the tide', () => {
 test('High Pass counts down independently of the tide', () => {
   const f = initial('high-pass')
   for (let i = 0; i < 600; i++) step(f, 0, 0)
-  expect(f.ticksLeft).toBe(collapseSeconds * 60 - 600)
+  expect(f.ticksLeft).toBe(180 * 60 - 600)
   expect(f.end).toBe('')
 })
 test('the raised pad stays dry and Rising Tide has no patrols', () => {

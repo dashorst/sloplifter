@@ -1,10 +1,9 @@
 import type { Flight } from './game'
 import { allPickedUp, loseCivilian } from './rescue'
 import { passage } from './cave'
+import { timeLeft } from './missions'
 
-export const collapseSeconds = 180
 export const entrance = 15
-export const collapseFailure = 'Cave sealed'
 export function hazards() {
   return passage
     .filter(([x]) => x >= 18 && x <= 89)
@@ -19,13 +18,12 @@ export function hazards() {
     }))
 }
 // Increase frequency and severity most sharply in the final 30 seconds.
-export function intensity(ticksLeft: number) {
-  const elapsed = 1 - ticksLeft / (collapseSeconds * 60)
-  return 0.4 * elapsed + 0.6 * Math.max(0, 1 - ticksLeft / 1800)
+export function intensity(f: Flight) {
+  return 0.4 * (1 - timeLeft(f)) + 0.6 * Math.max(0, 1 - f.ticksLeft / 1800)
 }
 
 function tremor(f: Flight) {
-  const strength = intensity(f.ticksLeft)
+  const strength = intensity(f)
   const random = f.random
   f.nextShake = Math.round((540 + random() * 360) * (1 - 0.55 * strength))
   f.shake = Math.round(32 + random() * 18 + strength * 29)
@@ -50,17 +48,18 @@ function tremor(f: Flight) {
 }
 
 export function quake(f: Flight, dt: number) {
-  if (f.mission !== 'high-pass' || f.end || f.sealed) return
+  const { clock } = f.mission
+  if (clock?.kind !== 'collapse' || f.end || f.sealed) return
   if (--f.ticksLeft === 0) {
     f.sealed = true
     f.cues.push('rumble')
     // The tail must clear the entrance before the final slide.
     if (f.x + 4.6 >= entrance) {
-      f.end = collapseFailure
+      f.end = clock.failure
       return
     }
     while (!allPickedUp(f)) loseCivilian(f, f.people.length - 1)
-    if (!f.people.length) f.end = collapseFailure
+    if (!f.people.length) f.end = clock.failure
     return
   }
   if (f.shake > 0) f.shake--

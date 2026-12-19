@@ -205,8 +205,9 @@ export function searchlight(world: T.Scene) {
   world.add(beam, lamp)
   return (f: Flight) => {
     lamp.visible = f.armor > 0
-    beam.visible = !f.night && lamp.visible && (f.cave || f.specs.light)
-    lamp.position.set(f.x + 1.5 * f.facing, f.y + 0.7, f.night ? 8.4 : 1.4)
+    const night = f.mission.lighting === 'night'
+    beam.visible = !night && lamp.visible && (f.mission.setting === 'cave' || f.specs.light)
+    lamp.position.set(f.x + 1.5 * f.facing, f.y + 0.7, night ? 8.4 : 1.4)
     if (!beam.visible) return
     beam.position.copy(lamp.position)
     const angle = Math.atan2(-0.95 + 0.56 * Math.abs(f.facing), f.facing) + f.bank

@@ -1,27 +1,17 @@
-import { daylightTicks, shoppingTicks, type MissionId } from './missions'
-import { beach, quayEdge, shoreline } from './coast'
-import { cavePickup, galleryPickup, gallery, passage, shaft } from './cave'
-import { collapseFailure, collapseSeconds, hazards, quake } from './quake'
+import { missions, type MissionId } from './missions'
+import { quayEdge, shoreline } from './coast'
+import { hazards, quake } from './quake'
 import { loseCivilian } from './rescue'
 import { loadout } from './upgrades'
-import { advanceTide, tideTicks, baseHeight, surface } from './tide'
+import { advanceTide, baseHeight, surface } from './tide'
 import { arsenal, combat } from './combat'
 import { collision } from './obstacles'
-export const civilianCounts = { coast: 3, cave: 3 }
-export function initial(
-  mission: MissionId = 'rising-tide',
-  specs = loadout(),
-  random = Math.random,
-) {
-  const dusk = mission === 'last-light',
-    quakes = mission === 'high-pass',
-    daisy = mission === 'daisy'
-  const night = mission === 'below-the-rim'
-  const cave = dusk || night || quakes
-  const route = dusk || night ? gallery : passage
-  const pickup = night ? shaft.pad : dusk ? galleryPickup : cave ? cavePickup : daisy ? 48 : beach
-  const total = daisy ? 1 : night ? 2 : cave ? civilianCounts.cave : civilianCounts.coast
-  const people = Array.from({ length: total }, (_, i) => {
+export function initial(id: MissionId = 'rising-tide', specs = loadout(), random = Math.random) {
+  const mission = missions[id]
+  const cave = mission.setting === 'cave'
+  const quakes = mission.clock?.kind === 'collapse'
+  const pickup = mission.pickup.x
+  const people = Array.from({ length: mission.passengers }, (_, i) => {
     const origin = pickup + 2 + i * (cave ? 0.55 : 0.68)
     return { x: origin, origin, stride: 0, walking: false, safe: false }
   })
@@ -30,28 +20,15 @@ export function initial(
     nextShake: quakes ? Math.round(300 + random() * 240) : 0,
     shake: 0,
     mission,
-    daisy,
-    cave,
-    dusk,
-    night,
-    route,
-    pickupY: night ? shaft.level : 0,
+    pickupY: mission.pickup.y,
     specs,
     pickup,
     people,
     rocks: quakes ? hazards() : [],
     sealed: false,
-    total,
-    ticksLeft: night
-      ? 0
-      : dusk
-        ? daylightTicks
-        : daisy
-          ? shoppingTicks
-          : cave
-            ? collapseSeconds * 60
-            : tideTicks,
-    ...arsenal(),
+    total: mission.passengers,
+    ticksLeft: mission.clock?.ticks ?? 0,
+    ...arsenal(mission.patrols),
     armor: specs.maxHealth,
     cyclic: 0,
     collective: 0,
@@ -59,7 +36,7 @@ export function initial(
     facing: 1,
     bank: 0,
     x: 0,
-    y: baseHeight(cave),
+    y: baseHeight(mission),
     vx: 0,
     vy: 0,
     aboard: 0,
@@ -86,10 +63,11 @@ export function step(
   f.cues.length = 0
   if (f.end) return
   f.lossTimer = Math.max(0, f.lossTimer - dt)
-  if (f.daisy || f.dusk) {
+  const { clock } = f.mission
+  if (clock?.kind === 'deadline') {
     f.ticksLeft--
     if (!f.ticksLeft) {
-      f.end = f.dusk ? 'Nightfall' : 'Shops closed'
+      f.end = clock.failure
       f.cues.push('alert')
       return
     }
@@ -97,11 +75,11 @@ export function step(
   }
   advance(f, x, y, forward, down, front)
   quake(f, dt)
-  if (f.end && f.end !== collapseFailure && f.end !== 'No survivors') {
+  if (f.end && f.end !== clock?.failure && f.end !== 'No survivors') {
     f.armor = 0
     if (f.end !== 'Bomb blast') f.cues.push('explosion')
   }
-  if (f.mission === 'rising-tide') advanceTide(f)
+  advanceTide(f)
   if (!f.end && f.saved === f.people.length) f.end = 'Mission complete'
 }
 function advance(f: Flight, x: number, y: number, forward: boolean, down: boolean, front: boolean) {
@@ -124,7 +102,7 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   const pitch = grounded ? 0 : (-0.04 * f.vx) / speed - 0.15 * f.cyclic
   f.bank += (pitch - f.bank) * 0.05 * response
   f.vy += (6 * f.collective - f.vy) * 0.026 * response
-  f.x = Math.max(-11, Math.min((f.night ? galleryPickup : f.pickup) + 13, f.x + f.vx * dt))
+  f.x = Math.max(-11, Math.min(f.mission.reach + 13, f.x + f.vx * dt))
   f.y = Math.min(14, f.y + f.vy * dt)
   if (f.y === 14) f.vy = 0
   combat(f, forward && !front, down, dt)
@@ -173,7 +151,9 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
     f.collective = 0
   } else if (f.y <= ground)
     f.end =
-      f.cave || f.x <= quayEdge || f.x >= shoreline(f.pickup) ? 'Rocky landing' : 'Lost at sea'
+      f.mission.setting === 'cave' || f.x <= quayEdge || f.x >= shoreline(f.pickup)
+        ? 'Rocky landing'
+        : 'Lost at sea'
   if (!f.end) transfer(f, f.y === ground && Math.abs(f.vx) < 1 ? pad : -1)
 }
 

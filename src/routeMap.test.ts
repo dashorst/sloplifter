@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { initial } from './game'
+import { initial, type Flight } from './game'
 import { exploration } from './routeMap'
 import { terrainHeight, seaLevel } from './tide'
 
@@ -32,8 +32,9 @@ test('the chasm is open below the skids on the split gallery route', () => {
 
 test('the nighttime landing shelf sits inside the shared shaft', () => {
   const night = initial('below-the-rim')
-  expect(night.route).toBe(initial('last-light').route)
-  expect(night.route).not.toBe(initial('high-pass').route)
+  const route = ({ mission }: Flight) => mission.setting === 'cave' && mission.route
+  expect(route(night)).toBe(route(initial('last-light')))
+  expect(route(night)).not.toBe(route(initial('high-pass')))
   expect(terrainHeight(night, night.pickup)).toBe(night.pickupY)
   expect(terrainHeight(night, night.pickup - 3.5)).toBe(night.pickupY)
   expect(terrainHeight(night, night.pickup + 3.5)).toBe(night.pickupY)

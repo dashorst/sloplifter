@@ -11,10 +11,11 @@ export const trees = Array.from({ length: 6 }, (_, i) => ({
 }))
 
 // Skyline in the flight plane, measured from the level of the skids.
-function obstacle(x: number, y: number, { cave, daisy, pickup }: Flight) {
+function obstacle(x: number, y: number, { mission, pickup }: Flight) {
+  const cave = mission.setting === 'cave'
   const dx = Math.abs(x - (cave ? lookoutX : lighthouse))
   if (
-    !daisy &&
+    (cave || mission.lighthouse) &&
     ((dx < 0.7 && y <= 5.55) ||
       (dx < 0.85 && y >= 5.45 && y <= 5.65) ||
       (dx < 0.47 && y <= 6.05) ||
@@ -37,6 +38,8 @@ export function yaw(facing: number) {
 }
 
 export function collision(f: Flight) {
+  const m = f.mission,
+    cave = m.setting === 'cave'
   const c = Math.cos(f.bank),
     s = Math.sin(f.bank),
     side = Math.cos(yaw(f.facing))
@@ -44,13 +47,13 @@ export function collision(f: Flight) {
   function check(x: number, y: number, part: string) {
     const px = f.x + c * x - s * y,
       py = f.y + s * x + c * y
-    if (!f.cave && px <= quayEdge && f.x > quayEdge && py < 3) return 'Seawall · ' + part
+    if (!cave && px <= quayEdge && f.x > quayEdge && py < 3) return 'Seawall · ' + part
     if (f.sealed && px >= 15) return 'Rock wall · ' + part
     const hit =
-      f.cave && px > 0
-        ? rock(px, py, f.route)
-        : obstacle(px, px <= quayEdge ? py - baseHeight(f.cave) : py, f)
-    if (hit) return (f.cave && hit === 'Lighthouse' ? 'Lookout' : hit) + ' · ' + part
+      m.setting === 'cave' && px > 0
+        ? rock(px, py, m.route)
+        : obstacle(px, px <= quayEdge ? py - baseHeight(m) : py, f)
+    if (hit) return (cave && hit === 'Lighthouse' ? 'Lookout' : hit) + ' · ' + part
   }
   // Check the swept rotor discs independently of blade animation speed.
   for (let i = -16; i <= 16; i++) {
@@ -59,7 +62,7 @@ export function collision(f: Flight) {
     if (main) return main
     const tail = check(side * (-4 + 0.66 * u), 1.88 - 0.66 * Math.sqrt(1 - u * u), 'tail rotor')
     if (tail) return tail
-    if (f.cave) {
+    if (cave) {
       const upper = check(side * (-4 + 0.66 * u), 1.88 + 0.66 * Math.sqrt(1 - u * u), 'tail rotor')
       if (upper) return upper
     }

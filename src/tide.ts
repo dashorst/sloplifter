@@ -1,39 +1,42 @@
 import { quayEdge, shoreline } from './coast'
-import { floorAt, shaft } from './cave'
+import { floorAt } from './cave'
 import { allPickedUp, loseCivilian } from './rescue'
 import type { Flight } from './game'
+import type { Mission } from './missions'
 
 export const tideTicks = 120 * 60
-export const floodFailure = 'Beach flooded'
 
 export function advanceTide(f: Flight) {
-  if (f.cave || f.end || allPickedUp(f)) return
+  if (f.mission.clock?.kind !== 'tide' || f.end || allPickedUp(f)) return
   f.ticksLeft--
   if (!f.ticksLeft) {
     while (!allPickedUp(f)) loseCivilian(f, f.people.length - 1)
-    if (!f.people.length) f.end = floodFailure
+    if (!f.people.length) f.end = f.mission.clock.failure
     f.cues.push('alert')
   } else if (f.ticksLeft === 600 || f.ticksLeft === 300) {
     f.cues.push('alert')
   }
 }
 
-export const baseHeight = (cave: boolean) => (cave ? 0 : 3)
-export const seaLevel = (f: Flight) => (f.daisy ? -2.5 : 1.25 - (3.75 * f.ticksLeft) / tideTicks)
+export const quayHeight = 3
+export const baseHeight = (m: Mission) => (m.setting === 'cave' ? 0 : quayHeight)
+export const seaLevel = (f: Flight) =>
+  f.mission.setting === 'city' ? -2.5 : 1.25 - (3.75 * f.ticksLeft) / tideTicks
 export function surface(f: Flight, x: number) {
-  if (f.cave) {
-    if ((f.dusk || f.night) && x > shaft.left && x < shaft.right) {
-      if (f.night && Math.abs(x - shaft.pad) <= 3.6) return shaft.level
-      return floorAt(f.route, x)
+  const m = f.mission
+  if (m.setting === 'cave') {
+    if (m.shaft && x > m.shaft.left && x < m.shaft.right) {
+      if (Math.abs(x - m.pickup.x) <= 3.6) return m.pickup.y
+      return floorAt(m.route, x)
     }
     return 0
   }
-  if (x <= quayEdge) return baseHeight(false)
+  if (x <= quayEdge) return quayHeight
   if (x >= shoreline(f.pickup) || f.tanks.some(t => Math.abs(t.center - x) <= 5)) return 0
   return seaLevel(f)
 }
 
 export function terrainHeight(f: Flight, x: number) {
   const ground = surface(f, x)
-  return f.cave ? Math.max(ground, floorAt(f.route, x)) : ground
+  return f.mission.setting === 'cave' ? Math.max(ground, floorAt(f.mission.route, x)) : ground
 }

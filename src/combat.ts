@@ -36,7 +36,7 @@ export function arsenal(centers: number[] = []) {
 // the marked lane avoids both the burst and the aircraft.
 function attackRun(f: Flight, dt: number) {
   const j = f.jet
-  if (!j.enabled || f.cave || j.destroyed) return
+  if (!j.enabled || f.mission.setting === 'cave' || j.destroyed) return
   if (!j.active) {
     j.delay = Math.max(0, j.delay - dt)
     if (j.delay || !f.aboard || f.x < 12 || f.x > 42) return
@@ -119,7 +119,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     if (s.bomb) return flyBomb(f, s, dt)
     s.x += s.vx * dt
     s.y += s.vy * dt
-    if (f.cave && rock(s.x, s.y, f.route)) return false
+    if (f.mission.setting === 'cave' && rock(s.x, s.y, f.mission.route)) return false
     if (s.enemy) {
       if (Math.hypot(s.x - f.x, s.y - f.y - 1) < 1.15) {
         if (!f.flash) {
@@ -181,7 +181,9 @@ function flyBomb(f: Flight, b: Shot, dt: number) {
   const jet = f.jet
   const contact = f.tanks.some(t => t.alive && Math.abs(t.x - x) < 1.45 && y <= 1.55)
   const airHit = jet.active && Math.abs(jet.x - x) < 2.1 && Math.abs(jet.y - y) < 0.65
-  if (y > ground && !contact && !airHit && !(f.cave && rock(x, y, f.route))) return true
+  const m = f.mission
+  if (y > ground && !contact && !airHit && !(m.setting === 'cave' && rock(x, y, m.route)))
+    return true
 
   repelHelicopter(f, x, y)
   const near = (px: number, py: number) => Math.hypot(x - px, y - py) <= blastRadius

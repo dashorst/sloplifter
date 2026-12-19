@@ -102,13 +102,15 @@ function ferry(): Pilot {
     let floor = -Infinity,
       roof = Infinity
     const from = Math.round(x + Math.min(0, ahead)) - 4.5
+    const m = f.mission
     for (let u = from; u <= x + Math.max(0, ahead) + 4.5; u += 0.5) {
       floor = Math.max(floor, terrainHeight(f, u))
-      if (f.cave) roof = Math.min(roof, roofAt(f.route, u))
+      if (m.setting === 'cave') roof = Math.min(roof, roofAt(m.route, u))
     }
     return { floor, roof }
   }
   return f => {
+    const cave = f.mission.setting === 'cave'
     const grounded = f.y === surface(f, f.x) && f.vy === 0
     if (leg === 'board' && (f.aboard === f.specs.capacity || allPickedUp(f))) leg = 'back'
     if (leg === 'unload' && !f.aboard) leg = 'out'
@@ -123,7 +125,7 @@ function ferry(): Pilot {
     if ((leg === 'board' || leg === 'unload') && !grounded) leg = leg === 'board' ? 'out' : 'back'
     const { floor, roof } = clearance(f, f.x, Math.sign(dx) * 6)
     const ground = terrainHeight(f, target)
-    const cruise = f.cave ? Math.min(13, roof - 3.4, Math.max(floor + 4, 6)) : 12
+    const cruise = cave ? Math.min(13, roof - 3.4, Math.max(floor + 4, 6)) : 12
     const goal = near ? ground : Math.abs(dx) < 2.5 ? Math.max(ground + 1, f.y) : cruise
     const gap = goal - f.y
     const want = near && gap > -1.2 ? -0.3 : Math.max(-4, Math.min(4, gap * 1.2))
@@ -131,7 +133,7 @@ function ferry(): Pilot {
     const level = Math.abs(gap) < 0.8 || f.y > goal
     const speed = level ? Math.max(-6, Math.min(6, dx * 0.45)) : 0
     const x = f.vx < speed - 0.25 ? 1 : f.vx > speed + 0.25 ? -1 : 0
-    return [x, y, false, false, f.cave && Math.abs(dx) < 4]
+    return [x, y, false, false, cave && Math.abs(dx) < 4]
   }
 }
 

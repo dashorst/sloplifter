@@ -12,7 +12,7 @@ test.each(missionIds)('success advances, failure retries and replay stays on %s'
 })
 test('Miss Daisy boards, returns and walks to the shop in one trip', () => {
   const f = initial('daisy')
-  expect(missionIds[0]).toBe(f.mission)
+  expect(missionIds[0]).toBe(f.mission.id)
   expect(shoppingClock(f.ticksLeft)).toBe('17:28:30')
   expect(f.people).toHaveLength(1)
   const water = seaLevel(f)
@@ -35,8 +35,8 @@ test('Miss Daisy boards, returns and walks to the shop in one trip', () => {
   expect(seaLevel(f)).toBe(water)
   const p = fresh()
   const fare = reward(f.saved, true)
-  expect(settleReward(p, f.mission, fare)).toBe(200)
-  expect(settleReward(p, f.mission, fare)).toBe(0)
+  expect(settleReward(p, f.mission.id, fare)).toBe(200)
+  expect(settleReward(p, f.mission.id, fare)).toBe(0)
   expect(settleReward(p, 'rising-tide', 400)).toBe(400)
 })
 test('the shops close at 17:30 even if Daisy is already aboard', () => {
@@ -56,11 +56,14 @@ test.each([1, 2])('Daisy must reach the door strictly before closing, %i ticks l
 })
 
 test('only Rising Tide has a lighthouse blocking low flights over the quay', () => {
-  for (const mission of ['daisy', 'rising-tide'] as const) {
+  for (const [mission, open] of [
+    ['daisy', true],
+    ['rising-tide', false],
+  ] as const) {
     const f = initial(mission)
     f.y += 1
     for (let i = 0; i < 180 && !f.end; i++) step(f, 1, 0)
-    if (f.daisy) {
+    if (open) {
       expect(f.end).toBe('')
       expect(f.x).toBeGreaterThan(12)
     } else expect(f.end).toContain('Lighthouse')

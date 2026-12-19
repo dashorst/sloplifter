@@ -1,6 +1,5 @@
 import type { NightBeam } from './nightLight'
 import { quayEdge, shoreline, lighthouse } from './coast'
-import { galleryPickup } from './cave'
 import type { Flight } from './game'
 import { terrainHeight } from './tide'
 import { cottage } from './obstacles'
@@ -47,9 +46,11 @@ export function routeMap(canvas: HTMLCanvasElement) {
       marks.clearRect(0, 0, w, h)
     }
     lowest = Math.min(lowest, f.y)
-    const span = (f.night ? galleryPickup : f.pickup) + 30
+    const m = f.mission,
+      deep = m.setting === 'cave' && !!m.shaft
+    const span = m.reach + 30
     const x = (v: number) => ((v + 14) * w) / span
-    const y = (v: number) => (f.night || f.dusk ? h - ((v + 19) * h) / 38 : h - ((v + 5) * h) / 24)
+    const y = (v: number) => (deep ? h - ((v + 19) * h) / 38 : h - ((v + 5) * h) / 24)
     ctx.fillStyle = '#091e2b'
     ctx.fillRect(0, 0, w, h)
     ctx.fillStyle = '#193643'
@@ -57,29 +58,30 @@ export function routeMap(canvas: HTMLCanvasElement) {
     ctx.save()
     ctx.beginPath()
     // Discover the lower shelf only after descending far enough to see it.
-    const bottom = f.dusk || f.night ? Math.min(h, y(lowest - 6)) : h
-    ctx.rect(x(left), 0, x(f.night ? Math.min(right, 15) : right) - x(left), bottom)
+    const bottom = deep ? Math.min(h, y(lowest - 6)) : h
+    const lit = m.lighting === 'night' ? Math.min(right, 15) : right
+    ctx.rect(x(left), 0, x(lit) - x(left), bottom)
     ctx.clip()
     ctx.fillStyle = '#15394a'
     ctx.fillRect(0, 0, w, h)
     for (let i = Math.max(0, Math.ceil(x(left))); i < Math.min(w, x(right)); i++) {
       const pos = (i * span) / w - 14
       const level = y(terrainHeight(f, pos))
-      const sea = !f.cave && pos > quayEdge && pos < shoreline(f.pickup)
+      const sea = m.setting !== 'cave' && pos > quayEdge && pos < shoreline(f.pickup)
       ctx.fillStyle = sea ? '#216995' : '#407775'
       ctx.fillRect(i, level, 1, h)
       ctx.fillStyle = sea ? '#62ceff' : '#83d6be'
       ctx.fillRect(i, level, 1, 4)
     }
     ctx.fillStyle = '#48757b'
-    if (f.cave) {
+    if (m.setting === 'cave') {
       ctx.beginPath()
       ctx.moveTo(x(15), 0)
-      for (const [pos, , roof] of f.route) if (pos >= 15) ctx.lineTo(x(pos), y(roof))
-      ctx.lineTo(x(f.route[f.route.length - 1][0]), 0)
+      for (const [pos, , roof] of m.route) if (pos >= 15) ctx.lineTo(x(pos), y(roof))
+      ctx.lineTo(x(m.route[m.route.length - 1][0]), 0)
       ctx.fill()
     } else {
-      if (!f.daisy) ctx.fillRect(x(lighthouse) - 5, y(10), 10, 70)
+      if (m.lighthouse) ctx.fillRect(x(lighthouse) - 5, y(10), 10, 70)
       ctx.fillRect(x(f.pickup + cottage) - 9, y(3), 18, 30)
     }
     ctx.fillStyle = '#ffdc70'

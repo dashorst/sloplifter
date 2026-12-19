@@ -1,7 +1,6 @@
 import { loadout } from './upgrades'
 import { test, expect } from 'vitest'
 import { initial, step } from './game'
-import { collapseFailure, collapseSeconds } from './quake'
 
 function seeded(seed: number) {
   return () => {
@@ -13,7 +12,7 @@ test('zero delay starts the rock falling on the tremor tick', () => {
   const rolls = [0, 0, 0, 0, 0.5, 0]
   const f = initial('high-pass', undefined, () => rolls.shift() ?? 0)
   expect(f.pickup).toBe(96)
-  expect(f.ticksLeft).toBe(collapseSeconds * 60)
+  expect(f.ticksLeft).toBe(180 * 60)
   expect(f.rocks.length).toBeGreaterThan(10)
   for (let i = 1; i < f.rocks.length; i++) expect(f.rocks[i].x - f.rocks[i - 1].x).toBeLessThan(8)
   f.x = 43
@@ -67,7 +66,7 @@ test('collapse blocks the entrance even with all survivors aboard', () => {
   const f = { ...initial('high-pass'), x: 20, y: 4, exited: 2, saved: 2, aboard: 1, ticksLeft: 1 }
   step(f, 0, 0)
   expect(f.sealed).toBe(true)
-  expect(f.end).toBe(collapseFailure)
+  expect(f.end).toBe('Cave sealed')
 })
 test('survivors already outside can still reach safety', () => {
   const f = { ...initial('high-pass', loadout(['seats'])), aboard: 2, ticksLeft: 1 }
@@ -130,7 +129,7 @@ test('the same part of the tunnel can shed rocks again without leaving it', () =
   expect(times.length).toBeGreaterThan(1)
 })
 test.each([
-  [collapseSeconds * 60, 127],
+  [180 * 60, 127],
   [1800, 119],
   [2, 102],
 ])('maximum release delay at %i ticks remaining', (ticks, max) => {

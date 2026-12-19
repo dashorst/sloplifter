@@ -2,12 +2,12 @@ import { harbor, gulls } from './harbor'
 import { quayEdge, shoreline } from './coast'
 import { wreckage } from './wreck'
 import { intensity } from './quake'
-import { gallery } from './cave'
+import { gallery, passage } from './cave'
 import { instruments } from './instruments'
 import { hangar } from './hangar'
 import { reward, repairCost } from './upgrades'
-import { baseHeight, seaLevel } from './tide'
-import { briefings, missionActions, numberOf, missionIds, type MissionId } from './missions'
+import { baseHeight, quayHeight, seaLevel } from './tide'
+import { missions, missionActions, numberOf, missionIds, type MissionId } from './missions'
 import { banner, guide, summary, timer } from './hud'
 import { grotto, rockfalls, lastLight, nightGallery } from './grotto'
 import { createSound } from './audio'
@@ -15,7 +15,7 @@ import { yaw } from './obstacles'
 import { battlefield, damageSmoke, surf, searchlight } from './effects'
 import './style.css'
 import * as T from 'three'
-import { civilianCounts, initial, step, dt } from './game'
+import { initial, step, dt } from './game'
 import { helicopter, island, person, buoy, storefront, lighthouseModel } from './models'
 import { paint, alpine } from './sky'
 const el = (id: string) => document.getElementById(id)!
@@ -51,14 +51,17 @@ base.add(city, shops, beacon)
 world.add(birds.flock)
 
 const lookout = island(true, false, true),
-  cave = grotto(),
+  tunnel = grotto(passage),
   shelter = island(false, true)
 const twilight = grotto(gallery),
   drawDusk = lastLight(world)
-world.add(cave, twilight, shelter, lookout)
+world.add(tunnel, twilight, shelter, lookout)
 const buoys = Array.from({ length: 4 }, () => buoy())
 world.add(...buoys)
-const people = Array.from({ length: Math.max(...Object.values(civilianCounts)) }, () => person())
+const people = Array.from(
+  { length: Math.max(...missionIds.map(id => missions[id].passengers)) },
+  () => person(),
+)
 const daisy = person(true)
 world.add(daisy.body)
 const wreck = wreckage(world, heli)
@@ -68,15 +71,15 @@ let f = initial(missionIds[0]),
   muted = false
 const shop = hangar(() => {
   if (mode === 'briefing') {
-    f = initial(f.mission, shop.specs())
+    f = initial(f.mission.id, shop.specs())
     change('briefing')
   }
 })
 let width = 0,
   height = 0
 function backdrop() {
-  const draw = f.cave ? alpine : paint
-  draw(el('sky') as HTMLCanvasElement, f.night)
+  const draw = f.mission.setting === 'cave' ? alpine : paint
+  draw(el('sky') as HTMLCanvasElement, f.mission.lighting === 'night')
   document.querySelector('strong')!.textContent = banner(f)
 }
 function resize() {
@@ -152,16 +155,16 @@ function change(next: string) {
   el('tide').hidden = !flying || timer(f).hidden
   el('missions').hidden = next !== 'end'
   document.querySelector('small')!.textContent =
-    numberOf(f.mission) + ' / ' + briefings[f.mission].name.toUpperCase()
-  el('front').hidden = !f.cave
+    numberOf(f.mission.id) + ' / ' + f.mission.name.toUpperCase()
+  el('front').hidden = f.mission.setting !== 'cave'
   el('pause').hidden = document.querySelector('section')!.hidden = !flying
   if (next === 'crash') return
   if (!flying) {
     panel.classList.add('overlay')
     message.hidden = false
     if (briefingOpen) {
-      const info = briefings[f.mission]
-      document.querySelector('small')!.textContent = 'MISSION BRIEFING / ' + numberOf(f.mission)
+      const info = f.mission
+      document.querySelector('small')!.textContent = 'MISSION BRIEFING / ' + numberOf(info.id)
       title.style.fontSize = 'clamp(28px,6vw,64px)'
       title.textContent = info.name
       message.textContent = info.story
@@ -176,7 +179,7 @@ function change(next: string) {
     if (f.end) {
       const losses = f.total - f.people.length
       const result = reward(f.saved, f.end === 'Mission complete', losses)
-      const earned = shop.award(f.mission, result)
+      const earned = shop.award(f.mission.id, result)
       const payout =
         '+' +
         earned +
@@ -186,7 +189,7 @@ function change(next: string) {
       message.textContent =
         summary(f) + '   /   ' + payout + (repairs ? ' · Repairs −' + repairs + ' cr' : '')
     }
-    const actions = missionActions(f.mission, f.end)
+    const actions = missionActions(f.mission.id, f.end)
     el('start').textContent = actions.primary.label
     if (f.end) {
       showMissions()
@@ -195,7 +198,7 @@ function change(next: string) {
   }
 }
 function showMissions() {
-  const { alternatives } = missionActions(f.mission, f.end)
+  const { alternatives } = missionActions(f.mission.id, f.end)
   el('missions').replaceChildren(
     ...alternatives.map(action => {
       const button = document.createElement('button')
@@ -206,10 +209,10 @@ function showMissions() {
   )
 }
 showMissions()
-function start(id: MissionId = f.mission) {
+function start(id: MissionId = f.mission.id) {
   if (mode !== 'pause' && mode !== 'briefing') {
     const replay = mode === 'end' && f.end === 'Mission complete'
-    const changed = id !== f.mission
+    const changed = id !== f.mission.id
     f = initial(id, shop.specs())
     if (changed) backdrop()
     if (mode === 'intro' || changed || replay) {
@@ -219,7 +222,7 @@ function start(id: MissionId = f.mission) {
   }
   change('fly')
 }
-el('start').onclick = () => start(missionActions(f.mission, f.end).primary.id)
+el('start').onclick = () => start(missionActions(f.mission.id, f.end).primary.id)
 
 el('pause').onclick = () => change('pause')
 window.onblur = () => {
@@ -279,12 +282,12 @@ function frame(now: number) {
         pressed('w') - pressed('s'),
         keys.has(' '),
         keys.has('f'),
-        f.cave && keys.has('v'),
+        f.mission.setting === 'cave' && keys.has('v'),
       )
       // Reserve the repair bill as damage occurs so restarting or reloading cannot erase it.
       if (f.armor < healthBefore) shop.adjustCredits(-repairCost(healthBefore, f.armor))
       if (sound && !muted)
-        for (const cue of f.cues) sound.play(cue, cue === 'rumble' ? intensity(f.ticksLeft) : 0)
+        for (const cue of f.cues) sound.play(cue, cue === 'rumble' ? intensity(f) : 0)
       remaining -= dt
       if (f.end) {
         change(f.armor === 0 ? 'crash' : 'end')
@@ -320,12 +323,14 @@ function frame(now: number) {
   if (intro || mode === 'fly') spin += elapsed * 23
   heli.rotor.rotation.y = spin
   heli.tail.rotation.z = -spin * 2
+  const m = f.mission,
+    cave = m.setting === 'cave'
   const zoom = intro ? Math.min(2.45, width * 0.077) : Math.min(1, width / 10)
   heli.body.scale.setScalar(zoom)
   heli.body.position.set(
     intro ? (portrait ? 0.06 : 0.305) * width : f.x,
     intro ? (portrait ? 1.7 : 4) + Math.sin(spin * 0.065) * 0.18 : f.y,
-    f.night ? 7 : 0,
+    m.lighting === 'night' ? 7 : 0,
   )
   heli.body.rotation.set(0, intro ? -0.42 : yaw(f.facing), intro ? -0.065 : f.bank, 'ZXY')
   heli.body.visible = f.armor > 0 && (!f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end)
@@ -335,59 +340,60 @@ function frame(now: number) {
   drawRocks(f)
   drawBattle(f, !intro)
   const level = seaLevel(f)
-  drawSurf(!intro && !f.cave, level, spin / 23)
-  base.position.y = baseHeight(false)
-  base.visible = !f.cave && !intro
-  shops.visible = f.daisy
-  beacon.visible = f.mission === 'rising-tide'
-  birds.flock.visible = !f.cave
-  lookout.visible = f.cave
+  drawSurf(!intro && !cave, level, spin / 23)
+  base.position.y = quayHeight
+  base.visible = !cave && !intro
+  shops.visible = m.setting !== 'cave' && m.shops
+  beacon.visible = m.setting !== 'cave' && m.lighthouse
+  birds.flock.visible = !cave
+  lookout.visible = cave
   house.position.x = f.pickup
-  house.visible = !intro && !f.cave
-  cave.visible = f.mission === 'high-pass'
-  twilight.visible = f.dusk || f.night
-  shelter.visible = f.cave
+  house.visible = !intro && !cave
+  tunnel.visible = m.setting === 'cave' && m.route === passage
+  twilight.visible = m.setting === 'cave' && m.route === gallery
+  shelter.visible = cave
   shelter.position.set(f.pickup, f.pickupY, 0)
   drawDusk(f)
   const nightBeam = drawNight(f)
-  sun.intensity = f.night
-    ? 0.65
-    : f.dusk
-      ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32))
-      : 2.4
+  sun.intensity =
+    m.lighting === 'night'
+      ? 0.65
+      : m.lighting === 'dusk'
+        ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32))
+        : 2.4
   buoys.forEach((b, i) => {
-    b.visible = !intro && !f.cave && quayEdge + 11 * (i + 1) < shoreline(f.pickup)
+    b.visible = !intro && !cave && quayEdge + 11 * (i + 1) < shoreline(f.pickup)
     b.position.set(quayEdge + 11 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)
   })
   daisy.body.visible = false
   people.forEach((model, i) => {
     model.body.visible = false
-    const p = f.daisy ? daisy : model
+    const p = m.client ? daisy : model
     const waiting = i >= f.exited + f.aboard
     const person = f.people[i]
     if (!person) return
     p.body.visible = !intro && (i < f.exited || waiting)
     p.body.position.set(person.x, 0, 1.8 + i * 0.04)
     p.pose(person.stride, person.walking, waiting)
-    p.body.position.y += waiting ? f.pickupY : baseHeight(f.cave)
+    p.body.position.y += waiting ? f.pickupY : baseHeight(m)
   })
   // Keep both the cabin and the walkers in frame on narrow screens.
-  const escort = f.exited > 0 && f.y === baseHeight(f.cave) && Math.abs(f.x) <= 3.6
+  const escort = f.exited > 0 && f.y === baseHeight(m) && Math.abs(f.x) <= 3.6
   const focus = escort ? Math.max(0, 8 + f.x - width / 2) : 0
-  const lookAhead = f.cave
+  const lookAhead = cave
     ? Math.min(3, width * 0.1) * Math.max(0, 1 - f.x / 22)
     : escort
       ? 0
       : Math.min(width * 0.21, Math.max(0, 10 - width / 2)) * f.facing
-  const shaftView = f.night || f.dusk ? Math.max(0, Math.min(1, (f.x - 25) / 8, (55 - f.x) / 8)) : 0
+  const shaftView = cave && m.shaft ? Math.max(0, Math.min(1, (f.x - 25) / 8, (55 - f.x) / 8)) : 0
   const cameraY = 6 + Math.max(0, f.y - 8) * 0.29 + Math.min(0, f.y) - shaftView * 2.6
   camera.position.set(intro ? 0 : f.x + lookAhead - Math.min(width * 0.28, focus), cameraY, 50)
   if (f.shake && !f.sealed) {
-    const amplitude = (0.075 + 0.19 * intensity(f.ticksLeft)) * Math.min(1, f.shake / 15)
+    const amplitude = (0.075 + 0.19 * intensity(f)) * Math.min(1, f.shake / 15)
     camera.position.x += amplitude * Math.sin(f.shake * 0.82)
     camera.position.y += amplitude * 0.75 * Math.sin(f.shake * 1.17)
   }
-  if (!f.cave) birds.animate(spin / 23, camera.position.x, width)
+  if (!cave) birds.animate(spin / 23, camera.position.x, width)
   if (mode === 'fly') updateDials(f, camera.position.x, width, nightBeam)
   renderer.render(world, camera)
   requestAnimationFrame(frame)

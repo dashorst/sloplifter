@@ -1,3 +1,4 @@
+import { missionActions } from './missions'
 import { grotto } from './grotto'
 import { islanders } from './combat'
 import { createSound } from './audio'
@@ -86,7 +87,6 @@ function change(next: string) {
   const flying = mode === 'fly'
   panel.hidden = flying
   el('caves').hidden = next === 'pause'
-  el('caves').textContent = f.cave ? '01 · North Sound' : '02 · High Pass'
   document.querySelector('small')!.textContent = f.cave ? '02 / HIGH PASS' : '01 / NORTH SOUND'
   el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
   if (!flying) {
@@ -107,21 +107,22 @@ function change(next: string) {
                 : f.end
                   ? 'Slow down over the yellow pad before landing.'
                   : 'Release controls to hover.'
-    el('start').textContent = f.end ? 'Fly again →' : 'Resume →'
+    const actions = missionActions(f.cave, f.end)
+    el('start').textContent = actions.primary.label
+    el('caves').textContent = actions.secondary.label
+    if (f.end) el('start').focus()
   }
 }
-function start() {
+function start(cave = f.cave) {
   if (mode !== 'pause') {
-    f = initial(f.cave)
+    const changed = cave !== f.cave
+    f = initial(cave)
+    if (changed) backdrop()
   }
   change('fly')
 }
-el('start').onclick = start
-el('caves').onclick = () => {
-  f = initial(!f.cave)
-  backdrop()
-  change('fly')
-}
+el('start').onclick = () => start(missionActions(f.cave, f.end).primary.cave)
+el('caves').onclick = () => start(missionActions(f.cave, f.end).secondary.cave)
 el('pause').onclick = () => change('pause')
 window.onblur = () => {
   if (mode === 'fly') change('pause')

@@ -1,3 +1,4 @@
+import type { NightBeam } from './nightLight'
 import { terrainHeight } from './tide'
 import { routeMap } from './routeMap'
 import { landingDamage, type LandingLimits, type Flight } from './game'
@@ -47,10 +48,10 @@ export function instruments(panel: HTMLElement) {
   const vertical = dial(panel, 'DESCENT', 7)
   const altitude = panel.querySelector<HTMLOutputElement>('#altitude')!
   const chart = routeMap(panel.querySelector('canvas')!)
-  return (f: Flight, center: number, width: number) => {
+  return (f: Flight, center: number, width: number, beam?: NightBeam) => {
     const meters = Math.max(0, (f.y - terrainHeight(f, f.x)) * 10).toFixed(1)
     if (altitude.value !== meters) altitude.value = meters
-    chart(f, center, width)
+    chart(f, center, width, beam)
     horizontal(Math.abs(f.vx), f.specs.landing.drift)
     vertical(Math.max(0, -f.vy), f.specs.landing.descent)
   }

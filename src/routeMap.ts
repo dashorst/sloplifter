@@ -1,3 +1,4 @@
+import type { NightBeam } from './nightLight'
 import { quayEdge, shoreline, lighthouse } from './coast'
 import { galleryPickup } from './cave'
 import type { Flight } from './game'
@@ -32,13 +33,18 @@ export function routeMap(canvas: HTMLCanvasElement) {
     markerY = (h / rect.height) * 0.42
   }).observe(canvas)
   const explore = exploration()
+  const surveyed = document.createElement('canvas')
+  surveyed.width = w
+  surveyed.height = h
+  const marks = surveyed.getContext('2d')!
   let current: Flight | undefined
   let lowest = 0
-  return (f: Flight, center: number, width: number) => {
+  return (f: Flight, center: number, width: number, beam?: NightBeam) => {
     const { left, right } = explore(f, center, width)
     if (f !== current) {
       current = f
       lowest = 0
+      marks.clearRect(0, 0, w, h)
     }
     lowest = Math.min(lowest, f.y)
     const span = (f.night ? galleryPickup : f.pickup) + 30
@@ -52,7 +58,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
     ctx.beginPath()
     // Discover the lower shelf only after descending far enough to see it.
     const bottom = f.dusk || f.night ? Math.min(h, y(lowest - 6)) : h
-    ctx.rect(x(left), 0, x(right) - x(left), bottom)
+    ctx.rect(x(left), 0, x(f.night ? Math.min(right, 15) : right) - x(left), bottom)
     ctx.clip()
     ctx.fillStyle = '#15394a'
     ctx.fillRect(0, 0, w, h)
@@ -80,6 +86,21 @@ export function routeMap(canvas: HTMLCanvasElement) {
     for (const pad of [0, f.pickup])
       ctx.fillRect(x(pad - 3.6), y(terrainHeight(f, pad)) - 5, x(3.6) - x(-3.6), 6)
     ctx.restore()
+    if (beam) {
+      // Remember only surfaces actually struck by the lamp, never the hidden tunnel profile.
+      const { angle, spread, range, distances } = beam
+      for (let i = 1; i < distances.length - 1; i++) {
+        const d = distances[i]
+        if (d >= range - 0.05) continue
+        const a = angle + spread * ((2 * i) / (distances.length - 1) - 1)
+        const px = beam.x + d * Math.cos(a),
+          py = beam.y + d * Math.sin(a)
+        if (px < 15) continue
+        marks.fillStyle = Math.abs(py - f.pickupY) < 0.01 ? '#ffdc70' : '#83d6be'
+        marks.fillRect(x(px) - 1.5, y(py) - 1.5, 3, 3)
+      }
+      ctx.drawImage(surveyed, 0, 0)
+    }
     ctx.translate(x(f.x), y(f.y + 1))
     ctx.scale(f.heading * markerX, markerY)
     ctx.beginPath()

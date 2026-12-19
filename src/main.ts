@@ -16,7 +16,7 @@ import {
   missionIds,
   type MissionId,
 } from './missions'
-import { grotto, rockfalls, lastLight } from './grotto'
+import { grotto, rockfalls, lastLight, nightGallery } from './grotto'
 import { createSound } from './audio'
 import { yaw } from './obstacles'
 import { battlefield, damageSmoke, surf, searchlight } from './effects'
@@ -38,6 +38,7 @@ if (!canvas.getContext('webgl2', { alpha: true, antialias: true })) {
 const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
 const world = new T.Scene(),
   camera = new T.OrthographicCamera()
+const drawNight = nightGallery(world)
 const drawRocks = rockfalls(world)
 const drawBattle = battlefield(world)
 const beam = searchlight(world)
@@ -382,7 +383,7 @@ function frame(now: number) {
   heli.body.position.set(
     intro ? (portrait ? 0.06 : 0.305) * width : f.x,
     intro ? (portrait ? 1.7 : 4) + Math.sin(spin * 0.065) * 0.18 : f.y,
-    0,
+    f.night ? 7 : 0,
   )
   heli.body.rotation.set(0, intro ? -0.42 : yaw(f.facing), intro ? -0.065 : f.bank, 'ZXY')
   heli.body.visible = f.armor > 0 && (!f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end)
@@ -406,6 +407,7 @@ function frame(now: number) {
   shelter.visible = f.cave
   shelter.position.set(f.pickup, f.pickupY, 0)
   drawDusk(f)
+  const nightBeam = drawNight(f)
   sun.intensity = f.night
     ? 0.65
     : f.dusk
@@ -444,7 +446,7 @@ function frame(now: number) {
     camera.position.y += amplitude * 0.75 * Math.sin(f.shake * 1.17)
   }
   if (!f.cave) birds.animate(spin / 23, camera.position.x, width)
-  if (mode === 'fly') updateDials(f, camera.position.x, width)
+  if (mode === 'fly') updateDials(f, camera.position.x, width, nightBeam)
   renderer.render(world, camera)
   requestAnimationFrame(frame)
 }

@@ -1,3 +1,4 @@
+import { nightLight, rayCount } from './nightLight'
 import { daylightTicks } from './missions'
 import type { Flight } from './game'
 import { entrance, hazards } from './quake'
@@ -318,11 +319,88 @@ export function lastLight(world: T.Scene) {
   veil.renderOrder = -1
   world.add(veil)
   return (f: Flight) => {
-    veil.visible = f.dusk || f.night
+    veil.visible = f.dusk
     if (!veil.visible) return
     uniforms.day.value = f.ticksLeft / daylightTicks
     uniforms.lamp.value.set(f.x + 1.5 * f.facing, f.y + 0.7)
     uniforms.facing.value = f.facing
     uniforms.power.value = f.armor ? f.specs.lightRange : 0
+  }
+}
+
+// In the night gallery the mask sits in front of the scenery and behind the aircraft.
+export function nightGallery(world: T.Scene) {
+  const trace = nightLight()
+  const uniforms = {
+    origin: { value: new T.Vector2() },
+    axis: { value: new T.Vector2() },
+    spread: { value: 0 },
+    range: { value: 0 },
+    limits: { value: new Float32Array(rayCount) },
+    hits: { value: new Float32Array(24) },
+  }
+  const material = new T.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+   varying vec2 point;
+   void main(){
+    vec4 pos=modelMatrix*vec4(position,1.);
+    point=pos.xy;
+    gl_Position=projectionMatrix*viewMatrix*pos;
+   }`,
+    fragmentShader: `
+   varying vec2 point;
+   uniform vec2 origin,axis;
+   uniform float spread,range;
+   uniform float limits[${rayCount}];
+   uniform vec4 hits[6];
+   void main(){
+    vec2 p=point-origin;
+    float dist=length(p);
+    float forward=dot(p,axis);
+    float crosswise=dot(p,vec2(-axis.y,axis.x));
+    float angle=atan(crosswise,max(.0001,forward))/spread;
+    float index=clamp(angle*.5+.5,0.,1.)*${rayCount - 1}.;
+    int i=int(index);
+    float stop=mix(limits[i],limits[min(i+1,${rayCount - 1})],fract(index));
+    float direct=step(0.,forward)*(1.-smoothstep(.38,1.,abs(angle)))
+      *(1.-smoothstep(stop-.04,stop+.18,dist))
+      *(1.-smoothstep(.48,1.,dist/max(range,.001)));
+    float indirect=0.;
+    for(int j=0;j<6;j++){
+     vec2 offset=point-hits[j].xy;
+     float r=length(offset);
+     vec2 normal=hits[j].zw;
+     float diffuse=max(0.,dot(normal,offset)/max(r,.01));
+     float local=length(normal)*(1.-smoothstep(0.,2.8,r));
+     float attenuation=1.-smoothstep(0.,12.+range*.5,r);
+     indirect+=(.45*local+.24*diffuse)*attenuation*sqrt(attenuation);
+    }
+    float inside=smoothstep(12.,15.,point.x);
+    float light=clamp(direct+min(.58,indirect),0.,1.);
+    float opacity=mix(.48,1.-light,inside);
+    vec3 dark=vec3(.006,.009,.019);
+    // Scattered light in the air makes the beam readable even over the void.
+    float haze=direct*(.07+.44*exp(-dist*.65));
+    gl_FragColor=vec4(mix(dark,vec3(.83,.88,.76),haze/max(.001,opacity+haze)),min(1.,opacity+haze));
+   }`,
+  })
+  const mask = new T.Mesh(new T.PlaneGeometry(300, 100), material)
+  mask.position.z = 3
+  mask.renderOrder = 5
+  world.add(mask)
+  return (f: Flight) => {
+    mask.visible = f.night
+    if (!f.night) return
+    const beam = trace(f)
+    uniforms.origin.value.set(beam.x, beam.y)
+    uniforms.axis.value.set(Math.cos(beam.angle), Math.sin(beam.angle))
+    uniforms.range.value = beam.range
+    uniforms.spread.value = beam.spread
+    uniforms.limits.value = beam.distances
+    uniforms.hits.value = beam.bounce
+    return beam
   }
 }

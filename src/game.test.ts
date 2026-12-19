@@ -22,7 +22,7 @@ test('round trip', () => {
       fly(3, 0, -1)
       fly(30)
     }
-    fly(100)
+    fly(300)
     expect(f.saved).toBe(dir === 1 ? 0 : 3)
     expect(f.aboard).toBe(dir === 1 ? 3 : 0)
   }
@@ -143,4 +143,40 @@ test('shots above the group do not interrupt rescue', () => {
   const f = { ...initial(), x: 48, y: 2 }
   for (let i = 0; i < 20; i++) step(f, 0, 0, true)
   expect(f.end).toBe('')
+})
+test('boarding requires reaching the door and stops on early takeoff', () => {
+  const f = { ...initial(), x: 46 }
+  for (let i = 0; i < 30; i++) step(f, 0, 0)
+  expect(f.people[0].x).toBeLessThan(50)
+  expect(f.aboard).toBe(0)
+  for (let i = 0; i < 60; i++) step(f, 0, 0)
+  expect(f.aboard).toBe(1)
+  expect(f.people[0].x).toBeCloseTo(45.54, 1)
+  for (let i = 0; i < 120; i++) step(f, 0, 1)
+  expect(f.aboard).toBe(1)
+  expect(f.people[1].x).toBeCloseTo(50.68)
+})
+test('passengers exit in order and walk to the lighthouse before victory', () => {
+  const f = { ...initial(), aboard: 3 }
+  for (let i = 0; i < 24; i++) step(f, 0, 0)
+  expect(f.aboard).toBe(2)
+  expect(f.people[0].walking).toBe(true)
+  expect(f.people[0].x).toBeCloseTo(-0.51, 1)
+  for (let i = 0; i < 48; i++) step(f, 0, 0)
+  expect(f.aboard).toBe(0)
+  expect(f.end).toBe('')
+  expect(f.people[0].x).toBeLessThan(f.people[1].x)
+  for (let i = 0; i < 160; i++) step(f, 0, 0)
+  expect(f.people.every(p => p.x < -5 && !p.walking)).toBe(true)
+  expect(f.end).toBe('Mission complete')
+})
+test.each([
+  [27, 2],
+  [42, -1],
+])('friendly fire follows the queue after %i ticks', (ticks, victim) => {
+  const f = { ...initial(), x: 48 }
+  for (let i = 0; i < ticks; i++) step(f, 0, 0)
+  step(f, 0, 0, true)
+  expect(f.casualty).toBe(victim)
+  expect(f.end).toBe(victim < 0 ? '' : 'Friendly fire')
 })

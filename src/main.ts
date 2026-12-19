@@ -30,7 +30,7 @@ house.position.x = pads[1]
 const buoys = [buoy(), buoy(), buoy()]
 world.add(...buoys)
 const people = islanders.map(() => person())
-world.add(heli.body, base, house, ...people)
+world.add(heli.body, base, house, ...people.map(p => p.body))
 let width = 0,
   height = 0
 function resize() {
@@ -167,7 +167,12 @@ function frame(now: number) {
             ? 'BOARDING'
             : 'UNLOADING'
     el('guide').textContent =
-      f.y === 0 && Math.abs(f.x) <= 3.6 && !f.aboard ? '↑ LIFT OFF   /   ISLAND →' : hint
+      f.saved === 3
+        ? 'WALKING TO SAFETY'
+        : f.y === 0 && Math.abs(f.x) <= 3.6 && !f.aboard
+          ? '↑ LIFT OFF   /   ISLAND →'
+          : hint
+    if (f.y === 0 && Math.abs(f.x) <= 3.6 && f.aboard) el('guide').textContent = 'UNLOADING'
     if (f.flash) el('guide').textContent = 'HIT  /  ARMOR ' + f.armor
     else if (f.jet.active && f.jet.x < f.x) el('guide').textContent = '← JET   /   CLIMB OR DIVE'
     else if (f.tanks.some(t => t.alive && t.charge >= 0.7))
@@ -210,10 +215,20 @@ function frame(now: number) {
     b.position.set(12 * (i + 1), -0.6 + 0.12 * Math.sin(i + spin * 0.1), 0)
   })
   people.forEach((p, i) => {
-    p.visible = !intro && i !== f.casualty && i >= f.saved + f.aboard
-    p.position.set(islanders[i], 0, 0.8)
+    const waiting = i >= f.saved + f.aboard
+    const person = f.people[i]
+    p.body.visible = !intro && i !== f.casualty && (i < f.saved || waiting)
+    p.body.position.set(person.x, 0, 1.8 + i * 0.04)
+    p.pose(person.stride, person.walking, waiting)
   })
-  camera.position.set(intro ? 0 : f.x, 6 + Math.max(0, f.y - 8) * 0.29, 50)
+  // Keep both the cabin and the walkers in frame on narrow screens.
+  const escort = f.saved > 0 && f.y === 0 && Math.abs(f.x) <= 3.6
+  const focus = escort ? Math.max(0, 8 + f.x - width / 2) : 0
+  camera.position.set(
+    intro ? 0 : f.x - Math.min(width * 0.28, focus),
+    6 + Math.max(0, f.y - 8) * 0.29,
+    50,
+  )
   renderer.render(world, camera)
   requestAnimationFrame(frame)
 }

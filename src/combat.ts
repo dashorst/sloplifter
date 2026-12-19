@@ -115,8 +115,8 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     } else {
       // Check the whole tick so a fast round cannot skip a narrow target.
       if (f.casualty < 0 && Math.min(oldY, s.y) <= 1.25 && Math.max(oldY, s.y) >= 0) {
-        const victim = islanders.findIndex(
-          (x, i) =>
+        const victim = f.people.findIndex(
+          ({ x }, i) =>
             i >= f.aboard + f.saved &&
             Math.min(oldX, s.x) <= x + 0.23 &&
             Math.max(oldX, s.x) >= x - 0.23,

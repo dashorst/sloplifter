@@ -95,12 +95,32 @@ export function island(home: boolean) {
 }
 export function person() {
   const p = new T.Group()
-  add(p, ink, 0, 0.25, 0, 0.29, 0.5, 0.3)
+  const limbs = new T.Group()
+  p.add(limbs)
+  for (const side of [-1, 1]) {
+    const leg = new T.Group(),
+      arm = new T.Group()
+    leg.position.set(side * 0.075, 0.47, side * 0.1)
+    arm.position.set(side * 0.18, 0.82, side * 0.18)
+    add(leg, ink, 0, -0.23, 0, 0.135, 0.46, 0.14)
+    add(arm, red, 0, -0.19, 0, 0.115, 0.39, 0.12)
+    limbs.add(leg, arm)
+  }
   add(p, red, 0, 0.65, 0, 0.46, 0.55, 0.35)
   add(p, 0xffcb89, 0, 1, 0, 0.39, 0.39, 0.4, round)
   add(p, gold, 0, 1.18, 0, 0.46, 0.14, 0.42)
-  add(p, red, -0.29, 0.87, 0, 0.13, 0.55, 0.16).rotation.z = 0.55
-  return p
+  return {
+    body: p,
+    pose(stride: number, walking: boolean, waiting: boolean) {
+      const swing = walking ? Math.sin(stride) * 0.65 : 0
+      const [leftLeg, leftArm, rightLeg, rightArm] = limbs.children
+      leftLeg.rotation.z = swing
+      rightLeg.rotation.z = -swing
+      leftArm.rotation.z = waiting && !walking ? -2.65 : -swing
+      rightArm.rotation.z = swing
+      p.position.y = walking ? 0.065 * Math.abs(Math.sin(stride)) : 0
+    },
+  }
 }
 export function buoy() {
   const b = new T.Group()

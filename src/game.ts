@@ -1,7 +1,8 @@
-import { arsenal, combat } from './combat'
+import { arsenal, combat, islanders } from './combat'
 import { pads, collision } from './obstacles'
 export const initial = () => ({
   ...arsenal(),
+  people: islanders.map(x => ({ x, stride: 0, walking: false })),
   heading: 1,
   facing: 1,
   bank: 0,
@@ -47,18 +48,37 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   if (f.y <= 0 && pad >= 0) {
     if (f.vy < -5.95 || Math.abs(f.vx) > 6) f.end = 'Hard landing'
     f.y = f.vy = 0
-    if (Math.abs(f.vx) < 1 && !f.end) {
-      if (++f.timer >= 24) {
-        f.timer = 0
-        if (pad === 1 && f.aboard + f.saved < 3) f.aboard++
-        if (pad === 0 && f.aboard > 0) {
-          f.aboard--
-          if (++f.saved === 3) f.end = 'Mission complete'
-        }
-      }
-    } else f.timer = 0
-  } else {
+  } else if (f.y <= 0) f.end = 'Lost at sea'
+  if (!f.end) transfer(f, f.y === 0 && Math.abs(f.vx) < 1 ? pad : -1)
+}
+
+function transfer(f: Flight, pad: number) {
+  const door = f.x - 0.46 * f.facing
+  if (pad < 0) f.timer = 0
+  else f.timer++
+  // The first saved people have exited, followed by those still aboard.
+  if (pad === 0 && f.aboard && f.timer >= 24) {
+    f.people[f.saved].x = door
+    f.saved++
+    f.aboard--
     f.timer = 0
-    if (f.y <= 0) f.end = 'Lost at sea'
   }
+  const next = f.saved + f.aboard
+  f.people.forEach((person, i) => {
+    person.walking = false
+    if (i >= f.saved && i < next) return
+    const approaching = pad === 1 && i >= next
+    const target =
+      i < f.saved ? -7.5 + i * 0.78 : approaching ? door + (i - next) * 0.68 : islanders[i]
+    const distance = target - person.x
+    const travel = Math.sign(distance) * Math.min(Math.abs(distance), 3.2 * dt)
+    person.x += travel
+    person.walking = Math.abs(travel) > 0.0001
+    person.stride += travel * 6
+    if (approaching && i === next && Math.abs(distance) < 0.06 && f.timer >= 18) {
+      f.aboard++
+      f.timer = 0
+    }
+  })
+  if (f.saved === 3 && f.people.every(p => !p.walking)) f.end = 'Mission complete'
 }

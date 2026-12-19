@@ -59,7 +59,8 @@ export function routeMap(canvas: HTMLCanvasElement) {
     ctx.beginPath()
     // Discover the lower shelf only after descending far enough to see it.
     const bottom = deep ? Math.min(h, y(lowest - 6)) : h
-    const lit = m.lighting === 'night' ? Math.min(right, 15) : right
+    const edge = m.dark ?? Infinity
+    const lit = Math.min(right, edge)
     ctx.rect(x(left), 0, x(lit) - x(left), bottom)
     ctx.clip()
     ctx.fillStyle = '#15394a'
@@ -97,7 +98,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
         const a = angle + spread * ((2 * i) / (distances.length - 1) - 1)
         const px = beam.x + d * Math.cos(a),
           py = beam.y + d * Math.sin(a)
-        if (px < 15) continue
+        if (px < edge) continue
         marks.fillStyle = Math.abs(py - m.pickup.y) < 0.01 ? '#ffdc70' : '#83d6be'
         marks.fillRect(x(px) - 1.5, y(py) - 1.5, 3, 3)
       }

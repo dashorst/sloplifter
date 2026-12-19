@@ -1,4 +1,4 @@
-import { cavePickup, gallery, galleryPickup, passage, shaft } from './cave'
+import { cavePickup, gallery, galleryPickup, passage, ridge, shaft } from './cave'
 import { tideTicks } from './tide'
 
 export const missionIds = [
@@ -21,6 +21,8 @@ type Common = {
   reach: number
   passengers: number
   lighting: 'day' | 'dusk' | 'night'
+  // Past this x only the cabin light shows the cave, and the map charts only what it struck.
+  dark?: number
   clock?: Clock
   patrols?: number[]
   client?: { arrived: string; missed: string }
@@ -131,6 +133,7 @@ export const missions: Record<MissionId, Mission> = {
     reach: galleryPickup,
     passengers: 2,
     lighting: 'night',
+    dark: ridge[0][0],
     hud: { ...alpine, destination: 'SHAFT', timer: () => '', shaft: true },
   },
   'high-pass': {

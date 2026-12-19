@@ -523,7 +523,7 @@ function frame(now: number) {
   heli.body.position.set(
     intro ? (portrait ? 0.06 : 0.305) * width : f.x,
     intro ? (portrait ? 1.7 : 4) + Math.sin(spin * 0.065) * 0.18 : f.y,
-    m.lighting === 'night' ? 7 : 0,
+    m.dark === undefined ? 0 : 7,
   )
   heli.body.rotation.set(0, intro ? -0.42 : yaw(f.facing), intro ? -0.065 : f.bank, 'ZXY')
   heli.body.visible = f.armor > 0 && (!f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end)

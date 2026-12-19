@@ -405,7 +405,7 @@ export function nightGallery(world: T.Scene) {
   mask.renderOrder = 5
   world.add(mask)
   return (f: Flight) => {
-    mask.visible = f.mission.lighting === 'night'
+    mask.visible = f.mission.dark !== undefined
     if (!mask.visible) return
     const beam = trace(f)
     uniforms.origin.value.set(beam.x, beam.y)

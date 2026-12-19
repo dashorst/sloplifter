@@ -207,7 +207,7 @@ export function searchlight(world: T.Scene) {
     lamp.visible = f.armor > 0
     const night = f.mission.lighting === 'night'
     beam.visible = !night && lamp.visible && (f.mission.setting === 'cave' || f.specs.light)
-    lamp.position.set(f.x + 1.5 * f.facing, f.y + 0.7, night ? 8.4 : 1.4)
+    lamp.position.set(f.x + 1.5 * f.facing, f.y + 0.7, f.mission.dark === undefined ? 1.4 : 8.4)
     if (!beam.visible) return
     beam.position.copy(lamp.position)
     const angle = Math.atan2(-0.95 + 0.56 * Math.abs(f.facing), f.facing) + f.bank

@@ -7,7 +7,14 @@ test('round trip', () => {
   }
   for (const dir of [1, -1]) {
     fly(60, 0, 1)
-    fly(288, dir)
+    if (dir === 1) fly(288, dir)
+    else {
+      fly(70, dir)
+      fly(30, dir, 1)
+      fly(120, dir)
+      fly(30, dir, -1)
+      fly(38, dir)
+    }
     fly(100)
     fly(45, 0, -1)
     fly(60)
@@ -96,4 +103,23 @@ test('one burst for a destroyed tank and no repeated gun sound during cooldown',
     cues.push(...f.cues)
   }
   expect(cues).toEqual(['gun', 'explosion'])
+})
+test('return flight gets a warning and can shoot down the jet', () => {
+  const f = { ...initial(), x: 40, y: 8, aboard: 3, heading: -1, facing: -1 }
+  step(f, 0, 0)
+  expect(f.cues).toContain('alert')
+  for (let i = 0; i < 80; i++) step(f, 0, 0, true)
+  expect(f.jet.destroyed).toBe(true)
+  expect(f.jet.fired).toBe(false)
+})
+test('an altitude change avoids a return attack', () => {
+  for (const climb of [0, 1]) {
+    const f = { ...initial(), x: 40, y: 7, aboard: 3 }
+    for (const t of f.tanks) t.alive = false
+    step(f, 0, 0)
+    for (let i = 0; i < 250; i++) step(f, 0, climb)
+    expect(f.jet.fired).toBe(true)
+    expect(f.end).toBe(climb ? '' : 'Midair collision')
+    expect(f.armor).toBe(climb ? 3 : 2)
+  }
 })

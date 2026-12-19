@@ -1,10 +1,20 @@
 import * as T from 'three'
-import { tank, causeway } from './models'
+import { interceptor, tank, causeway } from './models'
 import type { Flight } from './game'
 
 export function battlefield(world: T.Scene) {
   const group = new T.Group()
   world.add(group)
+  const jet = interceptor()
+  const lane = new T.Group()
+  const dash = new T.BoxGeometry(0.52, 0.05, 0.05)
+  const warning = new T.MeshBasicMaterial({ color: 0xff4326 })
+  for (let i = 0; i < 60; i++) {
+    const m = new T.Mesh(dash, warning)
+    m.position.x = i + 2.5
+    lane.add(m)
+  }
+  group.add(jet, lane)
   const patrols = [tank(), tank()]
   for (const t of patrols) group.add(t.body)
   const bridges = [causeway(), causeway()]
@@ -18,6 +28,10 @@ export function battlefield(world: T.Scene) {
   return (f: Flight, visible: boolean) => {
     group.visible = visible
     if (!visible) return
+    jet.visible = f.jet.active
+    jet.position.set(f.jet.x, f.jet.y, 0)
+    lane.visible = f.jet.active && f.jet.x < f.x
+    lane.position.set(f.jet.x, f.jet.y, -1)
     f.tanks.forEach((t, i) => {
       bridges[i].position.x = t.center
       const { body, gun, aim } = patrols[i]

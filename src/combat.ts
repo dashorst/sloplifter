@@ -1,11 +1,12 @@
 import type { Flight } from './game'
 
-export type Cue = 'gun' | 'cannon' | 'hit' | 'explosion'
+export type Cue = 'alert' | 'gun' | 'cannon' | 'hit' | 'explosion'
 type Shot = { x: number; y: number; vx: number; vy: number; enemy: boolean }
 type Burst = { x: number; y: number; life: number }
 
 export function arsenal() {
   return {
+    jet: { x: -6, y: 0, active: false, destroyed: false, fired: false, delay: 0 },
     tanks: [16, 32].map(center => ({
       center,
       x: center,
@@ -23,8 +24,35 @@ export function arsenal() {
   }
 }
 
+// A return-leg attack locks its altitude at entry. Staying clear of
+// the marked lane avoids both the burst and the aircraft.
+function attackRun(f: Flight, dt: number) {
+  const j = f.jet
+  if (j.destroyed) return
+  if (!j.active) {
+    j.delay = Math.max(0, j.delay - dt)
+    if (j.delay || !f.aboard || f.x < 12 || f.x > 42) return
+    j.active = true
+    j.fired = false
+    j.x = -6
+    j.y = Math.max(4, Math.min(13, f.y + 1))
+    f.cues.push('alert')
+  }
+  j.x += dt * 13
+  if (!j.fired && f.x - j.x <= 22) {
+    j.fired = true
+    f.cues.push('cannon')
+    f.shots.push({ x: j.x + 2, y: j.y, vx: 21, vy: 0, enemy: true })
+  }
+  if (j.x > 55) {
+    j.active = false
+    j.delay = 4
+  }
+}
+
 export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
-  const { shots, bursts, tanks } = f
+  const { shots, bursts, tanks, jet } = f
+  attackRun(f, dt)
   f.flash = Math.max(0, f.flash - dt)
   f.bursts = bursts.filter(b => {
     b.life -= dt
@@ -81,6 +109,13 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
         return false
       }
     } else {
+      if (jet.active && Math.abs(jet.x - s.x) < 2.1 && Math.abs(jet.y - s.y) < 0.65) {
+        jet.active = false
+        jet.destroyed = true
+        f.cues.push('explosion')
+        f.bursts.push({ x: jet.x, y: jet.y, life: 0.55 })
+        return false
+      }
       const hit = tanks.find(t => t.alive && Math.abs(t.x - s.x) < 1.45 && s.y <= 1.55)
       if (hit) {
         f.cues.push('explosion')
@@ -91,4 +126,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     }
     return s.y >= 0 && s.y < 18 && s.x > -6 && s.x < 54
   })
+  if (jet.active && Math.abs(jet.x - f.x) < 2.8 && Math.abs(jet.y - f.y - 1) < 1.4) {
+    f.end = 'Midair collision'
+  }
 }

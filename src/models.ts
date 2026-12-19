@@ -134,3 +134,19 @@ export function causeway() {
   for (let x = -4; x <= 4; x++) add(g, gold, x, -0.24, 0.52, 0.33, 0.32, 0.05).rotation.z = 0.34
   return g
 }
+
+export function interceptor() {
+  const jet = new T.Group()
+  add(jet, ink, 0, 0, 0, 4.7, 0.84, 1, round)
+  add(jet, 0x8097a4, 0.25, 0.1, 0, 3.8, 0.65, 1, round)
+  add(jet, 0x213848, 0.64, 0.39, 0, 1.35, 0.58, 0.78, round)
+  add(jet, red, -1.62, 0.49, 0, 0.54, 1.2, 0.15).rotation.z = 0.43
+  add(jet, ink, -1.89, 0, 0, 0.45, 0.56, 0.67)
+  add(jet, gold, -2.36, 0, 0, 0.76, 0.32, 0.4, round)
+  for (const side of [-1, 1]) {
+    add(jet, 0x465f76, -0.45, 0, side * 1.14, 1.05, 0.14, 2.7).rotation.y = -side * 0.44
+    add(jet, red, -0.97, 0, side * 2.35, 0.95, 0.15, 0.25)
+  }
+  jet.rotation.x = 0.35
+  return jet
+}

@@ -75,15 +75,18 @@ function change(next: string) {
     panel.classList.add('overlay')
     title.style.fontSize = 'min(8vw,12vh)'
     title.textContent = f.end.split(' · ')[0] || 'Paused'
-    message.textContent = f.end.includes(' · ')
-      ? 'Impact with the ' + f.end.split(' · ')[1] + '. Keep clear of the scenery.'
-      : f.saved === 3
-        ? 'All three islanders are safe.'
-        : f.end === 'Shot down' || f.end === 'Collision'
-          ? 'Dodge the red line or fire down from above.'
-          : f.end
-            ? 'Slow down over the yellow pad before landing.'
-            : 'Release controls to hover.'
+    message.textContent =
+      f.end === 'Midair collision'
+        ? 'Climb or dive away from the red flight path.'
+        : f.end.includes(' · ')
+          ? 'Impact with the ' + f.end.split(' · ')[1] + '. Keep clear of the scenery.'
+          : f.saved === 3
+            ? 'All three islanders are safe.'
+            : f.end === 'Shot down' || f.end === 'Collision'
+              ? 'Dodge the red line or fire down from above.'
+              : f.end
+                ? 'Slow down over the yellow pad before landing.'
+                : 'Release controls to hover.'
     el('start').textContent = f.end ? 'Fly again →' : 'Resume →'
   }
 }
@@ -163,6 +166,7 @@ function frame(now: number) {
     el('guide').textContent =
       f.y === 0 && Math.abs(f.x) <= 3.6 && !f.aboard ? '↑ LIFT OFF   /   ISLAND →' : hint
     if (f.flash) el('guide').textContent = 'HIT  /  ARMOR ' + f.armor
+    else if (f.jet.active && f.jet.x < f.x) el('guide').textContent = '← JET   /   CLIMB OR DIVE'
     else if (f.tanks.some(t => t.alive && t.charge >= 0.7))
       el('guide').textContent = '⚠ MOVE  /  TANK LOCK'
     else if (f.y > 0 && Math.abs(delta) <= 3.6) {

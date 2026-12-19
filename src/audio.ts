@@ -38,6 +38,7 @@ export function createSound(ctx: AudioContext) {
 
   // Pitch drop, noise cutoff, decay time and peak gain.
   const voices = {
+    alert: [520, 1040, 380, 0.55, 0.13],
     gun: [460, 95, 4200, 0.12, 0.15],
     cannon: [215, 48, 1500, 0.4, 0.21],
     hit: [720, 135, 2800, 0.24, 0.14],

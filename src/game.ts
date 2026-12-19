@@ -44,11 +44,8 @@ export function initial(cave = false, specs = loadout(), random = Math.random) {
   }
 }
 export type Flight = ReturnType<typeof initial>
-export const landingLimits = {
-  drift: { safe: 0.3, orange: 0.6 },
-  descent: { safe: 0.5, orange: 1 },
-}
-export function landingDamage(speed: number, limits: { safe: number; orange: number }) {
+export type LandingLimits = Flight['specs']['landing']['drift']
+export function landingDamage(speed: number, limits: LandingLimits) {
   return speed > limits.orange ? 3 : speed > limits.safe ? 1 : 0
 }
 export const dt = 1 / 60
@@ -114,8 +111,8 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
         f.cues.push('hit')
       }
       const damage = Math.max(
-        landingDamage(-f.vy, landingLimits.descent),
-        landingDamage(Math.abs(f.vx), landingLimits.drift),
+        landingDamage(-f.vy, f.specs.landing.descent),
+        landingDamage(Math.abs(f.vx), f.specs.landing.drift),
       )
       if (!f.end && damage) {
         f.vx = 0

@@ -8,6 +8,12 @@ export const equipment = [
   { id: 'speed', name: 'Engine', price: 250, detail: '25% higher top speed' },
   { id: 'seats', name: 'Cabin extension', price: 300, detail: 'One extra passenger seat' },
   {
+    id: 'integrity',
+    name: 'Structural integrity',
+    price: 300,
+    detail: '50% higher landing limits for horizontal speed and descent',
+  },
+  {
     id: 'armor',
     name: 'Armor plating',
     price: 200,
@@ -34,6 +40,9 @@ export function loadout(active: Upgrade[] = []) {
   return {
     capacity: 2 + Number(active.includes('seats')) - armor,
     maxHealth: 3 + armor,
+    landing: active.includes('integrity')
+      ? { drift: { safe: 0.45, orange: 0.9 }, descent: { safe: 0.75, orange: 1.5 } }
+      : { drift: { safe: 0.3, orange: 0.6 }, descent: { safe: 0.5, orange: 1 } },
     speed: active.includes('speed') ? 9.375 : 7.5,
     response: active.includes('handling') ? 1.4 : 1,
     cooldownScale: active.includes('weapons') ? 0.75 : 1,

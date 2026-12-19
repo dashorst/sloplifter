@@ -1,8 +1,8 @@
 import { terrainHeight } from './tide'
 import { routeMap } from './routeMap'
-import { landingDamage, landingLimits, type Flight } from './game'
+import { landingDamage, type LandingLimits, type Flight } from './game'
 
-function dial(panel: HTMLElement, label: string, max: number, limits: typeof landingLimits.drift) {
+function dial(panel: HTMLElement, label: string, max: number) {
   const box = document.createElement('div')
   box.className = 'dial ' + label.toLowerCase()
   box.innerHTML = `
@@ -24,11 +24,14 @@ function dial(panel: HTMLElement, label: string, max: number, limits: typeof lan
   const limit = box.querySelector('.limit')!
   // Expand the low-speed end so precise touchdown adjustments are visible.
   const scale = (value: number) => Math.sqrt(Math.min(value / max, 1))
-  arc.setAttribute('stroke-dasharray', Math.PI * 50 * scale(limits.safe) + ' 200')
-  box
-    .querySelector('.orange')!
-    .setAttribute('stroke-dasharray', Math.PI * 50 * scale(limits.orange) + ' 200')
-  return (value: number) => {
+  const orange = box.querySelector('.orange')!
+  let previous: LandingLimits | undefined
+  return (value: number, limits: LandingLimits) => {
+    if (previous !== limits) {
+      arc.setAttribute('stroke-dasharray', Math.PI * 50 * scale(limits.safe) + ' 200')
+      orange.setAttribute('stroke-dasharray', Math.PI * 50 * scale(limits.orange) + ' 200')
+      previous = limits
+    }
     const damage = landingDamage(value, limits)
     const caption = damage ? '−' + damage + ' HP' : 'LAND ≤ ' + limits.safe * 10
     if (limit.textContent !== caption) limit.textContent = caption
@@ -40,15 +43,15 @@ function dial(panel: HTMLElement, label: string, max: number, limits: typeof lan
   }
 }
 export function instruments(panel: HTMLElement) {
-  const horizontal = dial(panel, 'SPEED', 10, landingLimits.drift)
-  const vertical = dial(panel, 'DESCENT', 7, landingLimits.descent)
+  const horizontal = dial(panel, 'SPEED', 10)
+  const vertical = dial(panel, 'DESCENT', 7)
   const altitude = panel.querySelector<HTMLOutputElement>('#altitude')!
   const chart = routeMap(panel.querySelector('canvas')!)
   return (f: Flight, center: number, width: number) => {
     const meters = Math.max(0, (f.y - terrainHeight(f, f.x)) * 10).toFixed(1)
     if (altitude.value !== meters) altitude.value = meters
     chart(f, center, width)
-    horizontal(Math.abs(f.vx))
-    vertical(Math.max(0, -f.vy))
+    horizontal(Math.abs(f.vx), f.specs.landing.drift)
+    vertical(Math.max(0, -f.vy), f.specs.landing.descent)
   }
 }

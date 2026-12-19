@@ -103,3 +103,36 @@ test('repair debt survives reload and can be paid with rescue earnings', () => {
     vi.unstubAllGlobals()
   }
 })
+
+test('structural integrity costs 300 credits and can be removed and reinstalled', () => {
+  const p = fresh()
+  p.credits = 300
+  equip(p, 'integrity')
+  expect(p.credits).toBe(0)
+  expect(loadout(p.active).landing).toEqual({
+    drift: { safe: 0.45, orange: 0.9 },
+    descent: { safe: 0.75, orange: 1.5 },
+  })
+  equip(p, 'integrity')
+  expect(loadout(p.active)).toEqual(loadout())
+  equip(p, 'integrity')
+  expect(p.active).toEqual(['integrity'])
+})
+
+test.each([
+  [0.4, -0.7, 0],
+  [-0.8, -0.4, 1],
+  [0, -1.3, 1],
+  [0.95, -0.4, 3],
+  [0, -1.6, 3],
+])('reinforced touchdown with drift %s and descent %s costs %s HP', (vx, vy, damage) => {
+  for (const cave of [false, true]) {
+    const f = initial(cave, loadout(['integrity', 'armor']))
+    f.y += 0.004
+    f.vx = vx
+    f.vy = vy
+    step(f, 0, 0)
+    expect(f.armor).toBe(4 - damage)
+    expect(f.end).toBe('')
+  }
+})

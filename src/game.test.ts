@@ -123,3 +123,24 @@ test('an altitude change avoids a return attack', () => {
     expect(f.armor).toBe(climb ? 3 : 2)
   }
 })
+test('a forward shot can kill a waiting islander before boarding', () => {
+  const f = { ...initial(), x: 48, timer: 23 }
+  step(f, 0, 0, true)
+  expect(f.casualty).toBe(0)
+  expect(f.end).toBe('Friendly fire')
+  expect(f.aboard).toBe(0)
+  expect(f.cues).toEqual(['gun', 'hit'])
+})
+test('downward fire only hits islanders still on the pad', () => {
+  for (const aboard of [0, 1]) {
+    const f = { ...initial(), x: 50, y: 5, aboard }
+    for (let i = 0; i < 15; i++) step(f, 0, 0, false, i === 0)
+    expect(f.casualty).toBe(aboard ? -1 : 0)
+    expect(f.end).toBe(aboard ? '' : 'Friendly fire')
+  }
+})
+test('shots above the group do not interrupt rescue', () => {
+  const f = { ...initial(), x: 48, y: 2 }
+  for (let i = 0; i < 20; i++) step(f, 0, 0, true)
+  expect(f.end).toBe('')
+})

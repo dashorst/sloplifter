@@ -1,3 +1,4 @@
+import { islanders } from './combat'
 import { createSound } from './audio'
 import { yaw, pads } from './obstacles'
 import { battlefield } from './effects'
@@ -28,7 +29,7 @@ const heli = helicopter(),
 house.position.x = pads[1]
 const buoys = [buoy(), buoy(), buoy()]
 world.add(...buoys)
-const people = [person(), person(), person()]
+const people = islanders.map(() => person())
 world.add(heli.body, base, house, ...people)
 let width = 0,
   height = 0
@@ -76,17 +77,19 @@ function change(next: string) {
     title.style.fontSize = 'min(8vw,12vh)'
     title.textContent = f.end.split(' · ')[0] || 'Paused'
     message.textContent =
-      f.end === 'Midair collision'
-        ? 'Climb or dive away from the red flight path.'
-        : f.end.includes(' · ')
-          ? 'Impact with the ' + f.end.split(' · ')[1] + '. Keep clear of the scenery.'
-          : f.saved === 3
-            ? 'All three islanders are safe.'
-            : f.end === 'Shot down' || f.end === 'Collision'
-              ? 'Dodge the red line or fire down from above.'
-              : f.end
-                ? 'Slow down over the yellow pad before landing.'
-                : 'Release controls to hover.'
+      f.casualty >= 0
+        ? 'Your shot killed an islander. Keep fire clear of the pickup pad.'
+        : f.end === 'Midair collision'
+          ? 'Climb or dive away from the red flight path.'
+          : f.end.includes(' · ')
+            ? 'Impact with the ' + f.end.split(' · ')[1] + '. Keep clear of the scenery.'
+            : f.saved === 3
+              ? 'All three islanders are safe.'
+              : f.end === 'Shot down' || f.end === 'Collision'
+                ? 'Dodge the red line or fire down from above.'
+                : f.end
+                  ? 'Slow down over the yellow pad before landing.'
+                  : 'Release controls to hover.'
     el('start').textContent = f.end ? 'Fly again →' : 'Resume →'
   }
 }
@@ -207,8 +210,8 @@ function frame(now: number) {
     b.position.set(12 * (i + 1), -0.6 + 0.12 * Math.sin(i + spin * 0.1), 0)
   })
   people.forEach((p, i) => {
-    p.visible = !intro && i >= f.saved + f.aboard
-    p.position.set(50 + i * 0.68, 0, 0.8)
+    p.visible = !intro && i !== f.casualty && i >= f.saved + f.aboard
+    p.position.set(islanders[i], 0, 0.8)
   })
   camera.position.set(intro ? 0 : f.x, 6 + Math.max(0, f.y - 8) * 0.29, 50)
   renderer.render(world, camera)

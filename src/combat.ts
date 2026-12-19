@@ -1,11 +1,13 @@
 import type { Flight } from './game'
 
+export const islanders = [50, 50.68, 51.36]
 export type Cue = 'alert' | 'gun' | 'cannon' | 'hit' | 'explosion'
 type Shot = { x: number; y: number; vx: number; vy: number; enemy: boolean }
 type Burst = { x: number; y: number; life: number }
 
 export function arsenal() {
   return {
+    casualty: -1,
     jet: { x: -6, y: 0, active: false, destroyed: false, fired: false, delay: 0 },
     tanks: [16, 32].map(center => ({
       center,
@@ -96,6 +98,8 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     }
   }
   f.shots = shots.filter(s => {
+    const oldX = s.x,
+      oldY = s.y
     s.x += s.vx * dt
     s.y += s.vy * dt
     if (s.enemy) {
@@ -109,6 +113,20 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
         return false
       }
     } else {
+      // Check the whole tick so a fast round cannot skip a narrow target.
+      if (f.casualty < 0 && Math.min(oldY, s.y) <= 1.25 && Math.max(oldY, s.y) >= 0) {
+        const victim = islanders.findIndex(
+          (x, i) =>
+            i >= f.aboard + f.saved &&
+            Math.min(oldX, s.x) <= x + 0.23 &&
+            Math.max(oldX, s.x) >= x - 0.23,
+        )
+        if (victim >= 0) {
+          f.casualty = victim
+          f.cues.push('hit')
+          return false
+        }
+      }
       if (jet.active && Math.abs(jet.x - s.x) < 2.1 && Math.abs(jet.y - s.y) < 0.65) {
         jet.active = false
         jet.destroyed = true
@@ -126,7 +144,8 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     }
     return s.y >= 0 && s.y < 18 && s.x > -6 && s.x < 54
   })
-  if (jet.active && Math.abs(jet.x - f.x) < 2.8 && Math.abs(jet.y - f.y - 1) < 1.4) {
+  if (f.casualty >= 0) f.end = 'Friendly fire'
+  else if (jet.active && Math.abs(jet.x - f.x) < 2.8 && Math.abs(jet.y - f.y - 1) < 1.4) {
     f.end = 'Midair collision'
   }
 }

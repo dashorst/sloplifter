@@ -1,15 +1,9 @@
-import { expect, test, vi } from 'vitest'
-import {
-  equip,
-  fresh,
-  loadout,
-  reward,
-  repairCost,
-  persist,
-  restore,
-  settleReward,
-} from './upgrades'
+import { expect, test } from 'vitest'
+import { equip, loadout, type Gear } from './upgrades'
+import { reward, repairCost } from './campaign'
 import { initial, step } from './game'
+
+const fresh = (): Gear => ({ credits: 0, owned: [], active: [] })
 
 test('credits buy gear once, with free refits and no overdraft', () => {
   const p = fresh()
@@ -95,28 +89,6 @@ test('repair charges add up to the missing health, including armored crashes', (
   expect(repairCost(4, 3) + repairCost(3, 0)).toBe(400)
   expect(repairCost(4, 1)).toBe(300)
 })
-test('repair debt survives reload and can be paid with rescue earnings', () => {
-  const data = new Map<string, string>()
-  vi.stubGlobal('localStorage', {
-    setItem: data.set.bind(data),
-    getItem: data.get.bind(data),
-    removeItem: data.delete.bind(data),
-  })
-  try {
-    const p = fresh()
-    p.credits -= repairCost(3, 0)
-    expect(persist(p)).toBe(true)
-    const saved = restore()
-    expect(saved.credits).toBe(-300)
-    equip(saved, 'handling')
-    expect(saved.owned).toEqual([])
-    saved.credits += reward(3, true)
-    expect(saved.credits).toBe(100)
-  } finally {
-    vi.unstubAllGlobals()
-  }
-})
-
 test('steel skid braces cost 300 credits and can be removed and reinstalled', () => {
   const p = fresh()
   p.credits = 300
@@ -167,42 +139,6 @@ test('braces stack with one suspension and swapping retains purchased parts', ()
   equip(p, 'springs')
   expect(p.active).toEqual(['integrity', 'springs'])
   expect(p.owned).toHaveLength(4)
-})
-
-test('replays only pay improvements, independently of purchases, repairs and other missions', () => {
-  const p = fresh()
-  expect(settleReward(p, 'rising-tide', reward(2, false))).toBe(200)
-  equip(p, 'handling')
-  p.credits -= repairCost(3, 2)
-  expect(settleReward(p, 'rising-tide', reward(2, false))).toBe(0)
-  expect(settleReward(p, 'rising-tide', reward(2, true, 1))).toBe(0)
-  expect(settleReward(p, 'rising-tide', reward(3, true))).toBe(200)
-  expect(settleReward(p, 'rising-tide', reward(3, true))).toBe(0)
-  expect(settleReward(p, 'high-pass', reward(4, true))).toBe(500)
-  expect(p.credits).toBe(600)
-})
-
-test('legacy saves keep their wallet and new payouts survive reload', () => {
-  const data = new Map([
-    ['sloplifter.hangar.v1', JSON.stringify({ credits: 35, owned: ['armor'], active: ['armor'] })],
-  ])
-  vi.stubGlobal('localStorage', {
-    setItem: data.set.bind(data),
-    getItem: data.get.bind(data),
-    removeItem: data.delete.bind(data),
-  })
-  try {
-    const p = restore()
-    expect(p.active).toEqual(['armor'])
-    expect(settleReward(p, 'high-pass', 75)).toBe(75)
-    expect(persist(p)).toBe(true)
-    const saved = restore()
-    expect(settleReward(saved, 'high-pass', 75)).toBe(0)
-    expect(saved.credits).toBe(110)
-    expect(settleReward(saved, 'high-pass', 500)).toBe(425)
-  } finally {
-    vi.unstubAllGlobals()
-  }
 })
 
 test('passenger seats cost 400, 800 and 800 in sequence, with free refits', () => {

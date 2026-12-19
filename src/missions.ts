@@ -154,17 +154,3 @@ export const missions: Record<MissionId, Mission> = {
 export const timeLeft = ({ ticksLeft, mission }: { ticksLeft: number; mission: Mission }) =>
   mission.clock ? ticksLeft / mission.clock.ticks : 0
 export const numberOf = (id: MissionId) => String(missionIds.indexOf(id) + 1).padStart(2, '0')
-export function missionActions(id: MissionId, end: string) {
-  const won = end === 'Mission complete'
-  const next = missionIds[missionIds.indexOf(id) + 1]
-  const primary = won
-    ? { id: next ?? missionIds[0], label: next ? 'Next mission →' : 'Back to Driving Miss Daisy →' }
-    : { id, label: end ? 'Retry →' : 'Resume →' }
-  const alternatives = missionIds
-    .filter(other => other !== primary.id)
-    .map(other => ({
-      id: other,
-      label: other === id ? 'Replay mission' : numberOf(other) + ' · ' + missions[other].name,
-    }))
-  return { primary, alternatives }
-}

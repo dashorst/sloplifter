@@ -1,17 +1,8 @@
-import type { MissionId } from './missions'
-import {
-  equipment,
-  canPurchase,
-  loadout,
-  persist,
-  equip,
-  restore,
-  slotOf,
-  settleReward,
-} from './upgrades'
+import type { Run } from './campaign'
+import { equipment, canPurchase, loadout, equip, slotOf } from './upgrades'
 
-export function hangar(onChange: () => void) {
-  const profile = restore()
+// Sells and fits parts for the current run. changed() must store the run and call refresh().
+export function hangar(current: () => Run | undefined, changed: () => void) {
   const dialog = document.querySelector('dialog')!
   const open = document.querySelector<HTMLButtonElement>('#hangar')!
   const list = dialog.querySelector('ul')!
@@ -28,9 +19,9 @@ export function hangar(onChange: () => void) {
     item,
     text: [item.name, item.category, item.detail, slotOf(item.id)].join(' ').toLowerCase(),
   }))
-  function render() {
-    const owned = new Set(profile.owned),
-      active = new Set(profile.active)
+  function render(run: Run) {
+    const owned = new Set(run.owned),
+      active = new Set(run.active)
     const query = search.value.trim().toLowerCase()
     const matches = catalog.filter(({ item, text }) => {
       if (category.value && item.category !== category.value) return false
@@ -65,11 +56,10 @@ export function hangar(onChange: () => void) {
         : owned.has(item.id)
           ? 'Install'
           : 'Buy · ' + item.price + ' cr'
-      button.disabled = !owned.has(item.id) && !canPurchase(profile, item.id)
+      button.disabled = !owned.has(item.id) && !canPurchase(run, item.id)
       button.onclick = () => {
-        equip(profile, item.id)
-        save()
-        onChange()
+        equip(run, item.id)
+        changed()
         focusRow(index)
       }
       row.append(description, button)
@@ -88,7 +78,7 @@ export function hangar(onChange: () => void) {
   }
   function browse(index: number) {
     page = index
-    render()
+    refresh()
     list.scrollTop = 0
   }
   search.oninput = category.onchange = ownership.onchange = () => browse(0)
@@ -141,42 +131,27 @@ export function hangar(onChange: () => void) {
       }
     } else focusRow(dest)
   }
-  function refresh() {
-    open.textContent = 'Hangar · ' + profile.credits + ' cr'
+  function refresh(stored?: boolean) {
+    if (stored !== undefined) dialog.querySelector('aside')!.hidden = stored
+    const run = current()
+    if (!run) return
+    open.textContent = 'Hangar · ' + run.credits + ' cr'
     if (!dialog.open) return
-    const stats = loadout(profile.active)
+    const stats = loadout(run.active)
     summary.textContent =
-      profile.credits +
+      run.credits +
       ' credits   /   ' +
       stats.capacity +
       (stats.capacity === 1 ? ' seat' : ' seats') +
       '   /   ' +
       stats.maxHealth +
       ' health'
-    render()
+    render(run)
   }
-  function save() {
-    dialog.querySelector('aside')!.hidden = persist(profile)
-    refresh()
-  }
-  refresh()
   open.onclick = () => {
     dialog.showModal()
     refresh()
     focusRow(0)
   }
-  return {
-    dialog,
-    specs: () => loadout(profile.active),
-    award(mission: MissionId, result: number) {
-      const earned = settleReward(profile, mission, result)
-      if (earned) save()
-      return earned
-    },
-    adjustCredits(amount: number) {
-      if (!amount) return
-      profile.credits += amount
-      save()
-    },
-  }
+  return { dialog, refresh }
 }

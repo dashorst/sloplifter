@@ -1,4 +1,3 @@
-import { missionIds, type MissionId } from './missions'
 type Effects = {
   seats?: number
   health?: number
@@ -127,8 +126,6 @@ if (byId.size !== equipment.length) throw Error('Duplicate upgrade ID')
 
 // What the hangar can sell from: the run's wallet and its purchased and installed parts.
 export type Gear = { credits: number; owned: Upgrade[]; active: Upgrade[] }
-export type Profile = Gear & { paid: Partial<Record<MissionId, number>> }
-export const fresh = (): Profile => ({ paid: {}, credits: 0, owned: [], active: [] })
 function thresholds(tenths: number) {
   return { safe: tenths / 100, orange: tenths / 50 }
 }
@@ -166,11 +163,11 @@ export function loadout(active: Upgrade[] = []) {
 export function slotOf(id: Upgrade) {
   return byId.get(id)!.slot
 }
-export function canPurchase(p: Profile, id: Upgrade) {
+export function canPurchase(p: Gear, id: Upgrade) {
   const required = id === 'seat4' ? 'seat3' : id === 'seat3' ? 'seats' : undefined
   return p.credits >= byId.get(id)!.price && (!required || p.owned.includes(required))
 }
-export function equip(p: Profile, id: Upgrade) {
+export function equip(p: Gear, id: Upgrade) {
   const item = byId.get(id)!
   if (!p.owned.includes(id)) {
     if (!canPurchase(p, id)) return
@@ -181,61 +178,5 @@ export function equip(p: Profile, id: Upgrade) {
   else {
     if (item.slot) p.active = p.active.filter(a => slotOf(a) !== item.slot)
     p.active.push(id)
-  }
-}
-export function reward(delivered: number, complete: boolean, losses = 0) {
-  if (losses > 0) return 25 * delivered
-  return 100 * delivered + (complete ? 100 : 0)
-}
-export function settleReward(profile: Profile, mission: MissionId, result: number) {
-  const previous = profile.paid[mission] ?? 0
-  const earned = Math.max(0, result - previous)
-  if (earned) {
-    profile.credits += earned
-    profile.paid[mission] = result
-  }
-  return earned
-}
-export function repairCost(before: number, after: number) {
-  return Math.max(0, before - after) * 100
-}
-const key = 'sloplifter.hangar.v1'
-export function restore(): Profile {
-  try {
-    localStorage.removeItem('tideline.hangar.v1')
-    const p = JSON.parse(localStorage.getItem(key) ?? 'null')
-    if (
-      !p ||
-      !Number.isSafeInteger(p.credits) ||
-      !Array.isArray(p.owned) ||
-      !Array.isArray(p.active)
-    )
-      return fresh()
-    const purchases = new Set(p.owned),
-      installed = new Set(p.active)
-    const owned = equipment.map(e => e.id).filter(id => purchases.has(id))
-    const slots = new Set<string>()
-    const active = owned.filter(id => {
-      const slot = slotOf(id)
-      if (!installed.has(id) || (slot && slots.has(slot))) return false
-      if (slot) slots.add(slot)
-      return true
-    })
-    const paid: Profile['paid'] = {}
-    for (const id of missionIds) {
-      const amount = p.paid?.[id]
-      if (Number.isSafeInteger(amount) && amount > 0) paid[id] = amount
-    }
-    return { credits: p.credits, owned, active, paid }
-  } catch {
-    return fresh()
-  }
-}
-export function persist(p: Profile) {
-  try {
-    localStorage.setItem(key, JSON.stringify(p))
-    return true
-  } catch {
-    return false
   }
 }

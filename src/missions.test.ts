@@ -1,15 +1,9 @@
 import { expect, test } from 'vitest'
-import { missionActions, missionIds, shoppingClock } from './missions'
+import { missionIds, shoppingClock } from './missions'
 import { initial, step } from './game'
 import { seaLevel } from './tide'
-import { fresh, settleReward, reward } from './upgrades'
+import { newRun, outcome, settle } from './campaign'
 
-test.each(missionIds)('success advances, failure retries and replay stays on %s', id => {
-  const actions = missionActions(id, 'Mission complete')
-  expect(actions.primary.id).toBe(missionIds[(missionIds.indexOf(id) + 1) % missionIds.length])
-  expect(actions.alternatives).toContainEqual({ label: 'Replay mission', id })
-  expect(missionActions(id, 'Shot down').primary).toEqual({ label: 'Retry →', id })
-})
 test('Miss Daisy boards, returns and walks to the shop in one trip', () => {
   const f = initial('daisy')
   expect(missionIds[0]).toBe(f.mission.id)
@@ -33,11 +27,9 @@ test('Miss Daisy boards, returns and walks to the shop in one trip', () => {
   expect(f.end).toBe('Mission complete')
   expect(f.saved).toBe(1)
   expect(seaLevel(f)).toBe(water)
-  const p = fresh()
-  const fare = reward(f.saved, true)
-  expect(settleReward(p, f.mission.id, fare)).toBe(200)
-  expect(settleReward(p, f.mission.id, fare)).toBe(0)
-  expect(settleReward(p, 'rising-tide', 400)).toBe(400)
+  const run = newRun('2026-12-19')
+  expect(settle(run, outcome(f)).earned).toBe(200)
+  expect(settle(run, outcome(f)).earned).toBe(0)
 })
 test('the shops close at 17:30 even if Daisy is already aboard', () => {
   const f = { ...initial('daisy'), aboard: 1, ticksLeft: 1 }

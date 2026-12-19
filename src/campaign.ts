@@ -1,6 +1,6 @@
 import type { Flight } from './game'
 import { missionIds, missions, numberOf, type MissionId } from './missions'
-import { equipment, reward, slotOf, type Gear, type Upgrade } from './upgrades'
+import { equipment, slotOf, type Gear, type Upgrade } from './upgrades'
 
 export const fleetSize = 3
 export const tableSize = 10
@@ -63,6 +63,15 @@ export const selectable = (run: Run) => missionIds.slice(0, missionIds.indexOf(r
 
 export const runScore = (run: Run) =>
   Object.values(run.best).reduce((sum, points) => sum + points, 0)
+
+export function reward(delivered: number, complete: boolean, losses = 0) {
+  if (losses > 0) return 25 * delivered
+  return 100 * delivered + (complete ? 100 : 0)
+}
+
+export function repairCost(before: number, after: number) {
+  return Math.max(0, before - after) * 100
+}
 
 export function outcome(f: Flight): Outcome {
   return {

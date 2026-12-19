@@ -5,10 +5,26 @@ import { intensity } from './quake'
 import { gallery, passage } from './cave'
 import { instruments } from './instruments'
 import { hangar } from './hangar'
-import { reward, repairCost } from './upgrades'
+import { loadout } from './upgrades'
+import {
+  actions,
+  endRun,
+  loadRun,
+  loadScores,
+  newRun,
+  outcome,
+  repairCost,
+  saveRun,
+  settle,
+  type Entry,
+  type Run,
+  type Settlement,
+  type Standing,
+  type Store,
+} from './campaign'
 import { baseHeight, quayHeight, seaLevel } from './tide'
-import { missions, missionActions, numberOf, missionIds, type MissionId } from './missions'
-import { banner, guide, summary, timer } from './hud'
+import { missions, numberOf, missionIds, type MissionId } from './missions'
+import { banner, debrief, fleet, guide, progress, record, timer } from './hud'
 import { grotto, rockfalls, lastLight, nightGallery } from './grotto'
 import { createSound } from './audio'
 import { yaw } from './obstacles'
@@ -66,15 +82,55 @@ const daisy = person(true)
 world.add(daisy.body)
 const wreck = wreckage(world, heli)
 world.add(heli.body, base, house, ...people.map(p => p.body))
+
+type Debrief = { kind: 'end'; run: Run; result: Settlement }
+type Over = { kind: 'over'; result: Settlement; standing: Standing }
+type Mode =
+  | { kind: 'title'; saved: Run | undefined; confirming: boolean }
+  | { kind: 'briefing'; run: Run }
+  | { kind: 'fly'; run: Run }
+  | { kind: 'pause'; run: Run }
+  | { kind: 'crash'; after: Debrief | Over }
+  | Debrief
+  | Over
+type Shown = Exclude<Mode, { kind: 'fly' } | { kind: 'crash' }>
+type Choice = { label: string; act: () => void }
+type Screen = {
+  kicker: string
+  title: string
+  message: string
+  objective?: string
+  primary: Choice
+  choices: Choice[]
+  scores?: { table: Entry[]; place: number }
+}
+
+const store: Store = {
+  getItem: key => localStorage.getItem(key),
+  setItem: (key, value) => localStorage.setItem(key, value),
+  removeItem: key => localStorage.removeItem(key),
+}
+function today() {
+  const d = new Date()
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+    .map(n => String(n).padStart(2, '0'))
+    .join('-')
+}
 let f = initial(missionIds[0]),
-  mode = 'intro',
-  muted = false
-const shop = hangar(() => {
-  if (mode === 'briefing') {
-    f = initial(f.mission.id, shop.specs())
-    change('briefing')
-  }
-})
+  mode: Mode = { kind: 'title', saved: loadRun(store, today()), confirming: false },
+  muted = false,
+  screen: Screen | undefined
+const shop = hangar(
+  () => ('run' in mode ? mode.run : undefined),
+  () => {
+    if (!('run' in mode)) return
+    save(mode.run)
+    if (mode.kind === 'briefing') brief(mode.run, f.mission.id)
+  },
+)
+function save(run: Run) {
+  shop.refresh(saveRun(store, run))
+}
 let width = 0,
   height = 0
 function backdrop() {
@@ -109,8 +165,8 @@ window.addEventListener('resize', resize)
 
 let sound: ReturnType<typeof createSound> | undefined
 function volume() {
-  if (!muted && mode === 'fly') sound ??= createSound(new AudioContext())
-  sound?.setMode(!muted && mode !== 'pause', mode === 'fly')
+  if (!muted && mode.kind === 'fly') sound ??= createSound(new AudioContext())
+  sound?.setMode(!muted && mode.kind !== 'pause', mode.kind === 'fly')
 }
 el('sound').onclick = () => {
   muted = !muted
@@ -133,103 +189,195 @@ function updateFps(now: number) {
   sampleStart = now
   frames = 0
 }
-function change(next: string) {
+function change(next: Mode) {
   mode = next
   keys.clear()
   volume()
-  const flying = mode === 'fly'
+  const { kind } = next
+  const flying = kind === 'fly'
   if (flying) {
     sampleStart = undefined
     frames = 0
     fps.textContent = '— FPS'
   }
   el('instruments').hidden = !flying
-  canvas.dataset.mode = next
-  panel.hidden = flying || next === 'crash'
-  document.querySelector('footer')!.hidden = next !== 'pause'
-  const briefingOpen = next === 'briefing'
+  canvas.dataset.mode = kind
+  panel.hidden = flying || kind === 'crash'
+  document.querySelector('footer')!.hidden = kind !== 'pause'
+  const briefingOpen = kind === 'briefing'
   panel.classList.toggle('briefing', briefingOpen)
-  el('hangar').hidden = flying || next === 'pause' || next === 'crash'
-  el('health').hidden = briefingOpen || next === 'end'
+  panel.classList.toggle('overlay', kind !== 'title' || next.confirming)
+  el('hangar').hidden = !('run' in next) || flying || kind === 'pause'
+  shop.refresh()
+  const helicopters = helicoptersIn(next)
+  el('fleet').hidden = helicopters === undefined
+  el('fleet').textContent = fleet(helicopters ?? 0)
+  el('health').hidden = !flying
   el('objective').hidden = !briefingOpen
   el('tide').hidden = !flying || timer(f).hidden
-  el('missions').hidden = next !== 'end'
-  document.querySelector('small')!.textContent =
-    numberOf(f.mission.id) + ' / ' + f.mission.name.toUpperCase()
   el('front').hidden = f.mission.setting !== 'cave'
   el('pause').hidden = document.querySelector('section')!.hidden = !flying
-  if (next === 'crash') return
-  if (!flying) {
-    panel.classList.add('overlay')
-    message.hidden = false
-    if (briefingOpen) {
-      const info = f.mission
-      document.querySelector('small')!.textContent = 'MISSION BRIEFING / ' + numberOf(info.id)
-      title.style.fontSize = 'clamp(28px,6vw,64px)'
-      title.textContent = info.name
-      message.textContent = info.story
-      el('objective').textContent = info.objective
-      el('start').textContent = 'Fly now →'
-      el('start').focus()
-      return
+  if (flying || kind === 'crash') return
+  show(next)
+}
+function helicoptersIn(m: Mode): number | undefined {
+  if (m.kind === 'title') return undefined
+  if (m.kind === 'crash') return helicoptersIn(m.after)
+  return 'run' in m ? m.run.helicopters : m.result.helicopters
+}
+function screenFor(m: Shown): Screen {
+  const kicker = numberOf(f.mission.id) + ' / ' + f.mission.name.toUpperCase()
+  switch (m.kind) {
+    case 'title': {
+      const { saved } = m
+      const begin = { label: saved ? 'Erase and start →' : 'New game →', act: newGame }
+      if (m.confirming && saved)
+        return {
+          kicker: 'NEW GAME',
+          title: 'Start over?',
+          message:
+            'Your saved run is erased and not entered in the high scores. ' + progress(saved),
+          primary: begin,
+          choices: [{ label: 'Keep my run', act: () => change({ ...m, confirming: false }) }],
+        }
+      return {
+        kicker: saved
+          ? 'SAVED RUN / ' +
+            numberOf(saved.furthest) +
+            ' ' +
+            missions[saved.furthest].name.toUpperCase()
+          : 'COASTAL RESCUE CAMPAIGN',
+        title: 'Sloplifter',
+        message: saved
+          ? progress(saved)
+          : 'Fly every rescue in order with three helicopters. Lose all three and the run is over.',
+        primary: saved ? { label: 'Continue →', act: () => brief(saved, saved.furthest) } : begin,
+        choices: saved
+          ? [{ label: 'New game', act: () => change({ ...m, confirming: true }) }]
+          : [],
+        scores: { table: loadScores(store), place: -1 },
+      }
     }
-    title.style.fontSize = 'min(8vw,12vh)'
-    title.textContent = f.end.split(' · ')[0] || 'Paused'
-    message.hidden = !f.end
-    if (f.end) {
-      const losses = f.mission.passengers - f.people.length
-      const result = reward(f.saved, f.end === 'Mission complete', losses)
-      const earned = shop.award(f.mission.id, result)
-      const payout =
-        '+' +
-        earned +
-        ' credits' +
-        (earned < result ? ' · ' + (result - earned) + ' already paid' : '')
-      const repairs = repairCost(f.specs.maxHealth, f.armor)
-      message.textContent =
-        summary(f) + '   /   ' + payout + (repairs ? ' · Repairs −' + repairs + ' cr' : '')
+    case 'briefing':
+      return {
+        kicker: 'MISSION BRIEFING / ' + numberOf(f.mission.id),
+        title: f.mission.name,
+        message: f.mission.story,
+        objective: f.mission.objective,
+        primary: { label: 'Fly now →', act: () => change({ kind: 'fly', run: m.run }) },
+        choices: [],
+      }
+    case 'pause':
+      return {
+        kicker,
+        title: 'Paused',
+        message: '',
+        primary: { label: 'Resume →', act: () => change({ kind: 'fly', run: m.run }) },
+        choices: [],
+      }
+    case 'end': {
+      const { primary, alternatives } = actions(m.run, f.mission.id, f.end)
+      return {
+        kicker,
+        title: f.end.split(' · ')[0],
+        message: debrief(f, m.result),
+        primary: {
+          label: primary.label,
+          act: primary.id === f.mission.id ? () => retry(m.run) : () => brief(m.run, primary.id),
+        },
+        choices: alternatives.map(a => ({ label: a.label, act: () => brief(m.run, a.id) })),
+      }
     }
-    const actions = missionActions(f.mission.id, f.end)
-    el('start').textContent = actions.primary.label
-    if (f.end) {
-      showMissions()
-      el('start').focus()
-    }
+    case 'over':
+      return {
+        kicker,
+        title: m.standing.entry.won ? 'Campaign complete' : 'Game over',
+        message: debrief(f, m.result) + '\n' + record(m.standing),
+        primary: { label: 'New game →', act: newGame },
+        choices: [],
+        scores: m.standing,
+      }
   }
 }
-function showMissions() {
-  const { alternatives } = missionActions(f.mission.id, f.end)
+function show(m: Shown) {
+  screen = screenFor(m)
+  document.querySelector('small')!.textContent = screen.kicker
+  title.style.fontSize =
+    m.kind === 'title' ? '' : m.kind === 'briefing' ? 'clamp(28px,6vw,64px)' : 'min(8vw,12vh)'
+  title.textContent = screen.title
+  message.hidden = !screen.message
+  message.textContent = screen.message
+  el('objective').textContent = screen.objective ?? ''
+  el('start').textContent = screen.primary.label
+  el('missions').hidden = !screen.choices.length
   el('missions').replaceChildren(
-    ...alternatives.map(action => {
+    ...screen.choices.map(choice => {
       const button = document.createElement('button')
-      button.textContent = action.label
-      button.onclick = () => start(action.id)
+      button.textContent = choice.label
+      button.onclick = choice.act
       return button
     }),
   )
+  const scores = el('scores')
+  scores.hidden = !screen.scores?.table.length
+  scores.querySelector('tbody')!.replaceChildren(
+    ...(screen.scores?.table ?? []).map((entry, i) => {
+      const row = document.createElement('tr')
+      row.classList.toggle('latest', i === screen?.scores?.place)
+      for (const cell of [
+        String(i + 1),
+        String(entry.score),
+        String(entry.missions),
+        String(entry.rescued),
+        entry.won ? 'Won' : 'Lost',
+        entry.date,
+      ]) {
+        const td = document.createElement('td')
+        td.textContent = cell
+        row.append(td)
+      }
+      return row
+    }),
+  )
+  el('start').focus()
 }
-showMissions()
-function start(id: MissionId = f.mission.id) {
-  if (mode !== 'pause' && mode !== 'briefing') {
-    const replay = mode === 'end' && f.end === 'Mission complete'
-    const changed = id !== f.mission.id
-    f = initial(id, shop.specs())
-    if (changed) backdrop()
-    if (mode === 'intro' || changed || replay) {
-      change('briefing')
-      return
-    }
+function newGame() {
+  const run = newRun(today())
+  save(run)
+  brief(run, run.furthest)
+}
+function brief(run: Run, id: MissionId) {
+  f = initial(id, loadout(run.active))
+  backdrop()
+  change({ kind: 'briefing', run })
+}
+function retry(run: Run) {
+  f = initial(f.mission.id, loadout(run.active))
+  change({ kind: 'fly', run })
+}
+// Settles the flight the moment it ends, so a reload cannot undo a crash or a payout.
+function land(run: Run) {
+  const result = settle(run, outcome(f))
+  let after: Debrief | Over
+  if (result.status === 'running') {
+    save(run)
+    after = { kind: 'end', run, result }
+  } else {
+    const standing = endRun(store, run, result.status === 'won', today())
+    after = { kind: 'over', result, standing }
   }
-  change('fly')
+  change(f.armor === 0 ? { kind: 'crash', after } : after)
 }
-el('start').onclick = () => start(missionActions(f.mission.id, f.end).primary.id)
+change(mode)
+el('start').onclick = () => screen?.primary.act()
 
-el('pause').onclick = () => change('pause')
-window.onblur = () => {
-  if (mode === 'fly') change('pause')
+function pause() {
+  if (mode.kind === 'fly') change({ kind: 'pause', run: mode.run })
 }
+el('pause').onclick = pause
+window.onblur = pause
 document.onvisibilitychange = () => {
-  if (document.hidden && mode === 'fly') change('pause')
+  if (document.hidden) pause()
 }
 const key = (e: KeyboardEvent) =>
   ({ ArrowLeft: 'a', ArrowRight: 'd', ArrowUp: 'w', ArrowDown: 's' })[e.key] || e.key.toLowerCase()
@@ -240,19 +388,18 @@ window.onkeydown = e => {
     el('sound').click()
     return
   }
-  if (mode === 'crash') return
-  if (mode === 'briefing' && [' ', 'escape'].includes(k)) {
+  if (mode.kind === 'title' || mode.kind === 'crash' || mode.kind === 'over') return
+  const { run } = mode
+  if (mode.kind === 'briefing' && [' ', 'escape'].includes(k)) {
     e.preventDefault()
-    start()
+    change({ kind: 'fly', run })
     return
   }
-  if (mode === 'fly' && k === ' ') e.preventDefault()
-  if (k === 'p' && mode === 'fly') change('pause')
-  else if (k === 'p' && mode === 'pause') start()
-  else if (k === 'r') {
-    mode = 'restart'
-    start()
-  } else if (mode === 'fly') keys.add(k)
+  if (mode.kind === 'fly' && k === ' ') e.preventDefault()
+  if (k === 'p' && mode.kind === 'fly') pause()
+  else if (k === 'p' && mode.kind === 'pause') change({ kind: 'fly', run })
+  else if (k === 'r') retry(run)
+  else if (mode.kind === 'fly') keys.add(k)
 }
 window.onkeyup = e => keys.delete(key(e))
 document.querySelectorAll<HTMLButtonElement>('[data-key]').forEach(b => {
@@ -266,61 +413,70 @@ let last = 0,
   remaining = 0,
   spin = 0
 const pressed = (k: string) => Number(keys.has(k))
+// Runs the fixed-step simulation and reports whether the flight is still going.
+function simulate(run: Run) {
+  while (remaining >= dt) {
+    const healthBefore = f.armor
+    step(
+      f,
+      pressed('d') - pressed('a'),
+      pressed('w') - pressed('s'),
+      keys.has(' '),
+      keys.has('f'),
+      f.mission.setting === 'cave' && keys.has('v'),
+    )
+    // Charge repairs as damage occurs so restarting or reloading cannot erase them.
+    if (f.armor < healthBefore) {
+      run.credits -= repairCost(healthBefore, f.armor)
+      save(run)
+    }
+    if (sound && !muted)
+      for (const cue of f.cues) sound.play(cue, cue === 'rumble' ? intensity(f) : 0)
+    remaining -= dt
+    if (f.end) {
+      land(run)
+      return false
+    }
+  }
+  return true
+}
+function updateInstruments() {
+  sound?.fly(f.vx, f.vy)
+  const clock = timer(f)
+  el('tide').hidden = clock.hidden
+  el('tide').textContent = clock.text
+  el('tide').classList.toggle('urgent', clock.urgent)
+  el('guide').textContent = guide(f)
+  const health = f.armor
+  if (
+    el('health').getAttribute('aria-valuenow') !== String(health) ||
+    el('health').getAttribute('aria-valuemax') !== String(f.specs.maxHealth)
+  ) {
+    el('health').setAttribute('aria-valuemax', String(f.specs.maxHealth))
+    document.querySelector('.segments')!.replaceChildren(
+      ...Array.from({ length: f.specs.maxHealth }, (_, i) => {
+        const segment = document.createElement('span')
+        if (i >= health) segment.style.background = '#465967'
+        return segment
+      }),
+    )
+    el('health').setAttribute('aria-valuenow', String(health))
+    el('hp').textContent = health + '/' + f.specs.maxHealth
+  }
+  el('aboard').textContent = f.aboard + '/' + f.specs.capacity
+  el('safe').textContent = f.saved + '/' + f.people.length
+}
 function frame(now: number) {
   const elapsed = Math.min(0.1, (now - last) / 1000)
   last = now
-  const intro = mode === 'intro',
+  const intro = mode.kind === 'title',
     portrait = width < 22
-  if (mode === 'fly') {
+  if (mode.kind === 'fly') {
     updateFps(now)
     remaining += elapsed
-    while (remaining >= dt) {
-      const healthBefore = f.armor
-      step(
-        f,
-        pressed('d') - pressed('a'),
-        pressed('w') - pressed('s'),
-        keys.has(' '),
-        keys.has('f'),
-        f.mission.setting === 'cave' && keys.has('v'),
-      )
-      // Reserve the repair bill as damage occurs so restarting or reloading cannot erase it.
-      if (f.armor < healthBefore) shop.adjustCredits(-repairCost(healthBefore, f.armor))
-      if (sound && !muted)
-        for (const cue of f.cues) sound.play(cue, cue === 'rumble' ? intensity(f) : 0)
-      remaining -= dt
-      if (f.end) {
-        change(f.armor === 0 ? 'crash' : 'end')
-        break
-      }
-    }
-
-    sound?.fly(f.vx, f.vy)
-    const clock = timer(f)
-    el('tide').hidden = mode !== 'fly' || clock.hidden
-    el('tide').textContent = clock.text
-    el('tide').classList.toggle('urgent', clock.urgent)
-    el('guide').textContent = guide(f)
-    const health = f.armor
-    if (
-      el('health').getAttribute('aria-valuenow') !== String(health) ||
-      el('health').getAttribute('aria-valuemax') !== String(f.specs.maxHealth)
-    ) {
-      el('health').setAttribute('aria-valuemax', String(f.specs.maxHealth))
-      document.querySelector('.segments')!.replaceChildren(
-        ...Array.from({ length: f.specs.maxHealth }, (_, i) => {
-          const segment = document.createElement('span')
-          if (i >= health) segment.style.background = '#465967'
-          return segment
-        }),
-      )
-      el('health').setAttribute('aria-valuenow', String(health))
-      el('hp').textContent = health + '/' + f.specs.maxHealth
-    }
-    el('aboard').textContent = f.aboard + '/' + f.specs.capacity
-    el('safe').textContent = f.saved + '/' + f.people.length
+    if (simulate(mode.run)) updateInstruments()
   }
-  if (intro || mode === 'fly') spin += elapsed * 23
+  if (intro || mode.kind === 'fly') spin += elapsed * 23
   heli.rotor.rotation.y = spin
   heli.tail.rotation.z = -spin * 2
   const m = f.mission,
@@ -334,9 +490,9 @@ function frame(now: number) {
   )
   heli.body.rotation.set(0, intro ? -0.42 : yaw(f.facing), intro ? -0.065 : f.bank, 'ZXY')
   heli.body.visible = f.armor > 0 && (!f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end)
-  if (wreck(f, elapsed) && mode === 'crash') change('end')
+  if (wreck(f, elapsed) && mode.kind === 'crash') change(mode.after)
   beam(f)
-  smoke(f, mode === 'fly' ? elapsed : 0)
+  smoke(f, mode.kind === 'fly' ? elapsed : 0)
   drawRocks(f)
   drawBattle(f, !intro)
   const level = seaLevel(f)
@@ -394,7 +550,7 @@ function frame(now: number) {
     camera.position.y += amplitude * 0.75 * Math.sin(f.shake * 1.17)
   }
   if (!cave) birds.animate(spin / 23, camera.position.x, width)
-  if (mode === 'fly') updateDials(f, camera.position.x, width, nightBeam)
+  if (mode.kind === 'fly') updateDials(f, camera.position.x, width, nightBeam)
   renderer.render(world, camera)
   requestAnimationFrame(frame)
 }

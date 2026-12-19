@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import { initial, step } from './game'
 import { allPickedUp } from './rescue'
-import { loadout, reward } from './upgrades'
+import { loadout } from './upgrades'
+import { reward } from './campaign'
 
 test.each([false, true])('a skid casualty still allows a reduced payout, cave=%s', cave => {
   const f = {

@@ -702,3 +702,78 @@ section #front {
   padding: 0;
   background: #146372dc;
 }
+#fleet {
+  font: bold 14px monospace;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+@media (pointer: coarse), (max-width: 800px) {
+  #fleet {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+main p {
+  white-space: pre-line;
+}
+main:not(.overlay) p {
+  max-width: min(500px, 46vw);
+}
+main:not(.overlay) #scores {
+  background: #ffeacbed;
+  border-radius: 0 0 8px 8px;
+  padding: 0 12px 8px;
+  border-collapse: separate;
+}
+main:not(.overlay) #scores caption {
+  background: #ffeacbed;
+  border-radius: 8px 8px 0 0;
+  padding: 8px 12px 4px;
+}
+@media (orientation: portrait) {
+  main:not(.overlay) p {
+    max-width: none;
+  }
+}
+#scores {
+  margin-top: 16px;
+  border-collapse: collapse;
+  font: bold 13px monospace;
+  color: #122b3b;
+}
+#scores caption {
+  text-align: left;
+  letter-spacing: 2px;
+  padding-bottom: 4px;
+}
+#scores th,
+#scores td {
+  padding: 2px 10px 2px 0;
+  text-align: left;
+}
+#scores th {
+  font-size: 11px;
+  border-bottom: 1px solid #122b3b66;
+}
+#scores tr.latest {
+  background: #ffcd45;
+}
+#scores th,
+#scores td {
+  white-space: nowrap;
+}
+main:has(#scores:not([hidden])) {
+  top: 12%;
+  max-height: 84dvh;
+  overflow: auto;
+  touch-action: pan-y;
+}
+@media (max-width: 520px) {
+  #scores {
+    font-size: 12px;
+  }
+  #scores th,
+  #scores td {
+    padding-right: 7px;
+  }
+}

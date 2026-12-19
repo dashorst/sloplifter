@@ -1,4 +1,13 @@
 import { shaft } from './cave'
+import {
+  fleetSize,
+  repairCost,
+  runScore,
+  type Run,
+  type Settlement,
+  type Standing,
+} from './campaign'
+import { missions, numberOf } from './missions'
 import type { Flight } from './game'
 import { allPickedUp } from './rescue'
 import { baseHeight } from './tide'
@@ -53,5 +62,56 @@ export function summary(f: Flight) {
     passengers +
     ' rescued' +
     (losses ? ' · ' + losses + ' lost' : '')
+  )
+}
+
+export function debrief(f: Flight, s: Settlement) {
+  const repairs = repairCost(f.specs.maxHealth, f.armor)
+  const payout =
+    '+' +
+    s.earned +
+    ' credits' +
+    (s.earned < s.reward ? ' · ' + (s.reward - s.earned) + ' already paid' : '') +
+    (repairs ? ' · Repairs −' + repairs + ' cr' : '')
+  const points =
+    'Score ' +
+    s.points +
+    (s.bonus ? ' incl. time bonus +' + s.bonus : '') +
+    (s.best > s.points ? ' · Best ' + s.best : '')
+  const fleet = (s.lost ? 'Helicopter lost · ' : '') + helicopters(s.helicopters) + ' left'
+  return summary(f) + '   /   ' + payout + '\n' + points + '   /   ' + fleet
+}
+
+const helicopters = (n: number) => n + (n === 1 ? ' helicopter' : ' helicopters')
+
+export const fleet = (n: number) => 'HELICOPTERS ' + n + '/' + fleetSize
+
+export function progress(run: Run) {
+  const next = missions[run.furthest]
+  return (
+    'Mission ' +
+    numberOf(next.id) +
+    ' · ' +
+    next.name +
+    ' · ' +
+    helicopters(run.helicopters) +
+    ' · Score ' +
+    runScore(run) +
+    ' · Started ' +
+    run.started
+  )
+}
+
+export function record({ entry, place }: Standing) {
+  return (
+    'Run score ' +
+    entry.score +
+    ' · ' +
+    entry.missions +
+    (entry.missions === 1 ? ' mission' : ' missions') +
+    ' · ' +
+    entry.rescued +
+    ' rescued' +
+    (place >= 0 ? ' · High score #' + (place + 1) : '')
   )
 }

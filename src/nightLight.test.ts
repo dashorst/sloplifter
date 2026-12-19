@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { initial } from './game'
-import { nightLight, rayCount } from './nightLight'
+import { missions } from './missions'
+import { darkness, nightLight, rayCount } from './nightLight'
 import { loadout } from './upgrades'
 
 const center = (rayCount - 1) / 2
@@ -36,4 +37,17 @@ test('turning the lamp toward the left shaft wall stops the beam there', () => {
   expect(left.distances[center]).toBeLessThan(6)
   f.facing = 1
   expect(trace(f).distances[center]).toBeGreaterThan(8)
+})
+test('Last Light is daylit up to the chasm and lamp-lit beyond it', () => {
+  const m = missions['last-light']
+  const shade = [15, 26, 28, 30, 32, 34, 40, 60].map(x => darkness(m, x))
+  expect(shade).toEqual([0, 0, expect.any(Number), 0.5, expect.any(Number), 1, 1, 1])
+  expect(shade).toEqual([...shade].sort((a, b) => a - b))
+})
+test('Below the Rim is dark everywhere and daylight missions nowhere', () => {
+  for (const x of [-5, 0, 15, 40, 60]) {
+    expect(darkness(missions['below-the-rim'], x)).toBe(1)
+    expect(darkness(missions['high-pass'], x)).toBe(0)
+    expect(darkness(missions.daisy, x)).toBe(0)
+  }
 })

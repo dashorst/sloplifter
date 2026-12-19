@@ -1,4 +1,4 @@
-import { cavePickup, gallery, galleryPickup, passage, shaft } from './cave'
+import { cavePickup, gallery, galleryPickup, passage, ridge, shaft } from './cave'
 import { tideTicks } from './tide'
 
 export const missionIds = [
@@ -21,6 +21,8 @@ type Common = {
   reach: number
   passengers: number
   lighting: 'day' | 'dusk' | 'night'
+  // Past this x only the cabin light shows the cave, and the map charts only what it struck.
+  dark?: number
   clock?: Clock
   patrols?: number[]
   client?: { arrived: string; missed: string }
@@ -105,7 +107,7 @@ export const missions: Record<MissionId, Mission> = {
     id: 'last-light',
     name: 'Last Light',
     story:
-      'A deep chasm cuts three tourists off from the cave entrance. Only a sliver of daylight reaches the far side.',
+      'A deep chasm cuts three tourists off from the cave entrance. Beyond it the cave is pitch dark.',
     objective: 'Bring all three to the lookout before darkness falls in two minutes.',
     setting: 'cave',
     route: gallery,
@@ -114,6 +116,7 @@ export const missions: Record<MissionId, Mission> = {
     reach: galleryPickup,
     passengers: 3,
     lighting: 'dusk',
+    dark: shaft.left,
     clock: { kind: 'deadline', ticks: 120 * 60, failure: 'Nightfall' },
     hud: { ...alpine, timer: countdown('DUSK') },
   },
@@ -131,6 +134,7 @@ export const missions: Record<MissionId, Mission> = {
     reach: galleryPickup,
     passengers: 2,
     lighting: 'night',
+    dark: ridge[0][0],
     hud: { ...alpine, destination: 'SHAFT', timer: () => '', shaft: true },
   },
   'high-pass': {

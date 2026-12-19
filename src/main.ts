@@ -30,6 +30,7 @@ import { missions, numberOf, missionIds, type MissionId } from './missions'
 import { banner, debrief, fleet, guide, progress, record, timer } from './hud'
 import { grotto, rockfalls, lastLight, nightGallery } from './grotto'
 import { createSound } from './audio'
+import { darkness } from './nightLight'
 import { yaw } from './obstacles'
 import { battlefield, damageSmoke, surf, searchlight } from './effects'
 import './style.css'
@@ -525,7 +526,7 @@ function frame(now: number) {
   heli.body.position.set(
     intro ? (portrait ? 0.06 : 0.305) * width : f.x,
     intro ? (portrait ? 1.7 : 4) + Math.sin(spin * 0.065) * 0.18 : f.y,
-    m.lighting === 'night' ? 7 : 0,
+    m.dark === undefined ? 0 : 7,
   )
   heli.body.rotation.set(0, intro ? -0.42 : yaw(f.facing), intro ? -0.065 : f.bank, 'ZXY')
   heli.body.visible = f.armor > 0 && (!f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end)
@@ -550,12 +551,9 @@ function frame(now: number) {
   shelter.position.set(m.pickup.x, m.pickup.y, 0)
   drawDusk(f)
   const nightBeam = drawNight(f)
-  sun.intensity =
-    m.lighting === 'night'
-      ? 0.65
-      : m.lighting === 'dusk'
-        ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32))
-        : 2.4
+  const daylight =
+    m.lighting === 'dusk' ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32)) : 2.4
+  sun.intensity = m.lighting === 'night' ? 0.65 : daylight + (0.65 - daylight) * darkness(m, f.x)
   buoys.forEach((b, i) => {
     b.visible = !intro && !cave && quayEdge + 11 * (i + 1) < shoreline(m.pickup.x)
     b.position.set(quayEdge + 11 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)

@@ -1,4 +1,4 @@
-import { nightLight, rayCount } from './nightLight'
+import { fade, nightLight, rayCount } from './nightLight'
 import { timeLeft } from './missions'
 import type { Flight } from './game'
 import { entrance, hazards } from './quake'
@@ -338,6 +338,8 @@ export function nightGallery(world: T.Scene) {
     axis: { value: new T.Vector2() },
     spread: { value: 0 },
     range: { value: 0 },
+    night: { value: 0 },
+    edge: { value: 0 },
     lip: { value: lip.map(([x, , roof]) => new T.Vector2(x, roof)) },
     limits: { value: new Float32Array(rayCount) },
     hits: { value: new Float32Array(24) },
@@ -356,7 +358,7 @@ export function nightGallery(world: T.Scene) {
     fragmentShader: `
    varying vec2 point;
    uniform vec2 origin,axis;
-   uniform float spread,range;
+   uniform float spread,range,night,edge;
    uniform float limits[${rayCount}];
    uniform vec4 hits[6];
    uniform vec2 lip[${lip.length}];
@@ -394,10 +396,11 @@ export function nightGallery(world: T.Scene) {
     }
     float fill=max(moonlight(point),.82*(1.-exp(-indirect)));
     float opacity=(1.-fill)*(1.-direct);
+    float shade=max(night,smoothstep(edge-${fade}.,edge+${fade}.,point.x));
     vec3 dark=vec3(.006,.009,.019);
     // Scattered light in the air makes the beam readable even over the void.
     float haze=direct*(.07+.44*exp(-dist*.65));
-    gl_FragColor=vec4(mix(dark,vec3(.83,.88,.76),haze/max(.001,opacity+haze)),min(1.,opacity+haze));
+    gl_FragColor=vec4(mix(dark,vec3(.83,.88,.76),haze/max(.001,opacity+haze)),min(1.,shade*(opacity+haze)));
    }`,
   })
   const mask = new T.Mesh(new T.PlaneGeometry(300, 100), material)
@@ -405,9 +408,12 @@ export function nightGallery(world: T.Scene) {
   mask.renderOrder = 5
   world.add(mask)
   return (f: Flight) => {
-    mask.visible = f.mission.lighting === 'night'
-    if (!mask.visible) return
+    const { dark, lighting } = f.mission
+    mask.visible = dark !== undefined
+    if (dark === undefined) return
     const beam = trace(f)
+    uniforms.night.value = lighting === 'night' ? 1 : 0
+    uniforms.edge.value = dark
     uniforms.origin.value.set(beam.x, beam.y)
     uniforms.axis.value.set(Math.cos(beam.angle), Math.sin(beam.angle))
     uniforms.range.value = beam.range

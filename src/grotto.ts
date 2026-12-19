@@ -3,7 +3,7 @@ import { daylightTicks } from './missions'
 import type { Flight } from './game'
 import { entrance, hazards } from './quake'
 import * as T from 'three'
-import { passage, ridge, shaft } from './cave'
+import { gallery, passage, ridge, shaft } from './cave'
 
 export function grotto(route = passage) {
   const end = route[route.length - 1][0]
@@ -331,11 +331,14 @@ export function lastLight(world: T.Scene) {
 // In the night gallery the mask sits in front of the scenery and behind the aircraft.
 export function nightGallery(world: T.Scene) {
   const trace = nightLight()
+  // Match the snow-covered face above the mouth, where the sky remains visible.
+  const lip = gallery.filter(([x]) => x >= entrance && x < ridge[ridge.length - 1][0])
   const uniforms = {
     origin: { value: new T.Vector2() },
     axis: { value: new T.Vector2() },
     spread: { value: 0 },
     range: { value: 0 },
+    lip: { value: lip.map(([x, , roof]) => new T.Vector2(x, roof)) },
     limits: { value: new Float32Array(rayCount) },
     hits: { value: new Float32Array(24) },
   }
@@ -356,6 +359,17 @@ export function nightGallery(world: T.Scene) {
    uniform float spread,range;
    uniform float limits[${rayCount}];
    uniform vec4 hits[6];
+   uniform vec2 lip[${lip.length}];
+   float moonlight(vec2 pos){
+    float roof=lip[0].y;
+    for(int k=1;k<${lip.length};k++){
+     float t=clamp((pos.x-lip[k-1].x)/(lip[k].x-lip[k-1].x),0.,1.);
+     roof=mix(roof,lip[k].y,t);
+    }
+    float face=smoothstep(roof-.35,roof+.1,pos.y)*(1.-smoothstep(22.,28.,pos.x));
+    float spill=1.-smoothstep(lip[0].x,25.,pos.x);
+    return .66*max(face,spill);
+   }
    void main(){
     vec2 p=point-origin;
     float dist=length(p);
@@ -374,13 +388,12 @@ export function nightGallery(world: T.Scene) {
      float r=length(offset);
      vec2 normal=hits[j].zw;
      float diffuse=max(0.,dot(normal,offset)/max(r,.01));
-     float local=length(normal)*(1.-smoothstep(0.,2.8,r));
-     float attenuation=1.-smoothstep(0.,12.+range*.5,r);
-     indirect+=(.45*local+.24*diffuse)*attenuation*sqrt(attenuation);
+     float local=length(normal)*(1.-smoothstep(0.,4.5,r));
+     float attenuation=1.-smoothstep(0.,17.+range*.6,r);
+     indirect+=(.62*local+.43*diffuse)*attenuation;
     }
-    float inside=smoothstep(12.,15.,point.x);
-    float light=clamp(direct+min(.58,indirect),0.,1.);
-    float opacity=mix(.48,1.-light,inside);
+    float fill=max(moonlight(point),.82*(1.-exp(-indirect)));
+    float opacity=(1.-fill)*(1.-direct);
     vec3 dark=vec3(.006,.009,.019);
     // Scattered light in the air makes the beam readable even over the void.
     float haze=direct*(.07+.44*exp(-dist*.65));

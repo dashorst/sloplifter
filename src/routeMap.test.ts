@@ -20,3 +20,12 @@ test('altitude reference follows the tide, pads and sloping cave floor', () => {
   expect(terrainHeight(cave, 32.5)).toBeCloseTo(6.4)
   expect(terrainHeight(cave, cave.pickup)).toBe(0)
 })
+
+test('the chasm is open below the skids only on the daylight route', () => {
+  const dusk = initial('last-light'),
+    quake = initial('high-pass')
+  expect(terrainHeight(dusk, 40)).toBeLessThan(-6)
+  expect(terrainHeight(dusk, 34)).toBeGreaterThan(1)
+  expect(terrainHeight(dusk, 47)).toBeGreaterThan(1)
+  expect(terrainHeight(quake, 40)).toBeGreaterThan(3)
+})

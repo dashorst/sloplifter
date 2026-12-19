@@ -25,6 +25,33 @@ export const passage = [
   [104, 1, 7],
   [107, 4, 4],
 ]
+// Last Light shares the mountain mouth, then opens into a split limestone gallery.
+export const galleryPickup = 60
+export const gallery = [
+  ...passage.slice(0, 6),
+  [26, 2, 12],
+  [30, 1.3, 10],
+  [34, 1.6, 11.5],
+  [35, -4, 13],
+  [37, -7, 14],
+  [42, -8, 15],
+  [46, -6, 13],
+  [47, 1.2, 12],
+  [51, 1.4, 10],
+  [54, -0.7, 11],
+  [galleryPickup, -1, 12],
+  [64, -1, 12],
+  [68, 1, 8],
+  [71, 4, 4],
+]
+export function floorAt(route: number[][], x: number) {
+  for (let i = 1; i < route.length; i++) {
+    const [a, y] = route[i - 1],
+      [b, h] = route[i]
+    if (x >= a && x <= b) return y + ((h - y) * (x - a)) / (b - a)
+  }
+  return 0
+}
 export const ridge = [
   [15, 8.5],
   [17, 13],
@@ -41,11 +68,11 @@ function outsideMountain(x: number, y: number) {
   }
   return false
 }
-export function rock(x: number, y: number) {
-  if (x < passage[0][0]) return
-  for (let i = 1; i < passage.length; i++) {
-    const [a, low, high] = passage[i - 1]
-    const [b, floor, roof] = passage[i]
+export function rock(x: number, y: number, route = passage) {
+  if (x < route[0][0]) return
+  for (let i = 1; i < route.length; i++) {
+    const [a, low, high] = route[i - 1]
+    const [b, floor, roof] = route[i]
     if (x > b) continue
     const t = (x - a) / (b - a)
     if (y <= low + t * (floor - low)) return 'Cave floor'

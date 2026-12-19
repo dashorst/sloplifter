@@ -1,6 +1,5 @@
 import { quayEdge, shoreline, lighthouse } from './coast'
 import type { Flight } from './game'
-import { passage } from './cave'
 import { terrainHeight } from './tide'
 import { cottage } from './obstacles'
 
@@ -59,8 +58,8 @@ export function routeMap(canvas: HTMLCanvasElement) {
     if (f.cave) {
       ctx.beginPath()
       ctx.moveTo(x(15), 0)
-      for (const [pos, , roof] of passage) if (pos >= 15) ctx.lineTo(x(pos), y(roof))
-      ctx.lineTo(x(107), 0)
+      for (const [pos, , roof] of f.route) if (pos >= 15) ctx.lineTo(x(pos), y(roof))
+      ctx.lineTo(x(f.route[f.route.length - 1][0]), 0)
       ctx.fill()
     } else {
       if (!f.daisy) ctx.fillRect(x(lighthouse) - 5, y(10), 10, 70)

@@ -66,3 +66,43 @@ test('only Rising Tide has a lighthouse blocking low flights over the quay', () 
     } else expect(f.end).toContain('Lighthouse')
   }
 })
+
+test('Last Light allows three one-seat trips without quakes', () => {
+  const f = initial('last-light')
+  expect(f.people).toHaveLength(3)
+  expect(f.rocks).toHaveLength(0)
+  function fly(n: number, x = 0, y = 0) {
+    for (let i = 0; i < n && !f.end; i++) {
+      step(f, x, y)
+      if (f.shake || f.cues.includes('rumble')) throw Error('Unexpected quake')
+    }
+  }
+  for (let trip = 0; trip < 3; trip++) {
+    for (const dir of [1, -1]) {
+      fly(40, 0, 1)
+      fly(513, dir)
+      fly(47, -dir)
+      fly(90)
+      fly(64, 0, -1)
+      fly(26, 0, 1)
+      fly(60)
+      for (let i = 0; i < 7 && f.y > 0; i++) {
+        fly(3, 0, -1)
+        fly(30)
+      }
+      fly(180)
+      expect(f.aboard, f.end + ' at ' + f.x + ', ' + f.y).toBe(dir === 1 ? 1 : 0)
+    }
+  }
+  fly(200)
+  expect(f.end).toBe('Mission complete')
+  expect(f.saved).toBe(3)
+  expect(f.ticksLeft).toBeGreaterThan(0)
+})
+test('nightfall ends Last Light even when the last tourist is aboard', () => {
+  const f = { ...initial('last-light'), exited: 2, saved: 2, aboard: 1, ticksLeft: 1 }
+  step(f, 0, 0)
+  expect(f.end).toBe('Nightfall')
+  expect(f.armor).toBe(3)
+  expect(f.sealed).toBe(false)
+})

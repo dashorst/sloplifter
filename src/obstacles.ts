@@ -48,7 +48,7 @@ export function collision(f: Flight) {
     if (f.sealed && px >= 15) return 'Rock wall · ' + part
     const hit =
       f.cave && px > 0
-        ? rock(px, py)
+        ? rock(px, py, f.route)
         : obstacle(px, px <= quayEdge ? py - baseHeight(f.cave) : py, f)
     if (hit) return (f.cave && hit === 'Lighthouse' ? 'Lookout' : hit) + ' · ' + part
   }

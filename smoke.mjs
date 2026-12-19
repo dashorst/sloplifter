@@ -97,7 +97,13 @@ for (const engine of [webkit, chromium]) {
     await page.getByRole('heading', { name: 'Lighthouse' }).waitFor({ timeout: 6000 })
     await page.keyboard.up('d')
     await page.setViewportSize({ width: 980, height: 600 })
-    await page.getByRole('button', { name: '03 · High Pass' }).click()
+    await page.getByRole('button', { name: '03 · Last Light' }).click()
+    await page.getByText(/A deep chasm/).waitFor({ timeout: 2000 })
+    await page.click('#start')
+    await page.getByText(/CAVE → 600/).waitFor({ timeout: 3000 })
+    await page.locator('#tide').filter({ hasText: 'DUSK' }).waitFor({ timeout: 2000 })
+    await page.reload()
+    await page.getByRole('button', { name: '04 · High Pass' }).click()
     await page
       .getByText('Get all three out before the collapse and return them to the lookout.', {
         exact: true,

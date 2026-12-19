@@ -1,8 +1,9 @@
 import { collapseSeconds } from './quake'
 import { tideTicks } from './tide'
 
-export const missionIds = ['daisy', 'rising-tide', 'high-pass'] as const
+export const missionIds = ['daisy', 'rising-tide', 'last-light', 'high-pass'] as const
 export type MissionId = (typeof missionIds)[number]
+export const daylightTicks = 120 * 60
 export const shoppingTicks = 90 * 60
 export const briefings = {
   daisy: {
@@ -18,6 +19,12 @@ export const briefings = {
       tideTicks / 60 +
       ' seconds.',
     objective: 'Rescue all three and fly them over the lighthouse to the city dock.',
+  },
+  'last-light': {
+    name: 'Last Light',
+    story:
+      'A deep chasm cuts three tourists off from the cave entrance. Only a sliver of daylight reaches the far side.',
+    objective: 'Bring all three to the lookout before darkness falls in two minutes.',
   },
   'high-pass': {
     name: 'High Pass',

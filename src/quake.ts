@@ -50,7 +50,7 @@ function tremor(f: Flight) {
 }
 
 export function quake(f: Flight, dt: number) {
-  if (!f.cave || f.end || f.sealed) return
+  if (f.mission !== 'high-pass' || f.end || f.sealed) return
   if (--f.ticksLeft === 0) {
     f.sealed = true
     f.cues.push('rumble')

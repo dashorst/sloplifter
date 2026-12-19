@@ -1,9 +1,12 @@
+import { daylightTicks } from './missions'
 import type { Flight } from './game'
 import { entrance, hazards } from './quake'
 import * as T from 'three'
 import { passage, ridge } from './cave'
 
-export function grotto() {
+export function grotto(route = passage) {
+  const end = route[route.length - 1][0]
+  const dusk = route !== passage
   const group = new T.Group()
   function slab(points: number[][], color: number, z: number) {
     const shape = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)))
@@ -62,18 +65,71 @@ export function grotto() {
     0x172b3d,
     -3,
   )
-  // Inclined outer face with snow shelves above the entrance.
+  if (dusk) {
+    // Splintered planks hang from the two severed ends of the footbridge.
+    for (const [lip, y, side] of [
+      [34, 1.6, 1],
+      [47, 1.2, -1],
+    ]) {
+      const deck = new T.Group()
+      deck.position.set(lip, y, -1.1)
+      deck.scale.x = side
+      const wood = new T.MeshBasicMaterial({ color: 0xc58750 })
+      const rope = new T.MeshBasicMaterial({ color: 0xe6bf82 })
+      const cube = new T.BoxGeometry()
+      function beam(x: number, h: number, w: number, d: number, angle: number, material = wood) {
+        const mesh = new T.Mesh(cube, material)
+        mesh.position.set(x, h, 0)
+        mesh.scale.set(w, d, 0.1)
+        mesh.rotation.z = angle
+        deck.add(mesh)
+      }
+      beam(-0.28, 0.45, 0.17, 1.1, 0)
+      beam(0.48, 0.54, 1.75, 0.065, -0.46, rope)
+      beam(1.63, -0.69, 1.9, 0.065, -1.2, rope)
+      beam(1.96, -1.94, 0.76, 0.065, -1.65, rope)
+      for (let i = 0; i < 5; i++) {
+        const t = i * 0.33
+        beam(1.62 * Math.sin(t), 1.62 * (Math.cos(t) - 1) - 0.08, 0.46, 0.17, -t)
+      }
+      group.add(deck)
+    }
+  }
 
   for (const edge of [1, 2]) {
     const sign = edge === 1 ? -1 : 1
-    const line = passage.filter(p => edge === 1 || p[0] >= 15).map(p => [p[0], p[edge]])
-    if (edge === 1) slab([...line, [107, -9], [5, -9]], 0x0b1a2e, -2)
-    else slab([...line, [107, 26], ...ridge.slice(1).reverse()], 0x14283c, -2)
+    const line = route.filter(p => edge === 1 || p[0] >= 15).map(p => [p[0], p[edge]])
+    if (edge === 1) slab([...line, [end, -12], [5, -12]], 0x0b1a2e, -2)
+    else slab([...line, [end, 26], ...ridge.slice(1).reverse()], 0x14283c, -2)
     for (let i = 1; i < line.length; i++) {
       const [x, y] = line[i - 1],
         [u, v] = line[i]
       const tip = [(x + u) / 2, (y + v) / 2 + sign * (3 + (i % 3))]
       if (edge === 2 && x < 22) continue
+      if (dusk && edge === 1 && x >= 34 && x < 47) {
+        // Keep the broken edges vertical so facets cannot bridge the chasm.
+        slab(
+          [
+            [x, y],
+            [u, v],
+            [u, -11],
+            [x, -11],
+          ],
+          0x241d35,
+          -1.6,
+        )
+        slab(
+          [
+            [x, y],
+            [u, v],
+            [u, v - 0.18],
+            [x, y - 0.18],
+          ],
+          0x9e7569,
+          -1.4,
+        )
+        continue
+      }
       slab([[x, y], [u, v], tip], i % 2 ? 0x30526a : 0x274159, -1.7)
       slab([[x, y], tip, [x, y + sign * 5]], 0x192f48, -1.6)
       slab(
@@ -83,10 +139,10 @@ export function grotto() {
           [u, v + sign * 0.1],
           [x, y + sign * 0.1],
         ],
-        0x74e2db,
+        dusk ? 0xe5b78d : 0x74e2db,
         -1.4,
       )
-      if (i % 2 === 0) {
+      if (!dusk && i % 2 === 0) {
         const glow = new T.Mesh(
           new T.OctahedronGeometry(0.21),
           new T.MeshBasicMaterial({ color: 0xffcd52 }),
@@ -150,8 +206,8 @@ export function grotto() {
   )
   slab(
     [
-      [107, -9],
-      [107, 25],
+      [end, -9],
+      [end, 25],
       [160, 25],
       [160, -9],
     ],
@@ -193,5 +249,58 @@ export function rockfalls(world: T.Scene) {
       boulder.rotation.z = b.y * 1.7
       boulder.position.x = b.warning ? 0.09 * Math.sin(b.warning) : 0
     })
+  }
+}
+
+// A world-space veil keeps the spill of daylight anchored to the entrance as the camera moves.
+export function lastLight(world: T.Scene) {
+  const uniforms = {
+    day: { value: 1 },
+    lamp: { value: new T.Vector2() },
+    facing: { value: 0 },
+  }
+  const material = new T.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+   varying vec2 point;
+   void main(){
+    vec4 pos=modelMatrix*vec4(position,1.);
+    point=pos.xy;
+    gl_Position=projectionMatrix*viewMatrix*pos;
+   }`,
+    fragmentShader: `
+   varying vec2 point;
+   uniform float day;
+   uniform vec2 lamp;
+   uniform float facing;
+   void main(){
+    float depth=smoothstep(12.,56.,point.x);
+    float hollow=smoothstep(33.,36.,point.x)*(1.-smoothstep(45.,48.,point.x));
+    float abyss=hollow*(1.-smoothstep(-4.,2.,point.y));
+    float fade=mix(.48,.08,day)+depth*mix(.34,.42,day);
+    vec2 delta=point-lamp;
+    float reach=delta.x*facing;
+    float cone=smoothstep(0.,2.,reach)*(1.-smoothstep(6.,15.,reach))
+      *(1.-smoothstep(.1,.45,abs(delta.y+.23*reach)/max(1.,reach)));
+    fade=min(.96,fade+.5*abyss)*(1.-.85*cone);
+    float beamY=6.-.15*(point.x-15.);
+    float shaft=smoothstep(12.,16.,point.x)*(1.-smoothstep(16.,46.,point.x))
+      *(1.-smoothstep(.2,3.1,abs(point.y-beamY)));
+    float glow=day*shaft*(.42+.08*sin(4.*point.y+.6*point.x));
+    gl_FragColor=vec4(mix(vec3(.026,.032,.10),vec3(1.,.72,.35),glow/max(.01,fade+glow)),fade+glow);
+   }`,
+  })
+  const veil = new T.Mesh(new T.PlaneGeometry(300, 100), material)
+  veil.position.z = -0.65
+  veil.renderOrder = -1
+  world.add(veil)
+  return (f: Flight) => {
+    veil.visible = f.dusk
+    if (!f.dusk) return
+    uniforms.day.value = f.ticksLeft / daylightTicks
+    uniforms.lamp.value.set(f.x + 1.5 * f.facing, f.y + 0.7)
+    uniforms.facing.value = f.specs.light && f.armor > 0 ? f.facing : 0
   }
 }

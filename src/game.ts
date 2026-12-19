@@ -1,6 +1,6 @@
-import { shoppingTicks, type MissionId } from './missions'
+import { daylightTicks, shoppingTicks, type MissionId } from './missions'
 import { beach, quayEdge, shoreline } from './coast'
-import { cavePickup } from './cave'
+import { cavePickup, galleryPickup, gallery, passage } from './cave'
 import { collapseFailure, collapseSeconds, hazards, quake } from './quake'
 import { loseCivilian } from './rescue'
 import { loadout } from './upgrades'
@@ -13,9 +13,12 @@ export function initial(
   specs = loadout(),
   random = Math.random,
 ) {
-  const cave = mission === 'high-pass',
+  const dusk = mission === 'last-light',
+    quakes = mission === 'high-pass',
     daisy = mission === 'daisy'
-  const pickup = cave ? cavePickup : daisy ? 48 : beach
+  const cave = dusk || quakes
+  const route = dusk ? gallery : passage
+  const pickup = dusk ? galleryPickup : cave ? cavePickup : daisy ? 48 : beach
   const total = daisy ? 1 : cave ? civilianCounts.cave : civilianCounts.coast
   const people = Array.from({ length: total }, (_, i) => {
     const origin = pickup + 2 + i * (cave ? 0.55 : 0.68)
@@ -23,18 +26,26 @@ export function initial(
   })
   return {
     random,
-    nextShake: cave ? Math.round(300 + random() * 240) : 0,
+    nextShake: quakes ? Math.round(300 + random() * 240) : 0,
     shake: 0,
     mission,
     daisy,
     cave,
+    dusk,
+    route,
     specs,
     pickup,
     people,
-    rocks: cave ? hazards() : [],
+    rocks: quakes ? hazards() : [],
     sealed: false,
     total,
-    ticksLeft: daisy ? shoppingTicks : cave ? collapseSeconds * 60 : tideTicks,
+    ticksLeft: dusk
+      ? daylightTicks
+      : daisy
+        ? shoppingTicks
+        : cave
+          ? collapseSeconds * 60
+          : tideTicks,
     ...arsenal(),
     armor: specs.maxHealth,
     cyclic: 0,
@@ -63,10 +74,10 @@ export function step(f: Flight, x: number, y: number, forward = false, down = fa
   f.cues.length = 0
   if (f.end) return
   f.lossTimer = Math.max(0, f.lossTimer - dt)
-  if (f.daisy) {
+  if (f.daisy || f.dusk) {
     f.ticksLeft--
     if (!f.ticksLeft) {
-      f.end = 'Shops closed'
+      f.end = f.dusk ? 'Nightfall' : 'Shops closed'
       f.cues.push('alert')
       return
     }
@@ -78,7 +89,7 @@ export function step(f: Flight, x: number, y: number, forward = false, down = fa
     f.armor = 0
     if (f.end !== 'Bomb blast') f.cues.push('explosion')
   }
-  if (!f.daisy) advanceTide(f)
+  if (f.mission === 'rising-tide') advanceTide(f)
   if (!f.end && f.saved === f.people.length) f.end = 'Mission complete'
 }
 function advance(f: Flight, x: number, y: number, forward: boolean, down: boolean) {

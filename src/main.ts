@@ -2,7 +2,7 @@ import { harbor, gulls } from './harbor'
 import { quayEdge, shoreline } from './coast'
 import { wreckage } from './wreck'
 import { intensity } from './quake'
-import { cavePickup } from './cave'
+import { gallery } from './cave'
 import { instruments } from './instruments'
 import { allPickedUp } from './rescue'
 import { hangar } from './hangar'
@@ -16,7 +16,7 @@ import {
   missionIds,
   type MissionId,
 } from './missions'
-import { grotto, rockfalls } from './grotto'
+import { grotto, rockfalls, lastLight } from './grotto'
 import { createSound } from './audio'
 import { yaw } from './obstacles'
 import { battlefield, damageSmoke, surf, searchlight } from './effects'
@@ -59,8 +59,9 @@ world.add(birds.flock)
 const lookout = island(true, false, true),
   cave = grotto(),
   shelter = island(false, true)
-shelter.position.x = cavePickup
-world.add(cave, shelter, lookout)
+const twilight = grotto(gallery),
+  drawDusk = lastLight(world)
+world.add(cave, twilight, shelter, lookout)
 const buoys = Array.from({ length: 4 }, () => buoy())
 world.add(...buoys)
 const people = Array.from({ length: Math.max(...Object.values(civilianCounts)) }, () => person())
@@ -315,7 +316,7 @@ function frame(now: number) {
     el('tide').hidden = mode !== 'fly' || (f.cave ? f.sealed : !f.daisy && allPickedUp(f))
     el('tide').textContent = f.daisy
       ? shoppingClock(f.ticksLeft)
-      : (f.cave ? 'COLLAPSE  ' : 'RISING TIDE  ') +
+      : (f.dusk ? 'DUSK  ' : f.cave ? 'COLLAPSE  ' : 'RISING TIDE  ') +
         Math.floor(seconds / 60) +
         ':' +
         String(seconds % 60).padStart(2, '0')
@@ -384,7 +385,12 @@ function frame(now: number) {
   lookout.visible = f.cave
   house.position.x = f.pickup
   house.visible = !intro && !f.cave
-  cave.visible = shelter.visible = f.cave
+  cave.visible = f.mission === 'high-pass'
+  twilight.visible = f.dusk
+  shelter.visible = f.cave
+  shelter.position.x = f.pickup
+  drawDusk(f)
+  sun.intensity = f.dusk ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32)) : 2.4
   buoys.forEach((b, i) => {
     b.visible = !intro && !f.cave && quayEdge + 11 * (i + 1) < shoreline(f.pickup)
     b.position.set(quayEdge + 11 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)

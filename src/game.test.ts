@@ -31,11 +31,22 @@ test('water crash', () => {
   for (let i = 0; i < 115; i++) step(f, 0, -1)
   expect(f.end).toBeTruthy()
 })
-test('a hard descent ends the flight before boarding', () => {
-  const f = { ...initial(), x: 48, y: 0.01, vy: -6 }
+test('only the last health point makes a hard landing fatal', () => {
+  const f = { ...initial(), x: 48, y: 0.01, vy: -6, armor: 1 }
   step(f, 0, -1)
   expect(f.end).toBe('Hard landing')
-  expect(f.aboard).toBe(0)
+  expect(f.cues).toEqual(['explosion'])
+  step(f, 0, 0)
+  expect(f.cues).toEqual([])
+})
+test('excess drift and descent together cost one point and allow takeoff', () => {
+  const f = { ...initial(), y: 3.01, vy: -5, vx: 4 }
+  step(f, 0, 0)
+  expect(f.cues).toEqual(['hit'])
+  for (let i = 0; i < 60; i++) step(f, 0, -1)
+  expect(f.armor).toBe(2)
+  step(f, 0, 1)
+  expect(f.y).toBeGreaterThan(3)
 })
 test('partial deliveries cannot duplicate passengers', () => {
   const f = { ...initial(), saved: 2, exited: 2, x: 48, y: 0 }
@@ -342,7 +353,8 @@ test.each([
   for (const x of [0, 48]) {
     const f = { ...initial(), x, y: (x === 0 ? 3 : 0) + 0.004, vx, vy }
     step(f, 0, 0)
-    expect(f.end).toBe(safe ? '' : 'Hard landing')
+    expect(f.end).toBe('')
+    expect(f.armor).toBe(safe ? 3 : 2)
   }
 })
 test.each([false, true])('touchdown on a civilian is fatal in either direction, cave=%s', cave => {
@@ -393,10 +405,10 @@ test('a short reversal still carries momentum from the previous command', () => 
   expect(f.vx).toBeGreaterThan(vx)
   expect(f.vy).toBeGreaterThan(vy)
 })
-test('both missions reject a 6 m/s descent even with level skids', () => {
+test('both missions penalize a 6 m/s descent even with level skids', () => {
   for (const cave of [false, true]) {
     const f = { ...initial(cave), x: cave ? 96 : 48, y: 0.005, vy: -0.6 }
     step(f, 0, 0)
-    expect(f.end).toBe('Hard landing')
+    expect(f.armor).toBe(2)
   }
 })

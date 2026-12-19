@@ -103,8 +103,16 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
         loseCivilian(f, victim)
         f.cues.push('hit')
       }
+      if (!f.end && (f.vy < -maxDescent || Math.abs(f.vx) > maxDrift)) {
+        f.vx = 0
+        f.armor--
+        if (!f.armor) f.end = 'Hard landing'
+        else {
+          f.flash = 0.65
+          if (victim < 0) f.cues.push('hit')
+        }
+      }
     }
-    if (!f.end && (f.vy < -maxDescent || Math.abs(f.vx) > maxDrift)) f.end = 'Hard landing'
     f.y = ground
     f.vy = 0
     f.collective = 0

@@ -1,3 +1,4 @@
+import { createSound } from './audio'
 import { yaw, pads } from './obstacles'
 import { battlefield } from './effects'
 import './style.css'
@@ -52,31 +53,12 @@ window.addEventListener('resize', resize)
 let f = initial(),
   mode = 'intro',
   muted = true
-let audio: AudioContext | undefined, gain: GainNode | undefined
+let sound: ReturnType<typeof createSound> | undefined
 function volume() {
-  if (gain && audio)
-    gain.gain.setTargetAtTime(!muted && mode === 'fly' ? 0.035 : 0, audio.currentTime, 0.05)
+  sound?.setMode(!muted && mode !== 'pause', mode === 'fly')
 }
 el('sound').onclick = () => {
-  if (!audio) {
-    audio = new AudioContext()
-    gain = audio.createGain()
-    gain.gain.value = 0
-    gain.connect(audio.destination)
-    const osc = audio.createOscillator()
-    osc.frequency.value = 54
-    osc.type = 'triangle'
-    osc.connect(gain)
-    osc.start()
-    const pulse = audio.createOscillator(),
-      depth = audio.createGain()
-    pulse.frequency.value = 13
-    depth.gain.value = 12
-    pulse.connect(depth)
-    depth.connect(osc.frequency)
-    pulse.start()
-  }
-  void audio.resume()
+  sound ??= createSound(new AudioContext())
   muted = !muted
   el('sound').textContent = muted ? 'Sound off' : 'Sound on'
   volume()
@@ -124,6 +106,7 @@ const key = (e: KeyboardEvent) =>
 window.onkeydown = e => {
   if (e.repeat) return
   const k = key(e)
+  if (mode === 'fly' && k === ' ') e.preventDefault()
   if (k === 'p' && mode === 'fly') change('pause')
   else if (k === 'p' && mode === 'pause') start()
   else if (k === 'r') {
@@ -158,6 +141,7 @@ function frame(now: number) {
         keys.has(' '),
         keys.has('f'),
       )
+      if (sound && !muted) for (const cue of f.cues) sound.play(cue)
       remaining -= dt
       if (f.end) {
         change('end')
@@ -165,6 +149,7 @@ function frame(now: number) {
       }
     }
 
+    sound?.fly(f.vx, f.vy)
     const target = f.aboard + f.saved === 3 ? 0 : 48,
       delta = target - f.x
     const hint =

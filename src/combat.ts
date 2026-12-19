@@ -1,5 +1,6 @@
 import type { Flight } from './game'
 
+export type Cue = 'gun' | 'cannon' | 'hit' | 'explosion'
 type Shot = { x: number; y: number; vx: number; vy: number; enemy: boolean }
 type Burst = { x: number; y: number; life: number }
 
@@ -13,6 +14,7 @@ export function arsenal() {
       angle: Math.PI / 2,
       charge: 0,
     })),
+    cues: [] as Cue[],
     shots: [] as Shot[],
     bursts: [] as Burst[],
     cooldown: 0,
@@ -38,6 +40,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
       vy: vertical ? -32 : 0,
       enemy: false,
     })
+    f.cues.push('gun')
     f.cooldown = 0.14
   }
   for (const tank of tanks) {
@@ -53,6 +56,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     }
     tank.charge += dt
     if (tank.charge >= 1.55) {
+      f.cues.push('cannon')
       shots.push({
         x: tank.x,
         y: 0.8,
@@ -71,6 +75,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
         if (!f.flash) {
           f.flash = 0.65
           if (--f.armor === 0) f.end = 'Shot down'
+          else f.cues.push('hit')
           f.bursts.push({ x: s.x, y: s.y, life: 0.35 })
         }
         return false
@@ -78,6 +83,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     } else {
       const hit = tanks.find(t => t.alive && Math.abs(t.x - s.x) < 1.45 && s.y <= 1.55)
       if (hit) {
+        f.cues.push('explosion')
         hit.alive = false
         f.bursts.push({ x: hit.x, y: 0.8, life: 0.55 })
         return false

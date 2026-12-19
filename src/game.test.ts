@@ -79,3 +79,21 @@ test('overfly the lighthouse and land on either pad in either direction', () => 
     }
   }
 })
+test('sound cues track shots, impacts and the final crash once', () => {
+  const f = { ...initial(), x: 16, y: 7 }
+  const cues: string[] = []
+  for (let i = 0; i < 400; i++) {
+    step(f, 0, 0)
+    cues.push(...f.cues)
+  }
+  expect(cues).toEqual(['cannon', 'hit', 'cannon', 'hit', 'cannon', 'explosion'])
+})
+test('one burst for a destroyed tank and no repeated gun sound during cooldown', () => {
+  const f = { ...initial(), x: 16, y: 7 }
+  const cues: string[] = []
+  for (let i = 0; i < 30; i++) {
+    step(f, 0, 0, false, i < 4)
+    cues.push(...f.cues)
+  }
+  expect(cues).toEqual(['gun', 'explosion'])
+})

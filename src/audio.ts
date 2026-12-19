@@ -1,0 +1,78 @@
+import type { Cue } from './combat'
+
+export function createSound(ctx: AudioContext) {
+  const master = ctx.createGain(),
+    engine = ctx.createGain()
+  master.gain.value = 0
+  engine.gain.value = 0
+  engine.connect(master)
+  master.connect(ctx.destination)
+
+  // A pulsing engine note and filtered air share the blade rhythm.
+  const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
+  const samples = noise.getChannelData(0)
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
+  function air(output: AudioNode, hz: number, loop = false) {
+    const source = ctx.createBufferSource(),
+      filter = ctx.createBiquadFilter()
+    source.buffer = noise
+    source.loop = loop
+    filter.frequency.value = hz
+    source.connect(filter).connect(output)
+    return source
+  }
+  const motor = ctx.createOscillator(),
+    blade = ctx.createOscillator()
+  const chop = ctx.createGain(),
+    depth = ctx.createGain()
+  motor.type = 'triangle'
+  motor.frequency.value = 62
+  blade.frequency.value = 11
+  chop.gain.value = 0.56
+  depth.gain.value = 0.42
+  blade.connect(depth).connect(chop.gain)
+  motor.connect(chop).connect(engine)
+  air(chop, 850, true).start()
+  motor.start()
+  blade.start()
+
+  // Pitch drop, noise cutoff, decay time and peak gain.
+  const voices = {
+    gun: [460, 95, 4200, 0.12, 0.15],
+    cannon: [215, 48, 1500, 0.4, 0.21],
+    hit: [720, 135, 2800, 0.24, 0.14],
+    explosion: [145, 34, 950, 0.95, 0.29],
+  } satisfies Record<Cue, number[]>
+  function play(cue: Cue) {
+    const [high, low, cutoff, duration, peak] = voices[cue]
+    const now = ctx.currentTime,
+      end = now + duration
+    const env = ctx.createGain(),
+      tone = ctx.createOscillator()
+    tone.type = 'triangle'
+    tone.frequency.setValueAtTime(high, now)
+    tone.frequency.exponentialRampToValueAtTime(low, now + duration * 0.35)
+    tone.connect(env).connect(master)
+    const crack = air(env, cutoff)
+    env.gain.setValueAtTime(0, now)
+    env.gain.linearRampToValueAtTime(peak, now + 0.004)
+    env.gain.exponentialRampToValueAtTime(0.0001, end)
+    for (const node of [tone, crack]) {
+      node.start(now)
+      node.stop(end)
+    }
+  }
+  return {
+    play,
+    setMode(enabled: boolean, flying: boolean) {
+      if (enabled && ctx.state !== 'running') void ctx.resume()
+      master.gain.setTargetAtTime(enabled ? 1 : 0, ctx.currentTime, 0.008)
+      engine.gain.setTargetAtTime(flying ? 0.105 : 0, ctx.currentTime, 0.035)
+    },
+    fly(vx: number, vy: number) {
+      const load = Math.abs(vx) / 20 + Math.max(0, vy) / 12
+      motor.frequency.setTargetAtTime(62 + 32 * load, ctx.currentTime, 0.15)
+      blade.frequency.setTargetAtTime(11 + 4 * load, ctx.currentTime, 0.15)
+    },
+  }
+}

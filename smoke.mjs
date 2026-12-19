@@ -7,10 +7,28 @@ for (const engine of [webkit, chromium]) {
     const page = await browser.newPage({ viewport: { width: 1100, height: 670 } })
     const errors = []
     page.on('pageerror', e => errors.push(e))
+    // Sample the game mix before it reaches the speakers.
+    await page.addInitScript(() => {
+      const connect = AudioNode.prototype.connect
+      AudioNode.prototype.connect = function (destination, ...args) {
+        if (destination === this.context.destination) {
+          const meter = this.context.createAnalyser()
+          connect.call(this, meter)
+          const samples = new Float32Array(meter.fftSize)
+          window.level = () => {
+            meter.getFloatTimeDomainData(samples)
+            return Math.max(...samples)
+          }
+        }
+        return connect.call(this, destination, ...args)
+      }
+    })
     await page.goto('http://localhost:4173')
     await page.waitForTimeout(3200)
     await page.screenshot({ path: '/tmp/' + engine.name() + '.png' })
+    await page.click('#sound')
     await page.click('#start', { timeout: 3000 })
+    await page.waitForFunction(() => window.level() > 0.01, null, { timeout: 4000 })
     await page.keyboard.down('w')
     await page.waitForTimeout(800)
     await page.keyboard.up('w')
@@ -29,6 +47,7 @@ for (const engine of [webkit, chromium]) {
     await page.screenshot({ path: '/tmp/' + engine.name() + 'fly.png' })
     await page.keyboard.press('p')
     await page.getByText('Resume →').waitFor({ timeout: 2000 })
+    await page.waitForFunction(() => window.level() < 0.001, null, { timeout: 3000 })
     await page.keyboard.press('r')
     await page.keyboard.down('w')
     await page.waitForTimeout(380)

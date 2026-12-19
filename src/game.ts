@@ -17,7 +17,12 @@ export const initial = () => ({
 export type Flight = ReturnType<typeof initial>
 export const dt = 1 / 60
 export function step(f: Flight, x: number, y: number, forward = false, down = false) {
+  f.cues.length = 0
   if (f.end) return
+  advance(f, x, y, forward, down)
+  if (f.end && f.saved < 3) f.cues.push('explosion')
+}
+function advance(f: Flight, x: number, y: number, forward: boolean, down: boolean) {
   if (x) f.heading = x
   f.facing = Math.min(1, Math.max(-1, f.facing + f.heading * 0.1))
   const reversing = x * f.vx < 0

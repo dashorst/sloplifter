@@ -1,5 +1,4 @@
 import { cavePickup, gallery, galleryPickup, passage, shaft } from './cave'
-import { beach } from './coast'
 import { tideTicks } from './tide'
 
 export const missionIds = [
@@ -13,7 +12,7 @@ export type MissionId = (typeof missionIds)[number]
 
 // A deadline ends the flight. Tide and collapse strand whoever is still waiting.
 export type Clock = { kind: 'deadline' | 'tide' | 'collapse'; ticks: number; failure: string }
-type Briefing = {
+type Common = {
   id: MissionId
   name: string
   story: string
@@ -35,8 +34,8 @@ type Briefing = {
   }
 }
 export type Mission =
-  | (Briefing & { setting: 'city' | 'coast'; lighthouse: boolean; shops: boolean })
-  | (Briefing & { setting: 'cave'; route: number[][]; shaft?: typeof shaft })
+  | (Common & { setting: 'city' | 'coast'; lighthouse: boolean; shops: boolean })
+  | (Common & { setting: 'cave'; route: number[][]; shaft?: typeof shaft })
 
 export function shoppingClock(ticksLeft: number) {
   const seconds = 17 * 3600 + 30 * 60 - Math.ceil(ticksLeft / 60)
@@ -89,8 +88,8 @@ export const missions: Record<MissionId, Mission> = {
     setting: 'coast',
     lighthouse: true,
     shops: false,
-    pickup: { x: beach, y: 0 },
-    reach: beach,
+    pickup: { x: 72, y: 0 },
+    reach: 72,
     passengers: 3,
     lighting: 'day',
     clock: { kind: 'tide', ticks: tideTicks, failure: 'Beach flooded' },

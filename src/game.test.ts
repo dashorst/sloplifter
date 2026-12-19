@@ -197,10 +197,10 @@ test('alpine cave rescue clears the low arch and high ridge in both directions',
       step(f, x, y)
       if (f.end) break
     }
-    if (f.saved !== 3) expect(f.end, `at ${f.x}, ${f.y}`).toBe('')
+    if (f.saved !== 4) expect(f.end, `at ${f.x}, ${f.y}`).toBe('')
   }
   expect(f.tanks).toHaveLength(0)
-  for (const dir of [1, -1]) {
+  for (const dir of [1, -1, 1, -1]) {
     const rise = dir === 1 ? 40 : 85
     fly(rise, 0, 1)
     fly(dir === 1 ? 225 : 609, dir)
@@ -219,8 +219,9 @@ test('alpine cave rescue clears the low arch and high ridge in both directions',
     }
     fly(300)
     expect(f.jet.active).toBe(false)
-    expect(f.aboard).toBe(dir === 1 ? 3 : 0)
+    expect(f.aboard).toBe(dir === 1 ? Math.min(3, 4 - f.saved) : 0)
   }
+  expect(f.saved).toBe(4)
   expect(f.end).toBe('Mission complete')
 })
 test.each([
@@ -258,6 +259,14 @@ test.each([false, true])('each passenger triggers one cue per stage, cave=%s', c
   expect(cues.slice(3)).toEqual(['exit', 'exit', 'exit'])
   wait(240)
   expect(cues.slice(6)).toEqual(['safe', 'safe', 'safe'])
+  if (cave) {
+    expect(f.end).toBe('')
+    f.x = f.pickup
+    wait(150)
+    f.x = 0
+    wait(240)
+    expect(cues.slice(9)).toEqual(['board', 'exit', 'safe'])
+  }
   expect(f.end).toBe('Mission complete')
 })
 test.each([-1, 1])('cannon follows nose pitch in direction %i', heading => {
@@ -362,7 +371,7 @@ test.each([false, true])('touchdown on a civilian is fatal in either direction, 
     const f = { ...initial(cave), x: cave ? 98 : 50, y: 0.004, vy: -0.4, heading, facing: heading }
     step(f, 0, 0)
     expect(f.end).toBe('')
-    expect(f.people).toHaveLength(2)
+    expect(f.people).toHaveLength(cave ? 3 : 2)
     expect(f.aboard).toBe(0)
     expect(f.cues).toEqual(['hit'])
   }

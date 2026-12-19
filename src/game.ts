@@ -3,12 +3,14 @@ import { collapseFailure, collapseSeconds, hazards, quake } from './quake'
 import { loseCivilian } from './rescue'
 import { loadout } from './upgrades'
 import { advanceTide, tideTicks, baseHeight, surface } from './tide'
-import { arsenal, combat, islanders } from './combat'
+import { arsenal, combat } from './combat'
 import { collision } from './obstacles'
+export const civilianCounts = { coast: 3, cave: 4 }
 export function initial(cave = false, specs = loadout(), random = Math.random) {
   const pickup = cave ? cavePickup : 48
-  const people = islanders.map(start => {
-    const origin = start + (pickup - 48)
+  const total = cave ? civilianCounts.cave : civilianCounts.coast
+  const people = Array.from({ length: total }, (_, i) => {
+    const origin = pickup + 2 + i * (cave ? 0.55 : 0.68)
     return { x: origin, origin, stride: 0, walking: false, safe: false }
   })
   return {
@@ -21,6 +23,7 @@ export function initial(cave = false, specs = loadout(), random = Math.random) {
     people,
     rocks: cave ? hazards() : [],
     sealed: false,
+    total,
     ticksLeft: cave ? collapseSeconds * 60 : tideTicks,
     ...arsenal(),
     armor: specs.maxHealth,

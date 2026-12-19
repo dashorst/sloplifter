@@ -3,7 +3,6 @@ import { surface } from './tide'
 import { rock } from './cave'
 import type { Flight } from './game'
 
-export const islanders = [50, 50.68, 51.36]
 export type RescueCue = 'board' | 'exit' | 'safe'
 export type Cue =
   RescueCue | 'rumble' | 'release' | 'alert' | 'gun' | 'cannon' | 'hit' | 'explosion'

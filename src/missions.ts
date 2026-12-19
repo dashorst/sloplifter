@@ -18,10 +18,10 @@ export function briefing(cave: boolean, seconds: number) {
     ? {
         name: 'High Pass',
         story:
-          'Three hikers are trapped deep in the mountain. Tremors are shaking rocks loose. The entrance will collapse in ' +
+          'Four hikers are trapped deep in the mountain. Tremors are shaking rocks loose. The entrance will collapse in ' +
           collapseSeconds / 60 +
           ' minutes.',
-        objective: 'Get all three out before the collapse and return them to the lookout.',
+        objective: 'Get all four out before the collapse and return them to the lookout.',
       }
     : {
         name: 'Rising Tide',

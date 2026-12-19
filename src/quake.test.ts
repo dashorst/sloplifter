@@ -61,7 +61,7 @@ test('final quakes last longer, repeat sooner and can drop multiple rocks', () =
   expect(late.rocks.filter(b => b.warning)).toHaveLength(2)
 })
 test('collapse blocks the entrance even with all survivors aboard', () => {
-  const f = { ...initial(true), x: 20, y: 4, aboard: 3, ticksLeft: 1 }
+  const f = { ...initial(true), x: 20, y: 4, exited: 2, saved: 2, aboard: 2, ticksLeft: 1 }
   step(f, 0, 0)
   expect(f.sealed).toBe(true)
   expect(f.end).toBe(collapseFailure)
@@ -96,7 +96,7 @@ test('starter can complete both High Pass trips before collapse', () => {
       fly(170)
     }
   }
-  expect(f.saved).toBe(3)
+  expect(f.saved).toBe(4)
   expect(f.ticksLeft).toBeGreaterThan(0)
   expect(f.armor).toBeGreaterThan(0)
   expect(f.end).toBe('Mission complete')

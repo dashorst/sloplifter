@@ -8,13 +8,12 @@ import { reward, repairCost } from './upgrades'
 import { rescueSeconds, baseHeight, seaLevel } from './tide'
 import { briefing, missionActions } from './missions'
 import { grotto, rockfalls } from './grotto'
-import { islanders } from './combat'
 import { createSound } from './audio'
 import { yaw, pads } from './obstacles'
 import { battlefield, damageSmoke, surf, searchlight } from './effects'
 import './style.css'
 import * as T from 'three'
-import { initial, step, dt } from './game'
+import { civilianCounts, initial, step, dt } from './game'
 import { helicopter, island, person, buoy } from './models'
 import { paint, alpine } from './sky'
 const el = (id: string) => document.getElementById(id)!
@@ -49,7 +48,7 @@ shelter.position.x = cavePickup
 world.add(cave, shelter, lookout)
 const buoys = [buoy(), buoy(), buoy()]
 world.add(...buoys)
-const people = islanders.map(() => person())
+const people = Array.from({ length: Math.max(...Object.values(civilianCounts)) }, () => person())
 const wreck = wreckage(world, heli)
 world.add(heli.body, base, house, ...people.map(p => p.body))
 let f = initial(),
@@ -143,7 +142,7 @@ function change(next: string) {
     title.textContent = f.end.split(' · ')[0] || 'Paused'
     message.hidden = !f.end
     if (f.end) {
-      const losses = islanders.length - f.people.length
+      const losses = f.total - f.people.length
       const earned = reward(f.saved, f.end === 'Mission complete', losses)
       shop.adjustCredits(earned)
       const repairs = repairCost(f.specs.maxHealth, f.armor)
@@ -151,7 +150,9 @@ function change(next: string) {
       const summary =
         (part ? 'Impact · ' + part + ' / ' : '') +
         f.saved +
-        ' of 3 rescued' +
+        ' of ' +
+        f.total +
+        ' rescued' +
         (losses ? ' · ' + losses + ' lost' : '')
       message.textContent =
         summary +

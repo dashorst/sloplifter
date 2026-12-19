@@ -108,7 +108,7 @@ export const equipment = [
     category: 'Equipment',
     name: 'Floodlight',
     price: 150,
-    detail: 'Extends the 60 m cabin light to 150 m and widens the landing light',
+    detail: 'Extends the 100 m cabin light to 150 m and widens the landing light',
     effects: { light: true },
   },
   {
@@ -155,7 +155,7 @@ export function loadout(active: Upgrade[] = []) {
     speed,
     response,
     cooldownScale,
-    lightRange: light ? 15 : 6,
+    lightRange: light ? 15 : 10,
     light,
     landing: { drift: thresholds(drift), descent: thresholds(descent) },
   }

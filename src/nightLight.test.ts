@@ -23,9 +23,15 @@ test('the landing shelf clips the light and reflects it upward', () => {
   f.armor = 0
   expect(trace(f).bounce.every(v => v === 0)).toBe(true)
 })
-test('only the floodlight reaches the shelf from 100 metres above it', () => {
+test('the standard lamp reaches the shelf from 80 metres without narrowing', () => {
+  const f = { ...initial('below-the-rim'), x: 40, y: -8, facing: 0 }
+  const beam = nightLight()(f)
+  expect(beam.distances[center]).toBeCloseTo(beam.y - f.mission.pickup.y)
+  expect(beam.spread).toBe(0.39)
+})
+test('only the floodlight reaches the shelf from 110 metres above it', () => {
   for (const specs of [loadout(), loadout(['light'])]) {
-    const f = { ...initial('below-the-rim', specs), x: 40, y: -6, facing: 0 }
+    const f = { ...initial('below-the-rim', specs), x: 40, y: -5, facing: 0 }
     const beam = nightLight()(f)
     expect(beam.distances[center] < beam.range).toBe(specs.light)
   }

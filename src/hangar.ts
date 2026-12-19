@@ -36,8 +36,9 @@ export function hangar(onChange: () => void) {
     status.textContent = matches.length
       ? matches.length + ' upgrades' + (pages > 1 ? ' · Page ' + (page + 1) + ' of ' + pages : '')
       : 'No matching upgrades'
-    const rows = matches.slice(page * size, (page + 1) * size).map(({ item }) => {
+    const rows = matches.slice(page * size, (page + 1) * size).map(({ item }, index) => {
       const row = document.createElement('li')
+      row.tabIndex = -1
       const description = document.createElement('div')
       const name = document.createElement('h3')
       name.textContent = item.name
@@ -59,11 +60,21 @@ export function hangar(onChange: () => void) {
         equip(profile, item.id)
         save()
         onChange()
+        focusRow(index)
       }
       row.append(description, button)
       return row
     })
     list.replaceChildren(...rows)
+  }
+  function focusRow(index: number) {
+    const row = list.children[Math.min(index, list.children.length - 1)] as HTMLElement | undefined
+    if (!row) {
+      search.focus()
+      return
+    }
+    row.focus({ preventScroll: true })
+    row.scrollIntoView({ block: 'nearest' })
   }
   function browse(index: number) {
     page = index
@@ -73,6 +84,53 @@ export function hangar(onChange: () => void) {
   search.oninput = category.onchange = ownership.onchange = () => browse(0)
   prev.onclick = () => browse(page - 1)
   next.onclick = () => browse(page + 1)
+  dialog.onkeydown = e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return
+    const target = e.target as HTMLElement
+    const key = e.key.toLowerCase()
+    if (target === search) {
+      if ((key === 'arrowdown' || key === 'enter') && list.children.length) {
+        e.preventDefault()
+        focusRow(0)
+      }
+      return
+    }
+    if (target instanceof HTMLSelectElement) return
+    const row = target.closest('li')
+    const index = row ? Array.prototype.indexOf.call(list.children, row) : -1
+    if (row && (key === 'enter' || key === ' ')) {
+      e.preventDefault()
+      if (!e.repeat) row.querySelector('button')!.click()
+      return
+    }
+    const up = key === 'w' || key === 'arrowup',
+      down = key === 's' || key === 'arrowdown'
+    const left = key === 'a' || key === 'arrowleft',
+      right = key === 'd' || key === 'arrowright'
+    if (!up && !down && !left && !right) return
+    e.preventDefault()
+    if (left || right) {
+      if (!(left ? prev : next).disabled) browse(page + (left ? -1 : 1))
+      focusRow(Math.max(0, index))
+      return
+    }
+    if (index < 0) {
+      focusRow(0)
+      return
+    }
+    const dest = index + (up ? -1 : 1)
+    if (dest < 0) {
+      if (!prev.disabled) {
+        browse(page - 1)
+        focusRow(size - 1)
+      }
+    } else if (dest >= list.children.length) {
+      if (!next.disabled) {
+        browse(page + 1)
+        focusRow(0)
+      }
+    } else focusRow(dest)
+  }
   function refresh() {
     open.textContent = 'Hangar · ' + profile.credits + ' cr'
     if (!dialog.open) return
@@ -94,6 +152,7 @@ export function hangar(onChange: () => void) {
   open.onclick = () => {
     dialog.showModal()
     refresh()
+    focusRow(0)
   }
   return {
     dialog,

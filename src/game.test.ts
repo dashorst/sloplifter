@@ -10,14 +10,8 @@ test('round trip with expanded cabin', () => {
   }
   for (const dir of [1, -1]) {
     fly(dir === 1 ? 30 : 90, 0, 1)
-    if (dir === 1) fly(288, dir)
-    else {
-      fly(70, dir)
-      fly(30, dir, 1)
-      fly(120, dir)
-      fly(30, dir, -1)
-      fly(38, dir)
-    }
+    fly(297, dir)
+    fly(19, -dir)
     fly(100)
     fly(45, 0, -1)
     fly(60)
@@ -321,5 +315,28 @@ test('neither civilian rescue triggers an interceptor', () => {
     for (let i = 0; i < 180; i++) step(f, 0, 0)
     expect(f.jet.active).toBe(false)
     expect(f.jet.fired).toBe(false)
+  }
+})
+test('full speed coasting overshoots a pad while countersteering arrests drift', () => {
+  const coast = { ...initial(), x: 20, y: 6, vx: 10 }
+  const brake = { ...initial(), x: 20, y: 6, vx: 10 }
+  for (let i = 0; i < 60; i++) {
+    step(coast, 0, 0)
+    step(brake, i < 19 ? -1 : 0, 0)
+  }
+  expect(coast.x - 20).toBeGreaterThan(6)
+  expect(coast.vx).toBeGreaterThan(3)
+  expect(brake.x - 20).toBeLessThan(2)
+  expect(Math.abs(brake.vx)).toBeLessThan(0.3)
+})
+test.each([
+  [1.4, -2, true],
+  [1.6, -2, false],
+  [0, -2.5, false],
+] as const)('coastal touchdown at lateral speed %s and descent %s', (vx, vy, safe) => {
+  for (const x of [0, 48]) {
+    const f = { ...initial(), x, y: (x === 0 ? 3 : 0) + 0.01, vx, vy }
+    step(f, 0, 0)
+    expect(f.end).toBe(safe ? '' : 'Hard landing')
   }
 })

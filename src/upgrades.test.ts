@@ -54,8 +54,9 @@ test.each([loadout(), loadout(['armor']), loadout(['seats', 'armor'])])(
     for (let trip = 0; trip < Math.ceil(3 / specs.capacity); trip++) {
       for (const dir of [1, -1]) {
         fly(dir === 1 ? 30 : 60, 0, 1)
-        fly(288, dir)
-        fly(60)
+        fly(297, dir)
+        fly(19, -dir)
+        fly(20)
         fly(dir === 1 ? 45 : 15, 0, -1)
         fly(40)
         for (let i = 0; i < 7 && f.y > (dir === 1 ? 0 : 3); i++) {

@@ -36,7 +36,11 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   if (x) f.heading = x
   f.facing = Math.min(1, Math.max(-1, f.facing + f.heading * 0.1 * response))
   const reversing = x * f.vx < 0
-  f.vx += (x * speed - f.vx) * (reversing ? 0.085 : 0.055) * response
+  // On the coast, coasting sheds much less speed than active braking.
+  const grounded = f.y === surface(f, f.x) && f.vy === 0
+  const drag = f.cave ? (reversing ? 0.085 : 0.055) : x === 0 ? 0.015 : reversing ? 0.035 : 0.055
+  if (grounded && y <= 0) f.vx *= 0.7
+  else f.vx += (x * speed - f.vx) * drag * response
   f.bank +=
     ((f.y > surface(f, f.x) ? -0.014 * f.vx - 0.012 * (speed * x - f.vx) : 0) - f.bank) * 0.12
   f.vy += (y * 6 - f.vy) * 0.08 * response
@@ -57,7 +61,9 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   const pad = pads.findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
   const ground = surface(f, f.x)
   if (f.y <= ground && pad >= 0) {
-    if (f.vy < -5.95 || Math.abs(f.vx) > 6) f.end = 'Hard landing'
+    const maxDrift = f.cave ? 6 : 1.5
+    const maxDescent = f.cave ? 5.95 : 2.2
+    if (f.vy < -maxDescent || Math.abs(f.vx) > maxDrift) f.end = 'Hard landing'
     f.y = ground
     f.vy = 0
   } else if (f.y <= ground)

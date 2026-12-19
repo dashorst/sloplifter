@@ -1,3 +1,4 @@
+import { rock } from './cave'
 import { expect, test } from 'vitest'
 import { initial, step } from './game'
 test('round trip', () => {
@@ -180,7 +181,7 @@ test.each([
   expect(f.casualty).toBe(victim)
   expect(f.end).toBe(victim < 0 ? '' : 'Friendly fire')
 })
-test('sea cave rescue clears the low arch and high ridge in both directions', () => {
+test('alpine cave rescue clears the low arch and high ridge in both directions', () => {
   const f = initial(true)
   function fly(ticks: number, x = 0, y = 0) {
     for (let i = 0; i < ticks; i++) {
@@ -217,4 +218,10 @@ test.each([
   const f = { ...initial(true), x, y }
   step(f, 0, 0)
   expect(f.end).toContain(hit)
+})
+test('mountain approach has open sky above the sloping entrance', () => {
+  expect(rock(16, 12)).toBeUndefined()
+  expect(rock(16, 10)).toBe('Cave roof')
+  expect(rock(12, 1)).toBe('Cave floor')
+  expect(rock(16, 5)).toBeUndefined()
 })

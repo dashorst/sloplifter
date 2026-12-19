@@ -39,7 +39,7 @@ export function collision(f: Flight) {
     const px = f.x + c * x - s * y,
       py = f.y + s * x + c * y
     const hit = f.cave && px > 0 ? rock(px, py) : obstacle(px, py)
-    if (hit) return hit + ' · ' + part
+    if (hit) return (f.cave && hit === 'Lighthouse' ? 'Lookout' : hit) + ' · ' + part
   }
   // Check the swept rotor discs independently of blade animation speed.
   for (let i = -16; i <= 16; i++) {

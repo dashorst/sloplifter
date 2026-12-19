@@ -69,3 +69,70 @@ export function paint(canvas: HTMLCanvasElement) {
     c.stroke()
   }
 }
+
+// A continuous alpine panorama, painted only on mission changes and resize.
+export function alpine(canvas: HTMLCanvasElement) {
+  const w = innerWidth,
+    h = innerHeight
+  canvas.width = w
+  canvas.height = h
+  const c = canvas.getContext('2d')!
+  const sky = c.createLinearGradient(0, 0, 0, h * 0.68)
+  sky.addColorStop(0, '#366896')
+  sky.addColorStop(0.6, '#a5d6e0')
+  sky.addColorStop(1, '#ffdeae')
+  c.fillStyle = sky
+  c.fillRect(0, 0, w, h)
+  c.fillStyle = '#fff4c9'
+  c.beginPath()
+  c.arc(w * 0.33, h * 0.24, h * 0.076, 0, Math.PI * 2)
+  c.fill()
+  function polygon(color: string, ...points: number[][]) {
+    c.fillStyle = color
+    c.beginPath()
+    for (const [x, y] of points) c.lineTo(x, y)
+    c.fill()
+  }
+  c.scale(h, h)
+  for (let i = -1; i < w / h / 0.32 + 2; i++) {
+    const x = i * 0.32 + 0.12,
+      y = 0.21 + 0.13 * Math.sin(i * 4.3)
+    polygon(
+      '#91acbf',
+      [x - 0.54, 0.74],
+      [x - 0.2, y + 0.2],
+      [x - 0.13, y + 0.16],
+      [x, y],
+      [x + 0.42, 0.74],
+    )
+    polygon(
+      '#607e9c',
+      [x, y],
+      [x + 0.23, y + 0.22],
+      [x + 0.5, 0.74],
+      [x - 0.08, 0.74],
+      [x + 0.05, y + 0.17],
+    )
+    polygon(
+      '#ffefdc',
+      [x - 0.16, y + 0.18],
+      [x, y],
+      [x + 0.05, y + 0.17],
+      [x - 0.02, y + 0.09],
+      [x - 0.065, y + 0.15],
+      [x - 0.06, y + 0.1],
+    )
+    polygon('#ccdee4', [x, y], [x + 0.17, y + 0.16], [x + 0.065, y + 0.1], [x + 0.05, y + 0.17])
+  }
+  for (let layer = 0; layer < 3; layer++) {
+    const color = ['#547592', '#335771', '#1e394b'][layer]
+    for (let i = 0; i < (w / h) * 300 + 1; i++) {
+      const x = i / 300
+      const y = 0.48 + layer * 0.13 + 0.08 * Math.sin(7 * x + layer * 2) + 0.028 * Math.cos(23 * x)
+      c.fillStyle = color
+      c.fillRect(x, y, 0.005, 1)
+      const size = (0.016 + 0.011 * Math.sin(i * 74)) * (layer + 1)
+      polygon(color, [x - size * 0.22, y + 0.01], [x, y - size], [x + size * 0.22, y + 0.01])
+    }
+  }
+}

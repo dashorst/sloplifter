@@ -49,7 +49,7 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   if (f.y <= 0 && pad >= 0) {
     if (f.vy < -5.95 || Math.abs(f.vx) > 6) f.end = 'Hard landing'
     f.y = f.vy = 0
-  } else if (f.y <= 0) f.end = 'Lost at sea'
+  } else if (f.y <= 0) f.end = f.cave ? 'Rocky landing' : 'Lost at sea'
   if (!f.end) transfer(f, f.y === 0 && Math.abs(f.vx) < 1 ? pad : -1)
 }
 

@@ -1,8 +1,9 @@
 // Each station describes horizontal position, floor and roof in world units.
 export const passage = [
-  [8, -2, 16],
-  [11, 0.7, 11],
-  [15, 1.3, 8.5],
+  [5, 0, 18],
+  [9, 0.8, 18],
+  [12, 1.5, 18],
+  [15, 2.1, 8.5],
   [18, 0.7, 12.5],
   [22, 1.6, 14],
   [28, 2.4, 14],
@@ -15,6 +16,22 @@ export const passage = [
   [56, 1, 7],
   [59, 4, 4],
 ]
+export const ridge = [
+  [15, 8.5],
+  [17, 13],
+  [19, 14.4],
+  [21, 18],
+  [23, 19],
+  [28, 26],
+]
+function outsideMountain(x: number, y: number) {
+  for (let i = 1; i < ridge.length; i++) {
+    const [a, low] = ridge[i - 1],
+      [b, high] = ridge[i]
+    if (x <= b) return y > low + ((high - low) * (x - a)) / (b - a)
+  }
+  return false
+}
 export function rock(x: number, y: number) {
   if (x < passage[0][0]) return
   for (let i = 1; i < passage.length; i++) {
@@ -23,7 +40,8 @@ export function rock(x: number, y: number) {
     if (x > b) continue
     const t = (x - a) / (b - a)
     if (y <= low + t * (floor - low)) return 'Cave floor'
-    if (y >= high + t * (roof - high)) return 'Cave roof'
+    if (x >= ridge[0][0] && y >= high + t * (roof - high) && !outsideMountain(x, y - 0.1))
+      return 'Cave roof'
     return
   }
   return 'Rock wall'

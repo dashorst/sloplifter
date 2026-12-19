@@ -55,7 +55,7 @@ export function helicopter() {
   add(body, white, -4, 1.88, 0.33, 0.23, 0.23, 0.15, round)
   return { body, rotor, tail }
 }
-export function island(home: boolean, shelter = false) {
+export function island(home: boolean, shelter = false, alpine = false) {
   const g = new T.Group(),
     s = home ? -1 : 1
   add(g, 0x25394a, 0, -1.85, -1, 14, 3.3, 6, new T.DodecahedronGeometry(0.5))
@@ -71,7 +71,16 @@ export function island(home: boolean, shelter = false) {
     add(g, i % 2 ? 0x20404b : 0x29535b, x, h / 2, -4, 1.85, h, 2, new T.ConeGeometry(0.5, 1, 6))
   }
   add(g, 0x344653, s * 9.5, -0.6, -2, 12, 1.2, 3)
-  if (home) {
+  if (alpine) {
+    for (const side of [-1, 1]) {
+      add(g, ink, tower + side * 0.49, 2.4, -2, 0.22, 4.8, 0.4)
+      add(g, 0x765049, tower, 2.4, -2, 0.16, 4.9, 0.38).rotation.z = side * 0.21
+    }
+    add(g, 0x9d412f, tower, 5.25, -2, 1.44, 1.62, 1.3)
+    add(g, gold, tower, 5.55, -1.3, 1.29, 0.62, 0.12)
+    add(g, ink, tower, 5.55, -1.2, 0.1, 0.7, 0.1)
+    add(g, white, tower, 6.45, -2, 2.4, 0.84, 2.4, new T.ConeGeometry(0.5, 1, 4))
+  } else if (home) {
     for (let i = 0; i < 5; i++)
       add(
         g,

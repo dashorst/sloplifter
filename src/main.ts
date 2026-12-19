@@ -7,7 +7,7 @@ import './style.css'
 import * as T from 'three'
 import { initial, step, dt } from './game'
 import { helicopter, island, person, buoy } from './models'
-import { paint } from './sky'
+import { paint, alpine } from './sky'
 const el = (id: string) => document.getElementById(id)!
 const panel = document.querySelector('main')!,
   title = document.querySelector('h1')!,
@@ -28,18 +28,29 @@ const heli = helicopter(),
   base = island(true),
   house = island(false)
 house.position.x = pads[1]
-const cave = grotto(),
+const lookout = island(true, false, true),
+  cave = grotto(),
   shelter = island(false, true)
 shelter.position.x = pads[1]
-world.add(cave, shelter)
+world.add(cave, shelter, lookout)
 const buoys = [buoy(), buoy(), buoy()]
 world.add(...buoys)
 const people = islanders.map(() => person())
 world.add(heli.body, base, house, ...people.map(p => p.body))
+let f = initial(),
+  mode = 'intro',
+  muted = true
 let width = 0,
   height = 0
+function backdrop() {
+  const draw = f.cave ? alpine : paint
+  draw(el('sky') as HTMLCanvasElement)
+  document.querySelector('strong')!.textContent = f.cave
+    ? '///  ALPINE RESCUE'
+    : '///  COASTAL RESCUE'
+}
 function resize() {
-  paint(el('sky') as HTMLCanvasElement)
+  backdrop()
   renderer.setPixelRatio(Math.min(2, devicePixelRatio))
   renderer.setSize(innerWidth, innerHeight, false)
   height = 22
@@ -56,9 +67,7 @@ function resize() {
 }
 resize()
 window.addEventListener('resize', resize)
-let f = initial(),
-  mode = 'intro',
-  muted = true
+
 let sound: ReturnType<typeof createSound> | undefined
 function volume() {
   sound?.setMode(!muted && mode !== 'pause', mode === 'fly')
@@ -77,8 +86,8 @@ function change(next: string) {
   const flying = mode === 'fly'
   panel.hidden = flying
   el('caves').hidden = next === 'pause'
-  el('caves').textContent = f.cave ? '01 · North Sound' : '02 · Sea caves'
-  document.querySelector('small')!.textContent = f.cave ? '02 / SEA CAVES' : '01 / NORTH SOUND'
+  el('caves').textContent = f.cave ? '01 · North Sound' : '02 · High Pass'
+  document.querySelector('small')!.textContent = f.cave ? '02 / HIGH PASS' : '01 / NORTH SOUND'
   el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
   if (!flying) {
     panel.classList.add('overlay')
@@ -110,6 +119,7 @@ function start() {
 el('start').onclick = start
 el('caves').onclick = () => {
   f = initial(!f.cave)
+  backdrop()
   change('fly')
 }
 el('pause').onclick = () => change('pause')
@@ -221,7 +231,8 @@ function frame(now: number) {
   heli.body.visible = !f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end
   drawBattle(f, !intro)
   base.position.set(intro ? width * 0.08 + 4 : 0, intro ? -2.6 : 0, 0)
-  base.visible = !intro || !portrait
+  base.visible = !f.cave && (!intro || !portrait)
+  lookout.visible = f.cave
   house.visible = !intro && !f.cave
   cave.visible = shelter.visible = f.cave
   buoys.forEach((b, i) => {
@@ -238,8 +249,9 @@ function frame(now: number) {
   // Keep both the cabin and the walkers in frame on narrow screens.
   const escort = f.saved > 0 && f.y === 0 && Math.abs(f.x) <= 3.6
   const focus = escort ? Math.max(0, 8 + f.x - width / 2) : 0
+  const lookAhead = f.cave ? Math.min(3, width * 0.1) * Math.max(0, 1 - f.x / 22) : 0
   camera.position.set(
-    intro ? 0 : f.x - Math.min(width * 0.28, focus),
+    intro ? 0 : f.x + lookAhead - Math.min(width * 0.28, focus),
     6 + Math.max(0, f.y - 8) * 0.29,
     50,
   )

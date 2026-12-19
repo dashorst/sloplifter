@@ -41,7 +41,7 @@ test('a hard descent ends the flight before boarding', () => {
   expect(f.aboard).toBe(0)
 })
 test('partial deliveries cannot duplicate passengers', () => {
-  const f = { ...initial(), saved: 2, x: 48 }
+  const f = { ...initial(), saved: 2, exited: 2, x: 48 }
   for (let i = 0; i < 180; i++) step(f, 0, 0)
   expect(f.aboard).toBe(1)
 })
@@ -224,4 +224,26 @@ test('mountain approach has open sky above the sloping entrance', () => {
   expect(rock(16, 10)).toBe('Cave roof')
   expect(rock(12, 1)).toBe('Cave floor')
   expect(rock(16, 5)).toBeUndefined()
+})
+test.each([false, true])('each passenger triggers one cue per stage, cave=%s', cave => {
+  const f = { ...initial(cave), x: 48 }
+  const cues: string[] = []
+  function wait(ticks: number) {
+    for (let i = 0; i < ticks; i++) {
+      const before = f.saved
+      step(f, 0, 0)
+      expect(f.saved - before).toBe(f.cues.filter(c => c === 'safe').length)
+      cues.push(...f.cues)
+    }
+  }
+  wait(150)
+  expect(cues).toEqual(['board', 'board', 'board'])
+  f.x = 0
+  wait(72)
+  expect(f.aboard).toBe(0)
+  expect(f.saved).toBe(0)
+  expect(cues.slice(3)).toEqual(['exit', 'exit', 'exit'])
+  wait(240)
+  expect(cues.slice(6)).toEqual(['safe', 'safe', 'safe'])
+  expect(f.end).toBe('Mission complete')
 })

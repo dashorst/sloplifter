@@ -1,4 +1,4 @@
-import type { Cue } from './combat'
+import type { Cue, RescueCue } from './combat'
 
 export function createSound(ctx: AudioContext) {
   const master = ctx.createGain(),
@@ -43,8 +43,29 @@ export function createSound(ctx: AudioContext) {
     cannon: [215, 48, 1500, 0.4, 0.21],
     hit: [720, 135, 2800, 0.24, 0.14],
     explosion: [145, 34, 950, 0.95, 0.29],
-  } satisfies Record<Cue, number[]>
+  } satisfies Record<Exclude<Cue, RescueCue>, number[]>
+  const notes = {
+    board: [523, 784],
+    exit: [659, 440],
+    safe: [784, 988, 1175],
+  } satisfies Record<RescueCue, number[]>
+  function chime(cue: RescueCue) {
+    notes[cue].forEach((hz, i) => {
+      const start = ctx.currentTime + i * 0.055
+      const end = start + (cue === 'safe' ? 0.24 : 0.14)
+      const tone = ctx.createOscillator(),
+        env = ctx.createGain()
+      tone.frequency.value = hz
+      env.gain.setValueAtTime(0, start)
+      env.gain.linearRampToValueAtTime(0.115, start + 0.008)
+      env.gain.exponentialRampToValueAtTime(0.0001, end)
+      tone.connect(env).connect(master)
+      tone.start(start)
+      tone.stop(end)
+    })
+  }
   function play(cue: Cue) {
+    if (cue === 'board' || cue === 'exit' || cue === 'safe') return chime(cue)
     const [high, low, cutoff, duration, peak] = voices[cue]
     const now = ctx.currentTime,
       end = now + duration

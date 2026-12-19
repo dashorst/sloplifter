@@ -178,7 +178,7 @@ function frame(now: number) {
     }
 
     sound?.fly(f.vx, f.vy)
-    const target = f.aboard + f.saved === 3 ? 0 : 48,
+    const target = f.aboard + f.exited === 3 ? 0 : 48,
       delta = target - f.x
     const destination = f.cave ? 'CAVE → ' : 'ISLAND → '
     const hint =
@@ -190,7 +190,7 @@ function frame(now: number) {
             ? 'BOARDING'
             : 'UNLOADING'
     el('guide').textContent =
-      f.saved === 3
+      f.exited === 3
         ? 'WALKING TO SAFETY'
         : f.y === 0 && Math.abs(f.x) <= 3.6 && !f.aboard
           ? '↑ LIFT OFF   /   ' + destination
@@ -240,14 +240,14 @@ function frame(now: number) {
     b.position.set(12 * (i + 1), -0.6 + 0.12 * Math.sin(i + spin * 0.1), 0)
   })
   people.forEach((p, i) => {
-    const waiting = i >= f.saved + f.aboard
+    const waiting = i >= f.exited + f.aboard
     const person = f.people[i]
-    p.body.visible = !intro && i !== f.casualty && (i < f.saved || waiting)
+    p.body.visible = !intro && i !== f.casualty && (i < f.exited || waiting)
     p.body.position.set(person.x, 0, 1.8 + i * 0.04)
     p.pose(person.stride, person.walking, waiting)
   })
   // Keep both the cabin and the walkers in frame on narrow screens.
-  const escort = f.saved > 0 && f.y === 0 && Math.abs(f.x) <= 3.6
+  const escort = f.exited > 0 && f.y === 0 && Math.abs(f.x) <= 3.6
   const focus = escort ? Math.max(0, 8 + f.x - width / 2) : 0
   const lookAhead = f.cave ? Math.min(3, width * 0.1) * Math.max(0, 1 - f.x / 22) : 0
   camera.position.set(

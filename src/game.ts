@@ -3,7 +3,7 @@ import { pads, collision } from './obstacles'
 export const initial = (cave = false) => ({
   cave,
   ...arsenal(cave),
-  people: islanders.map(x => ({ x, stride: 0, walking: false })),
+  people: islanders.map(x => ({ x, stride: 0, walking: false, safe: false })),
   heading: 1,
   facing: 1,
   bank: 0,
@@ -12,6 +12,7 @@ export const initial = (cave = false) => ({
   vx: 0,
   vy: 0,
   aboard: 0,
+  exited: 0,
   saved: 0,
   timer: 0,
   end: '',
@@ -57,29 +58,37 @@ function transfer(f: Flight, pad: number) {
   const door = f.x - 0.46 * f.facing
   if (pad < 0) f.timer = 0
   else f.timer++
-  // The first saved people have exited, followed by those still aboard.
+  // Exited passengers still need to walk to safety.
   if (pad === 0 && f.aboard && f.timer >= 24) {
-    f.people[f.saved].x = door
-    f.saved++
+    f.people[f.exited].x = door
+    f.exited++
+    f.cues.push('exit')
     f.aboard--
     f.timer = 0
   }
-  const next = f.saved + f.aboard
+  const next = f.exited + f.aboard
   f.people.forEach((person, i) => {
     person.walking = false
-    if (i >= f.saved && i < next) return
+    if (i >= f.exited && i < next) return
     const approaching = pad === 1 && i >= next
     const target =
-      i < f.saved ? -7.5 + i * 0.78 : approaching ? door + (i - next) * 0.68 : islanders[i]
+      i < f.exited ? -7.5 + i * 0.78 : approaching ? door + (i - next) * 0.68 : islanders[i]
     const distance = target - person.x
     const travel = Math.sign(distance) * Math.min(Math.abs(distance), 3.2 * dt)
     person.x += travel
     person.walking = Math.abs(travel) > 0.0001
     person.stride += travel * 6
+    if (i < f.exited && !person.safe && Math.abs(distance) <= 3.2 * dt) {
+      person.safe = true
+      person.walking = false
+      f.saved++
+      f.cues.push('safe')
+    }
     if (approaching && i === next && Math.abs(distance) < 0.06 && f.timer >= 18) {
       f.aboard++
+      f.cues.push('board')
       f.timer = 0
     }
   })
-  if (f.saved === 3 && f.people.every(p => !p.walking)) f.end = 'Mission complete'
+  if (f.saved === 3) f.end = 'Mission complete'
 }

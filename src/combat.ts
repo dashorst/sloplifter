@@ -2,7 +2,8 @@ import { rock } from './cave'
 import type { Flight } from './game'
 
 export const islanders = [50, 50.68, 51.36]
-export type Cue = 'alert' | 'gun' | 'cannon' | 'hit' | 'explosion'
+export type RescueCue = 'board' | 'exit' | 'safe'
+export type Cue = RescueCue | 'alert' | 'gun' | 'cannon' | 'hit' | 'explosion'
 type Shot = { x: number; y: number; vx: number; vy: number; enemy: boolean }
 type Burst = { x: number; y: number; life: number }
 
@@ -119,7 +120,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
       if (f.casualty < 0 && Math.min(oldY, s.y) <= 1.25 && Math.max(oldY, s.y) >= 0) {
         const victim = f.people.findIndex(
           ({ x }, i) =>
-            i >= f.aboard + f.saved &&
+            i >= f.aboard + f.exited &&
             Math.min(oldX, s.x) <= x + 0.23 &&
             Math.max(oldX, s.x) >= x - 0.23,
         )

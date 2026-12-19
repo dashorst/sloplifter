@@ -7,7 +7,7 @@ import { loadout } from './upgrades'
 import { advanceTide, tideTicks, baseHeight, surface } from './tide'
 import { arsenal, combat } from './combat'
 import { collision } from './obstacles'
-export const civilianCounts = { coast: 3, cave: 4 }
+export const civilianCounts = { coast: 3, cave: 3 }
 export function initial(
   mission: MissionId = 'rising-tide',
   specs = loadout(),
@@ -23,7 +23,7 @@ export function initial(
   })
   return {
     random,
-    nextShake: cave ? Math.round(100 + random() * 140) : 0,
+    nextShake: cave ? Math.round(300 + random() * 240) : 0,
     shake: 0,
     mission,
     daisy,

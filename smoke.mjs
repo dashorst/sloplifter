@@ -99,11 +99,11 @@ for (const engine of [webkit, chromium]) {
     await page.setViewportSize({ width: 980, height: 600 })
     await page.getByRole('button', { name: '03 · High Pass' }).click()
     await page
-      .getByText('Get all four out before the collapse and return them to the lookout.', {
+      .getByText('Get all three out before the collapse and return them to the lookout.', {
         exact: true,
       })
       .waitFor({ timeout: 2000 })
-    await page.getByText(/Four hikers/).waitFor({ timeout: 2000 })
+    await page.getByText(/Three hikers/).waitFor({ timeout: 2000 })
     await page.click('#start')
     await page.getByText(/CAVE → 960/).waitFor({ timeout: 3000 })
     await page.locator('#tide').filter({ hasText: 'COLLAPSE' }).waitFor({ timeout: 2000 })

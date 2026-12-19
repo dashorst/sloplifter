@@ -1,3 +1,4 @@
+import { collapseSeconds } from './quake'
 import { loadout } from './upgrades'
 import { expect, test } from 'vitest'
 import { initial, step } from './game'
@@ -42,7 +43,7 @@ test('boarding the last person on the final tick beats the tide', () => {
 test('High Pass counts down independently of the tide', () => {
   const f = initial('high-pass')
   for (let i = 0; i < 600; i++) step(f, 0, 0)
-  expect(f.ticksLeft).toBe(120 * 60 - 600)
+  expect(f.ticksLeft).toBe(collapseSeconds * 60 - 600)
   expect(f.end).toBe('')
 })
 test('the raised pad stays dry and Rising Tide has no patrols', () => {

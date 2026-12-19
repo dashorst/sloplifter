@@ -29,7 +29,7 @@ P pauses, R restarts and M toggles sound.
 
 1. **Driving Miss Daisy** — Pick up Daisy on the island and bring her back to the city dock. She must walk to the shop before 17:30. The clock starts at 17:28:30.
 2. **Rising Tide** — Return all three tourists to the city. The tide reaches the beach after 120 seconds for every helicopter.
-3. **High Pass** — Bring four hikers back to the lookout before the cave seals.
+3. **High Pass** — Bring three hikers back to the lookout before the cave seals after three minutes.
 
 The helicopter starts with one passenger seat. Seats two, three and four cost 400, 800 and 800 credits respectively. Armor uses one seat but always leaves room for one passenger.
 

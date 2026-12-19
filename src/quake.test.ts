@@ -36,11 +36,13 @@ test('tremors can pass without a fall and repeat on different counters', () => {
   f.x = 44
   f.y = 8
   const gaps = new Set<number>()
+  expect(f.nextShake).toBeGreaterThanOrEqual(300)
   let quiet = 0
-  for (let i = 0; i < 1000; i++) {
+  for (let i = 0; i < 3000; i++) {
     step(f, 0, 0)
     if (f.cues.includes('rumble')) {
       gaps.add(f.nextShake)
+      expect(f.nextShake).toBeGreaterThan(480)
       if (!f.rocks.some(b => b.warning || b.falling)) quiet++
     }
   }
@@ -62,46 +64,49 @@ test('final quakes last longer, repeat sooner and can drop multiple rocks', () =
   expect(late.rocks.filter(b => b.warning)).toHaveLength(2)
 })
 test('collapse blocks the entrance even with all survivors aboard', () => {
-  const f = { ...initial('high-pass'), x: 20, y: 4, exited: 2, saved: 2, aboard: 2, ticksLeft: 1 }
+  const f = { ...initial('high-pass'), x: 20, y: 4, exited: 2, saved: 2, aboard: 1, ticksLeft: 1 }
   step(f, 0, 0)
   expect(f.sealed).toBe(true)
   expect(f.end).toBe(collapseFailure)
 })
 test('survivors already outside can still reach safety', () => {
-  const f = { ...initial('high-pass'), aboard: 2, ticksLeft: 1 }
+  const f = { ...initial('high-pass', loadout(['seats'])), aboard: 2, ticksLeft: 1 }
   for (let i = 0; i < 250; i++) step(f, 0, 0)
   expect(f.sealed).toBe(true)
   expect(f.saved).toBe(2)
   expect(f.end).toBe('Mission complete')
 })
-test('two-seat helicopter can complete both High Pass trips before collapse', () => {
-  const f = initial('high-pass', loadout(['seats']), seeded(42))
-  function fly(ticks: number, x = 0, y = 0) {
-    for (let i = 0; i < ticks && !f.end; i++) step(f, x, y)
-    if (f.end) expect(f.end, `at ${f.x},${f.y}`).toBe('Mission complete')
-  }
-  for (let trip = 0; trip < 2; trip++) {
-    for (const dir of [1, -1]) {
-      fly(dir === 1 ? 40 : 85, 0, 1)
-      while (f.rocks.some(b => b.warning || b.falling) && !f.end) fly(1)
-      fly(dir === 1 ? 225 : 609, dir)
-      fly(47, -dir)
-      fly(80)
-      fly(45, 0, dir)
-      fly(dir === 1 ? 609 : 225, dir)
-      fly(47, -dir)
-      fly(80)
-      fly(dir === 1 ? 111 : 64, 0, -1)
-      fly(26, 0, 1)
-      fly(60)
-      fly(170)
+test.each([loadout(), loadout(['seats'])])(
+  'High Pass is completable with $capacity seats',
+  specs => {
+    const f = initial('high-pass', specs, seeded(42))
+    function fly(ticks: number, x = 0, y = 0) {
+      for (let i = 0; i < ticks && !f.end; i++) step(f, x, y)
+      if (f.end) expect(f.end, `at ${f.x},${f.y}`).toBe('Mission complete')
     }
-  }
-  expect(f.saved).toBe(4)
-  expect(f.ticksLeft).toBeGreaterThan(0)
-  expect(f.armor).toBeGreaterThan(0)
-  expect(f.end).toBe('Mission complete')
-})
+    for (let trip = 0; trip < Math.ceil(3 / specs.capacity); trip++) {
+      for (const dir of [1, -1]) {
+        fly(dir === 1 ? 40 : 85, 0, 1)
+        while (f.rocks.some(b => b.warning || b.falling) && !f.end) fly(1)
+        fly(dir === 1 ? 225 : 609, dir)
+        fly(47, -dir)
+        fly(80)
+        fly(45, 0, dir)
+        fly(dir === 1 ? 609 : 225, dir)
+        fly(47, -dir)
+        fly(80)
+        fly(dir === 1 ? 111 : 64, 0, -1)
+        fly(26, 0, 1)
+        fly(60)
+        fly(170)
+      }
+    }
+    expect(f.saved).toBe(3)
+    expect(f.ticksLeft).toBeGreaterThan(0)
+    expect(f.armor).toBeGreaterThan(0)
+    expect(f.end).toBe('Mission complete')
+  },
+)
 test('a late tremor can still pass without debris', () => {
   const f = initial('high-pass', undefined, () => 0.99)
   f.x = 50
@@ -118,14 +123,14 @@ test('the same part of the tunnel can shed rocks again without leaving it', () =
   f.x = 44
   f.y = 8
   const times: number[] = []
-  for (let i = 0; i < 500; i++) {
+  for (let i = 0; i < 1200; i++) {
     step(f, 0, 0)
     if (f.rocks.some(b => b.falling && b.vy > -0.4)) times.push(i)
   }
   expect(times.length).toBeGreaterThan(1)
 })
 test.each([
-  [7200, 127],
+  [collapseSeconds * 60, 127],
   [1800, 119],
   [2, 102],
 ])('maximum release delay at %i ticks remaining', (ticks, max) => {

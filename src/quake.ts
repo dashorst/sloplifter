@@ -2,7 +2,7 @@ import type { Flight } from './game'
 import { allPickedUp, loseCivilian } from './rescue'
 import { passage } from './cave'
 
-export const collapseSeconds = 120
+export const collapseSeconds = 180
 export const entrance = 15
 export const collapseFailure = 'Cave sealed'
 export function hazards() {
@@ -27,7 +27,7 @@ export function intensity(ticksLeft: number) {
 function tremor(f: Flight) {
   const strength = intensity(f.ticksLeft)
   const random = f.random
-  f.nextShake = Math.round((185 + random() * 140) * (1 - 0.66 * strength))
+  f.nextShake = Math.round((540 + random() * 360) * (1 - 0.55 * strength))
   f.shake = Math.round(32 + random() * 18 + strength * 29)
   f.cues.push('rumble')
   // Some tremors shake the aircraft without dislodging anything.

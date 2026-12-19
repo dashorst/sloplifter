@@ -104,7 +104,7 @@ test('repair debt survives reload and can be paid with rescue earnings', () => {
   }
 })
 
-test('structural integrity costs 300 credits and can be removed and reinstalled', () => {
+test('steel skid braces cost 300 credits and can be removed and reinstalled', () => {
   const p = fresh()
   p.credits = 300
   equip(p, 'integrity')
@@ -135,4 +135,23 @@ test.each([
     expect(f.armor).toBe(4 - damage)
     expect(f.end).toBe('')
   }
+})
+
+test('braces stack with one suspension and swapping retains purchased parts', () => {
+  const p = fresh()
+  p.credits = 1200
+  equip(p, 'integrity')
+  equip(p, 'springs')
+  expect(loadout(p.active).landing.descent.safe).toBe(0.85)
+  equip(p, 'air')
+  expect(loadout(p.active).landing.descent.safe).toBe(1.05)
+  equip(p, 'hydraulics')
+  expect(loadout(p.active).landing).toEqual({
+    drift: { safe: 0.55, orange: 1.1 },
+    descent: { safe: 0.95, orange: 1.9 },
+  })
+  expect(p.credits).toBe(0)
+  equip(p, 'springs')
+  expect(p.active).toEqual(['integrity', 'springs'])
+  expect(p.owned).toHaveLength(4)
 })

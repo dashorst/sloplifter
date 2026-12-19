@@ -572,3 +572,76 @@ main:not(.overlay) h1 {
     font-size: 13vw;
   }
 }
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(94vw, 640px);
+}
+dialog form {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+}
+dialog details {
+  font-size: 13px;
+  color: #bad7de;
+  margin: 10px 0;
+}
+dialog summary {
+  cursor: pointer;
+}
+dialog ul {
+  overflow-y: auto;
+  min-height: 90px;
+  margin: 0;
+  overscroll-behavior: contain;
+}
+dialog li div div {
+  font-size: 0.9em;
+  color: #ffda8b;
+  margin-top: 4px;
+}
+.filters {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 6px;
+}
+.filters > * {
+  min-width: 0;
+  background: #18384b;
+  color: #fff4db;
+  border: 1px solid #547988;
+  border-radius: 6px;
+  padding: 8px;
+  font: inherit;
+  font-size: 14px;
+  user-select: text;
+}
+.filters input::placeholder {
+  color: #bad7de;
+}
+.pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0;
+  font: bold 13px monospace;
+  color: #bad7de;
+}
+.pages button {
+  padding: 1px 14px;
+  font-size: 21px;
+}
+@media (max-width: 520px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filters input {
+    grid-column: 1 / -1;
+    font-size: 16px;
+  }
+  dialog output {
+    margin-top: 8px;
+  }
+}

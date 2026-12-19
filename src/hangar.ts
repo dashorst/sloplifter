@@ -1,4 +1,4 @@
-import { equipment, loadout, persist, equip, restore } from './upgrades'
+import { equipment, loadout, persist, equip, restore, slotOf } from './upgrades'
 
 export function hangar(onChange: () => void) {
   const profile = restore()
@@ -6,9 +6,77 @@ export function hangar(onChange: () => void) {
   const open = document.querySelector<HTMLButtonElement>('#hangar')!
   const list = dialog.querySelector('ul')!
   const summary = dialog.querySelector('output')!
+  const search = dialog.querySelector('input')!
+  const [category, ownership] = Array.from(dialog.querySelectorAll('select'))
+  const [prev, next] = Array.from(dialog.querySelectorAll<HTMLButtonElement>('.pages button'))
+  const status = dialog.querySelector('.pages span')!
+  const size = 8
+  let page = 0
+  for (const name of new Set(equipment.map(item => item.category)))
+    category.add(new Option(name, name))
+  const catalog = equipment.map(item => ({
+    item,
+    text: [item.name, item.category, item.detail, slotOf(item.id)].join(' ').toLowerCase(),
+  }))
+  function render() {
+    const owned = new Set(profile.owned),
+      active = new Set(profile.active)
+    const query = search.value.trim().toLowerCase()
+    const matches = catalog.filter(({ item, text }) => {
+      if (category.value && item.category !== category.value) return false
+      if (ownership.value === 'Installed' && !active.has(item.id)) return false
+      if (ownership.value === 'Owned' && !owned.has(item.id)) return false
+      if (ownership.value === 'Available' && owned.has(item.id)) return false
+      return text.includes(query)
+    })
+    const pages = Math.ceil(matches.length / size)
+    page = Math.max(0, Math.min(page, pages - 1))
+    prev.disabled = page === 0
+    next.disabled = page + 1 >= pages
+    status.textContent = matches.length
+      ? matches.length + ' upgrades' + (pages > 1 ? ' · Page ' + (page + 1) + ' of ' + pages : '')
+      : 'No matching upgrades'
+    const rows = matches.slice(page * size, (page + 1) * size).map(({ item }) => {
+      const row = document.createElement('li')
+      const description = document.createElement('div')
+      const name = document.createElement('h3')
+      name.textContent = item.name
+      const slot = slotOf(item.id)
+      description.append(name, item.detail)
+      if (slot) {
+        const note = document.createElement('div')
+        note.textContent = slot + ' · Install one at a time'
+        description.append(note)
+      }
+      const button = document.createElement('button')
+      button.textContent = active.has(item.id)
+        ? 'Remove'
+        : owned.has(item.id)
+          ? 'Install'
+          : 'Buy · ' + item.price + ' cr'
+      button.disabled = !owned.has(item.id) && item.price > profile.credits
+      button.onclick = () => {
+        equip(profile, item.id)
+        save()
+        onChange()
+      }
+      row.append(description, button)
+      return row
+    })
+    list.replaceChildren(...rows)
+  }
+  function browse(index: number) {
+    page = index
+    render()
+    list.scrollTop = 0
+  }
+  search.oninput = category.onchange = ownership.onchange = () => browse(0)
+  prev.onclick = () => browse(page - 1)
+  next.onclick = () => browse(page + 1)
   function refresh() {
-    const stats = loadout(profile.active)
     open.textContent = 'Hangar · ' + profile.credits + ' cr'
+    if (!dialog.open) return
+    const stats = loadout(profile.active)
     summary.textContent =
       profile.credits +
       ' credits   /   ' +
@@ -16,38 +84,17 @@ export function hangar(onChange: () => void) {
       ' seats   /   ' +
       stats.maxHealth +
       ' health'
-    for (const [i, item] of equipment.entries()) {
-      const button = list.children[i].querySelector('button')!
-      const owned = profile.owned.includes(item.id)
-      button.textContent = profile.active.includes(item.id)
-        ? 'Remove'
-        : owned
-          ? 'Install'
-          : 'Buy · ' + item.price + ' cr'
-      button.disabled = !owned && item.price > profile.credits
-    }
+    render()
   }
   function save() {
     dialog.querySelector('aside')!.hidden = persist(profile)
     refresh()
   }
-  for (const item of equipment) {
-    const row = document.createElement('li')
-    const description = document.createElement('div')
-    const name = document.createElement('h3')
-    name.textContent = item.name
-    description.append(name, item.detail)
-    const button = document.createElement('button')
-    button.onclick = () => {
-      equip(profile, item.id)
-      save()
-      onChange()
-    }
-    row.append(description, button)
-    list.append(row)
-  }
   refresh()
-  open.onclick = () => dialog.showModal()
+  open.onclick = () => {
+    dialog.showModal()
+    refresh()
+  }
   return {
     dialog,
     specs: () => loadout(profile.active),

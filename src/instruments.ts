@@ -33,7 +33,7 @@ function dial(panel: HTMLElement, label: string, max: number) {
       previous = limits
     }
     const damage = landingDamage(value, limits)
-    const caption = damage ? '−' + damage + ' HP' : 'LAND ≤ ' + limits.safe * 10
+    const caption = damage ? '−' + damage + ' HP' : 'LAND ≤ ' + Math.round(limits.safe * 100) / 10
     if (limit.textContent !== caption) limit.textContent = caption
     needle.setAttribute('transform', 'rotate(' + (180 * scale(value) - 90) + ' 60 56)')
     const reading = (value * 10).toFixed(1)

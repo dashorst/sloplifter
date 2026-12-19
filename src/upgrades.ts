@@ -1,63 +1,162 @@
+type Effects = {
+  seats?: number
+  health?: number
+  speed?: number
+  response?: number
+  cooldown?: number
+  light?: boolean
+  // Landing bonuses in tenths of a displayed m/s, before doubling for the red zone.
+  drift?: number
+  descent?: number
+}
+type Part = {
+  id: string
+  name: string
+  category: string
+  price: number
+  detail: string
+  effects: Effects
+  slot?: string
+}
 export const equipment = [
   {
     id: 'handling',
+    category: 'Flight',
     name: 'Flight controls',
     price: 200,
     detail: '40% quicker acceleration, braking and turns',
+    effects: { response: 1.4 },
   },
-  { id: 'speed', name: 'Engine', price: 250, detail: '25% higher top speed' },
-  { id: 'seats', name: 'Cabin extension', price: 300, detail: 'One extra passenger seat' },
   {
-    id: 'integrity',
-    name: 'Structural integrity',
+    id: 'speed',
+    category: 'Flight',
+    name: 'Engine',
+    price: 250,
+    detail: '25% higher top speed',
+    effects: { speed: 1.25 },
+  },
+  {
+    id: 'seats',
+    category: 'Airframe',
+    name: 'Cabin extension',
     price: 300,
-    detail: '50% higher landing limits for horizontal speed and descent',
+    detail: 'One extra passenger seat',
+    effects: { seats: 1 },
   },
   {
     id: 'armor',
+    category: 'Airframe',
     name: 'Armor plating',
     price: 200,
     detail: 'One extra health point, one fewer seat',
+    effects: { health: 1, seats: -1 },
+  },
+  // Keep the original save ID for pilots who already bought the braces.
+  {
+    id: 'integrity',
+    category: 'Landing gear',
+    name: 'Steel skid braces',
+    price: 300,
+    detail: 'Adds 1.5 m/s to safe drift and 2.5 m/s to safe descent',
+    effects: { drift: 15, descent: 25 },
+  },
+  {
+    id: 'springs',
+    category: 'Landing gear',
+    slot: 'Suspension',
+    name: 'Coil springs',
+    price: 150,
+    detail: 'Adds 1 m/s to safe descent',
+    effects: { descent: 10 },
+  },
+  {
+    id: 'air',
+    category: 'Landing gear',
+    slot: 'Suspension',
+    name: 'Air suspension',
+    price: 350,
+    detail: 'Adds 3 m/s to safe descent',
+    effects: { descent: 30 },
+  },
+  {
+    id: 'hydraulics',
+    category: 'Landing gear',
+    slot: 'Suspension',
+    name: 'Hydraulic dampers',
+    price: 400,
+    detail: 'Adds 1 m/s to safe drift and 2 m/s to safe descent',
+    effects: { drift: 10, descent: 20 },
   },
   {
     id: 'light',
+    category: 'Equipment',
     name: 'Searchlight',
     price: 150,
     detail: 'Illuminate terrain ahead of the cockpit',
+    effects: { light: true },
   },
   {
     id: 'weapons',
+    category: 'Equipment',
     name: 'Weapon feeds',
     price: 300,
     detail: '25% shorter cannon and bomb cooldowns',
+    effects: { cooldown: 0.75 },
   },
-] as const
+] as const satisfies readonly Part[]
 type Upgrade = (typeof equipment)[number]['id']
+const byId = new Map<Upgrade, Part>(equipment.map(item => [item.id, item]))
+if (byId.size !== equipment.length) throw Error('Duplicate upgrade ID')
 export type Profile = { credits: number; owned: Upgrade[]; active: Upgrade[] }
 export const fresh = (): Profile => ({ credits: 0, owned: [], active: [] })
+function thresholds(tenths: number) {
+  return { safe: tenths / 100, orange: tenths / 50 }
+}
 export function loadout(active: Upgrade[] = []) {
-  const armor = Number(active.includes('armor'))
+  let capacity = 2,
+    maxHealth = 3,
+    speed = 7.5,
+    response = 1,
+    cooldownScale = 1,
+    light = false
+  let drift = 30,
+    descent = 50
+  for (const id of active) {
+    const e = byId.get(id)!.effects
+    capacity += e.seats ?? 0
+    maxHealth += e.health ?? 0
+    speed *= e.speed ?? 1
+    response *= e.response ?? 1
+    cooldownScale *= e.cooldown ?? 1
+    light ||= !!e.light
+    drift += e.drift ?? 0
+    descent += e.descent ?? 0
+  }
   return {
-    capacity: 2 + Number(active.includes('seats')) - armor,
-    maxHealth: 3 + armor,
-    landing: active.includes('integrity')
-      ? { drift: { safe: 0.45, orange: 0.9 }, descent: { safe: 0.75, orange: 1.5 } }
-      : { drift: { safe: 0.3, orange: 0.6 }, descent: { safe: 0.5, orange: 1 } },
-    speed: active.includes('speed') ? 9.375 : 7.5,
-    response: active.includes('handling') ? 1.4 : 1,
-    cooldownScale: active.includes('weapons') ? 0.75 : 1,
-    light: active.includes('light'),
+    capacity,
+    maxHealth,
+    speed,
+    response,
+    cooldownScale,
+    light,
+    landing: { drift: thresholds(drift), descent: thresholds(descent) },
   }
 }
+export function slotOf(id: Upgrade) {
+  return byId.get(id)!.slot
+}
 export function equip(p: Profile, id: Upgrade) {
-  const item = equipment.find(e => e.id === id)!
+  const item = byId.get(id)!
   if (!p.owned.includes(id)) {
     if (p.credits < item.price) return
     p.credits -= item.price
     p.owned.push(id)
   }
   if (p.active.includes(id)) p.active = p.active.filter(a => a !== id)
-  else p.active.push(id)
+  else {
+    if (item.slot) p.active = p.active.filter(a => slotOf(a) !== item.slot)
+    p.active.push(id)
+  }
 }
 export function reward(delivered: number, complete: boolean, losses = 0) {
   if (losses > 0) return 25 * delivered
@@ -78,8 +177,17 @@ export function restore(): Profile {
       !Array.isArray(p.active)
     )
       return fresh()
-    const owned = equipment.map(e => e.id).filter(id => p.owned.includes(id))
-    return { credits: p.credits, owned, active: owned.filter(id => p.active.includes(id)) }
+    const purchases = new Set(p.owned),
+      installed = new Set(p.active)
+    const owned = equipment.map(e => e.id).filter(id => purchases.has(id))
+    const slots = new Set<string>()
+    const active = owned.filter(id => {
+      const slot = slotOf(id)
+      if (!installed.has(id) || (slot && slots.has(slot))) return false
+      if (slot) slots.add(slot)
+      return true
+    })
+    return { credits: p.credits, owned, active }
   } catch {
     return fresh()
   }

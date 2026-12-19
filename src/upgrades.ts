@@ -121,16 +121,13 @@ export const equipment = [
     effects: { cooldown: 0.75 },
   },
 ] as const satisfies readonly Part[]
-type Upgrade = (typeof equipment)[number]['id']
+export type Upgrade = (typeof equipment)[number]['id']
 const byId = new Map<Upgrade, Part>(equipment.map(item => [item.id, item]))
 if (byId.size !== equipment.length) throw Error('Duplicate upgrade ID')
 
-export type Profile = {
-  paid: Partial<Record<MissionId, number>>
-  credits: number
-  owned: Upgrade[]
-  active: Upgrade[]
-}
+// What the hangar can sell from: the run's wallet and its purchased and installed parts.
+export type Gear = { credits: number; owned: Upgrade[]; active: Upgrade[] }
+export type Profile = Gear & { paid: Partial<Record<MissionId, number>> }
 export const fresh = (): Profile => ({ paid: {}, credits: 0, owned: [], active: [] })
 function thresholds(tenths: number) {
   return { safe: tenths / 100, orange: tenths / 50 }

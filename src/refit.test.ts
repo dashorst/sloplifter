@@ -100,12 +100,12 @@ describe('refit', () => {
   })
 
   test('plating moves armor with maximum health and keeps the unpaid damage', () => {
-    const { run, f } = setup([], 200)
+    const { run, f } = setup([], 300)
     touchdown(run, f)
     refit(run, f, 'armor')
-    expect([f.armor, f.specs.maxHealth, run.damage, run.credits]).toEqual([3, 4, 1, 0])
+    expect([f.armor, f.specs.maxHealth, run.damage, run.credits]).toEqual([3, 4, 1, 100])
     refit(run, f, 'armor')
-    expect([f.armor, f.specs.maxHealth, run.damage, run.credits]).toEqual([2, 3, 1, 0])
+    expect([f.armor, f.specs.maxHealth, run.damage, run.credits]).toEqual([2, 3, 1, 100])
     expect(settle(run, outcome(f)).repairs).toBe(100)
   })
 
@@ -120,4 +120,22 @@ describe('refit', () => {
     expect(settle(run, outcome(f)).repairs).toBe(200)
     expect(run.credits).toBe(-300)
   })
+})
+
+test('unpaid damage counts against the credits for new parts', () => {
+  const broke = setup([], 200)
+  touchdown(broke.run, broke.f)
+  touchdown(broke.run, broke.f)
+  expect(broke.run.damage).toBe(2)
+  refit(broke.run, broke.f, 'handling')
+  expect(broke.run.owned).not.toContain('handling')
+  expect(broke.run.credits).toBe(200)
+
+  const flush = setup([], 400)
+  touchdown(flush.run, flush.f)
+  touchdown(flush.run, flush.f)
+  refit(flush.run, flush.f, 'handling')
+  expect(flush.run.owned).toContain('handling')
+  repair(flush.run, flush.f)
+  expect(flush.run.credits).toBe(0)
 })

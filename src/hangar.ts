@@ -1,4 +1,4 @@
-import { repairCost, type Run } from './campaign'
+import { afterRepairs, repairCost, type Run } from './campaign'
 import type { Flight } from './game'
 import { blocker, refit, repair } from './refit'
 import { equipment, canPurchase, loadout, equip, slotOf } from './upgrades'
@@ -66,7 +66,8 @@ export function hangar(
         : owned.has(item.id)
           ? 'Install'
           : 'Buy · ' + item.price + ' cr'
-      button.disabled = !!reason || (!owned.has(item.id) && !canPurchase(run, item.id))
+      button.disabled =
+        !!reason || (!owned.has(item.id) && !canPurchase(afterRepairs(run), item.id))
       button.onclick = () => {
         if (f) refit(run, f, item.id)
         else equip(run, item.id)

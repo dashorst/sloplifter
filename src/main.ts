@@ -216,6 +216,8 @@ function change(next: Mode) {
   panel.classList.toggle('briefing', briefingOpen)
   panel.classList.toggle('overlay', kind !== 'title' || next.confirming)
   el('hangar').hidden = !('run' in next) || kind === 'pause' || (flying && !onHomePad(f))
+  if (flying) el('hangar').setAttribute('aria-keyshortcuts', 'H')
+  else el('hangar').removeAttribute('aria-keyshortcuts')
   shop.refresh()
   const helicopters = helicoptersIn(next)
   el('fleet').hidden = helicopters === undefined
@@ -587,7 +589,8 @@ function frame(now: number) {
     camera.position.y += amplitude * 0.75 * Math.sin(f.shake * 1.17)
   }
   if (!cave) birds.animate(spin / 23, camera.position.x, width)
-  if (mode.kind === 'fly') updateDials(f, camera.position.x, width, nightBeam)
+  if (mode.kind === 'fly' || mode.kind === 'refit')
+    updateDials(f, camera.position.x, width, nightBeam)
   renderer.render(world, camera)
   requestAnimationFrame(frame)
 }

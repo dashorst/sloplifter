@@ -1,7 +1,7 @@
-import { recordDamage, repairCost, type Run } from './campaign'
+import { afterRepairs, recordDamage, repairCost, type Run } from './campaign'
 import type { Flight } from './game'
 import { baseHeight } from './tide'
-import { equip, loadout, toggle, type Upgrade } from './upgrades'
+import { canPurchase, equip, loadout, toggle, type Upgrade } from './upgrades'
 
 // Mid-flight, the hangar opens only while the helicopter stands on the home pad.
 export const onHomePad = (f: Flight) =>
@@ -23,6 +23,7 @@ export function blocker(f: Flight, active: Upgrade[], id: Upgrade) {
 // current and the maximum health together, so the unpaid damage stays the same.
 export function refit(run: Run, f: Flight, id: Upgrade) {
   if (blocker(f, run.active, id)) return
+  if (!run.owned.includes(id) && !canPurchase(afterRepairs(run), id)) return
   equip(run, id)
   const specs = loadout(run.active)
   const armor = f.armor + specs.maxHealth - f.specs.maxHealth

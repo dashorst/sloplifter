@@ -84,6 +84,12 @@ export function recordDamage(run: Run, f: Flight) {
   run.damage = f.specs.maxHealth - f.armor
 }
 
+// What the run can spend once its unpaid damage is repaired.
+export const afterRepairs = (run: Run) => ({
+  ...run,
+  credits: run.credits - run.damage * pointCost,
+})
+
 // Charges the run for damage nobody repaired and returns the charge.
 export function bill(run: Run) {
   const cost = run.damage * pointCost

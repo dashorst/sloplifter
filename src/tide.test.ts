@@ -19,7 +19,9 @@ test('two alerts precede the flood, without damaging the helicopter', () => {
 test('one islander left behind is still in danger', () => {
   const f = { ...initial(), aboard: 2, x: 48, y: 4, ticksLeft: 1 }
   step(f, 0, 0)
-  expect(f.end).toBe(floodFailure)
+  expect(f.end).toBe('')
+  expect(f.people).toHaveLength(2)
+  expect(f.aboard).toBe(2)
 })
 test('boarding the last person on the final tick beats the tide', () => {
   const f = {

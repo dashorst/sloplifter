@@ -50,7 +50,8 @@ export function equip(p: Profile, id: Upgrade) {
   if (p.active.includes(id)) p.active = p.active.filter(a => a !== id)
   else p.active.push(id)
 }
-export function reward(delivered: number, complete: boolean) {
+export function reward(delivered: number, complete: boolean, losses = 0) {
+  if (losses > 0) return 25 * delivered
   return 100 * delivered + (complete ? 100 : 0)
 }
 const key = 'tideline.hangar.v1'

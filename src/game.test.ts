@@ -124,8 +124,8 @@ test('an altitude change avoids a return attack', () => {
 test('a forward shot can kill a waiting islander before boarding', () => {
   const f = { ...initial(), x: 48, y: 0, timer: 23 }
   step(f, 0, 0, true)
-  expect(f.casualty).toBe(0)
-  expect(f.end).toBe('Friendly fire')
+  expect(f.people).toHaveLength(2)
+  expect(f.end).toBe('')
   expect(f.aboard).toBe(0)
   expect(f.cues).toEqual(['gun', 'hit'])
 })
@@ -133,8 +133,8 @@ test('bomb blast affects waiting islanders but spares passengers aboard', () => 
   for (const aboard of [0, 3]) {
     const f = { ...initial(), x: 50, y: 5, aboard }
     for (let i = 0; i < 50; i++) step(f, 0, 0, false, i === 0)
-    expect(f.casualty).toBe(aboard ? -1 : 0)
-    expect(f.end).toBe(aboard ? '' : 'Friendly fire')
+    expect(f.people).toHaveLength(aboard ? 3 : 2)
+    expect(f.end).toBe('')
   }
 })
 test('shots above the group do not interrupt rescue', () => {
@@ -175,8 +175,8 @@ test.each([
   const f = { ...initial(), x: 48, y: 0 }
   for (let i = 0; i < ticks; i++) step(f, 0, 0)
   step(f, 0, 0, true)
-  expect(f.casualty).toBe(victim)
-  expect(f.end).toBe(victim < 0 ? '' : 'Friendly fire')
+  expect(f.people.map(p => p.origin)).toEqual([50, 50.68, 51.36].filter((_, i) => i !== victim))
+  expect(f.end).toBe('')
 })
 test('alpine cave rescue clears the low arch and high ridge in both directions', () => {
   const f = initial(true, loadout(['seats']))
@@ -279,7 +279,7 @@ test.each([
 ] as const)('blast range near the rescue pad at %s', (x, hit) => {
   const f = { ...initial(), x, y: 5 }
   for (let i = 0; i < 50; i++) step(f, 0, 0, false, i === 0)
-  expect(f.end === 'Friendly fire').toBe(hit)
+  expect(f.people.length === 2).toBe(hit)
 })
 test.each([
   [0.6, 2, true],
@@ -344,8 +344,8 @@ test.each([false, true])('touchdown on a civilian is fatal in either direction, 
   for (const heading of [-1, 1]) {
     const f = { ...initial(cave), x: 50, y: 0.01, vy: -1, heading, facing: heading }
     step(f, 0, 0)
-    expect(f.end).toBe('Skid strike')
-    expect(f.casualty).toBe(0)
+    expect(f.end).toBe('')
+    expect(f.people).toHaveLength(2)
     expect(f.aboard).toBe(0)
     expect(f.cues).toEqual(['hit'])
   }
@@ -360,8 +360,8 @@ test('touchdown checks walkers on the correct pad and excludes passengers', () =
   const f = { ...initial(), x: 0, y: 3.01, vy: -1, exited: 1, aboard: 1 }
   f.people[0].x = -1
   step(f, 0, 0)
-  expect(f.casualty).toBe(0)
+  expect(f.people).toHaveLength(2)
   const returning = { ...initial(), x: 50, y: 0.01, vy: -1, aboard: 3 }
   step(returning, 0, 0)
-  expect(returning.casualty).toBe(-1)
+  expect(returning.people).toHaveLength(3)
 })

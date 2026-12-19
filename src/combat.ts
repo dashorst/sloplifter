@@ -1,3 +1,4 @@
+import { loseCivilian } from './rescue'
 import { surface } from './tide'
 import { rock } from './cave'
 import type { Flight } from './game'
@@ -10,7 +11,7 @@ type Burst = { x: number; y: number; life: number }
 
 export function arsenal(centers: number[] = []) {
   return {
-    casualty: -1,
+    lossTimer: 0,
     jet: { enabled: false, x: -6, y: 0, active: false, destroyed: false, fired: false, delay: 0 },
     tanks: centers.map(center => ({
       center,
@@ -131,7 +132,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
       }
     } else {
       // Check the whole tick so a fast round cannot skip a narrow target.
-      if (f.casualty < 0 && Math.min(oldY, s.y) <= 1.25 && Math.max(oldY, s.y) >= 0) {
+      if (Math.min(oldY, s.y) <= 1.25 && Math.max(oldY, s.y) >= 0) {
         const victim = f.people.findIndex(
           ({ x }, i) =>
             i >= f.aboard + f.exited &&
@@ -139,7 +140,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
             Math.max(oldX, s.x) >= x - 0.23,
         )
         if (victim >= 0) {
-          f.casualty = victim
+          loseCivilian(f, victim)
           f.cues.push('hit')
           return false
         }
@@ -161,8 +162,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     }
     return s.y >= surface(f, s.x) && s.y < 18 && s.x > -6 && s.x < 54
   })
-  if (f.casualty >= 0) f.end = 'Friendly fire'
-  else if (jet.active && Math.abs(jet.x - f.x) < 2.8 && Math.abs(jet.y - f.y - 1) < 1.4) {
+  if (jet.active && Math.abs(jet.x - f.x) < 2.8 && Math.abs(jet.y - f.y - 1) < 1.4) {
     f.end = 'Midair collision'
   }
 }
@@ -190,9 +190,8 @@ function flyBomb(f: Flight, b: Shot, dt: number) {
     jet.active = false
     jet.destroyed = true
   }
-  if (f.casualty < 0) {
-    f.casualty = f.people.findIndex((person, i) => i >= f.exited + f.aboard && near(person.x, 0.6))
-  }
+  const victim = f.people.findIndex((person, i) => i >= f.exited + f.aboard && near(person.x, 0.6))
+  if (victim >= 0) loseCivilian(f, victim)
   f.bursts.push({ x, y, life: 0.55 })
   f.cues.push('explosion')
   return false

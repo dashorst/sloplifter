@@ -1,3 +1,4 @@
+import { allPickedUp, loseCivilian } from './rescue'
 import type { Flight } from './game'
 
 export const rescueSeconds = 60
@@ -5,10 +6,11 @@ export const tideTicks = rescueSeconds * 60
 export const floodFailure = 'Beach flooded'
 
 export function advanceTide(f: Flight) {
-  if (f.cave || f.end || f.exited + f.aboard === f.people.length) return
+  if (f.cave || f.end || allPickedUp(f)) return
   f.ticksLeft--
   if (!f.ticksLeft) {
-    f.end = floodFailure
+    while (!allPickedUp(f)) loseCivilian(f, f.people.length - 1)
+    if (!f.people.length) f.end = floodFailure
     f.cues.push('alert')
   } else if (f.ticksLeft === 600 || f.ticksLeft === 300) {
     f.cues.push('alert')

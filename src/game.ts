@@ -1,3 +1,4 @@
+import { loseCivilian } from './rescue'
 import { loadout } from './upgrades'
 import { advanceTide, tideTicks, baseHeight, surface } from './tide'
 import { arsenal, combat, islanders } from './combat'
@@ -8,7 +9,7 @@ export const initial = (cave = false, specs = loadout()) => ({
   ticksLeft: tideTicks,
   ...arsenal(),
   armor: specs.maxHealth,
-  people: islanders.map(x => ({ x, stride: 0, walking: false, safe: false })),
+  people: islanders.map(x => ({ x, origin: x, stride: 0, walking: false, safe: false })),
   heading: 1,
   facing: 1,
   bank: 0,
@@ -27,9 +28,11 @@ export const dt = 1 / 60
 export function step(f: Flight, x: number, y: number, forward = false, down = false) {
   f.cues.length = 0
   if (f.end) return
+  f.lossTimer = Math.max(0, f.lossTimer - dt)
   advance(f, x, y, forward, down)
-  if (f.end && f.saved < 3 && f.casualty < 0 && f.end !== 'Bomb blast') f.cues.push('explosion')
+  if (f.end && f.end !== 'No survivors' && f.end !== 'Bomb blast') f.cues.push('explosion')
   advanceTide(f)
+  if (!f.end && f.saved === f.people.length) f.end = 'Mission complete'
 }
 function advance(f: Flight, x: number, y: number, forward: boolean, down: boolean) {
   const { response, speed } = f.specs
@@ -66,14 +69,14 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
     if (!grounded) {
       // Check once at touchdown, before anyone starts walking to the door.
       const nose = f.facing < 0 ? -1 : 1
-      f.casualty = f.people.findIndex((person, i) => {
+      const victim = f.people.findIndex((person, i) => {
         const onPad = pad === 1 ? i >= f.exited + f.aboard : i < f.exited && !person.safe
         const offset = (person.x - f.x) * nose
         // Skid extends 1.475 aft and 1.69 forward. Allow for body width.
         return onPad && offset >= -1.475 - 0.23 && offset <= 1.69 + 0.23
       })
-      if (f.casualty >= 0) {
-        f.end = 'Skid strike'
+      if (victim >= 0) {
+        loseCivilian(f, victim)
         f.cues.push('hit')
       }
     }
@@ -103,7 +106,7 @@ function transfer(f: Flight, pad: number) {
     if (i >= f.exited && i < next) return
     const approaching = pad === 1 && f.aboard < f.specs.capacity && i >= next
     const target =
-      i < f.exited ? -7.5 + i * 0.78 : approaching ? door + (i - next) * 0.68 : islanders[i]
+      i < f.exited ? -7.5 + i * 0.78 : approaching ? door + (i - next) * 0.68 : person.origin
     const distance = target - person.x
     const travel = Math.sign(distance) * Math.min(Math.abs(distance), 3.2 * dt)
     person.x += travel
@@ -121,5 +124,4 @@ function transfer(f: Flight, pad: number) {
       f.timer = 0
     }
   })
-  if (f.saved === 3) f.end = 'Mission complete'
 }

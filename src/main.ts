@@ -1,3 +1,4 @@
+import { allPickedUp } from './rescue'
 import { hangar } from './hangar'
 import { reward } from './upgrades'
 import { rescueSeconds, floodFailure, baseHeight, seaLevel } from './tide'
@@ -104,7 +105,7 @@ function change(next: string) {
   el('hangar').hidden = flying || next === 'pause'
   el('health').hidden = el('counts').hidden = briefingOpen || next === 'end'
   el('objective').hidden = !briefingOpen
-  el('tide').hidden = !flying || f.cave || f.aboard + f.exited === 3
+  el('tide').hidden = !flying || f.cave || allPickedUp(f)
   el('caves').hidden = next === 'pause' || briefingOpen
   document.querySelector('small')!.textContent = f.cave ? '02 / HIGH PASS' : '01 / RISING TIDE'
   el('pause').hidden = el('guide').hidden = document.querySelector('section')!.hidden = !flying
@@ -134,13 +135,15 @@ function change(next: string) {
     title.textContent = f.end.split(' · ')[0] || 'Paused'
     message.hidden = !f.end
     if (f.end) {
-      const earned = reward(f.saved, f.end === 'Mission complete')
+      const losses = islanders.length - f.people.length
+      const earned = reward(f.saved, f.end === 'Mission complete', losses)
+      shop.award(earned)
       const part = f.end.split(' · ')[1]
-      const summary = part
-        ? 'Impact · ' + part
-        : f.casualty >= 0
-          ? 'Civilian casualty'
-          : f.saved + ' of 3 rescued'
+      const summary =
+        (part ? 'Impact · ' + part + ' / ' : '') +
+        f.saved +
+        ' of 3 rescued' +
+        (losses ? ' · ' + losses + ' lost' : '')
       message.textContent = summary + '   /   +' + earned + ' credits'
     }
     const actions = missionActions(f.cave, f.end)
@@ -220,9 +223,6 @@ function frame(now: number) {
         keys.has(' '),
         keys.has('f'),
       )
-      if (f.cues.includes('safe')) {
-        shop.award(reward(f.cues.filter(c => c === 'safe').length, f.end === 'Mission complete'))
-      }
       if (sound && !muted) for (const cue of f.cues) sound.play(cue)
       remaining -= dt
       if (f.end) {
@@ -233,12 +233,12 @@ function frame(now: number) {
 
     sound?.fly(f.vx, f.vy)
     const seconds = Math.ceil(f.ticksLeft / 60)
-    el('tide').hidden = mode !== 'fly' || f.cave || f.aboard + f.exited === 3
+    el('tide').hidden = mode !== 'fly' || f.cave || allPickedUp(f)
     el('tide').textContent =
       'RISING TIDE  ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
     el('tide').classList.toggle('urgent', seconds <= 10)
     const home = baseHeight(f.cave)
-    const target = f.aboard === f.specs.capacity || f.aboard + f.exited === 3 ? 0 : 48,
+    const target = f.aboard === f.specs.capacity || allPickedUp(f) ? 0 : 48,
       delta = target - f.x
     const destination = f.cave ? 'CAVE → ' : 'BEACH → '
     const altitude = f.y - (target ? 0 : home)
@@ -250,13 +250,14 @@ function frame(now: number) {
       else guide.textContent = target ? 'BOARDING' : f.aboard ? 'UNLOADING' : 'AT BASE'
     }
     if (f.y === home && Math.abs(f.x) <= 3.6 && f.aboard) guide.textContent = 'UNLOADING'
-    if (f.blastWarning)
+    if (f.lossTimer) guide.textContent = 'CIVILIAN LOST'
+    else if (f.blastWarning)
       guide.textContent = f.flash ? 'BLAST HIT  /  HEALTH ' + f.armor : 'BLAST WAVE'
     else if (f.flash) guide.textContent = 'HIT  /  HEALTH ' + f.armor
     else if (f.jet.active && f.jet.x < f.x) guide.textContent = '← JET'
     else if (f.tanks.some(t => t.alive && t.charge >= 0.7)) guide.textContent = '⚠ TANK LOCK'
     const health =
-      f.end && f.end !== floodFailure && f.end !== 'Mission complete' && f.casualty < 0
+      f.end && f.end !== floodFailure && f.end !== 'Mission complete' && f.end !== 'No survivors'
         ? 0
         : f.armor
     if (
@@ -275,7 +276,7 @@ function frame(now: number) {
       el('hp').textContent = health + '/' + f.specs.maxHealth
     }
     el('counts').textContent =
-      'ABOARD ' + f.aboard + '/' + f.specs.capacity + '   SAFE ' + f.saved + '/3'
+      'ABOARD ' + f.aboard + '/' + f.specs.capacity + '   SAFE ' + f.saved + '/' + f.people.length
   }
   if (intro || mode === 'fly') spin += elapsed * 23
   heli.rotor.rotation.y = spin
@@ -306,7 +307,8 @@ function frame(now: number) {
   people.forEach((p, i) => {
     const waiting = i >= f.exited + f.aboard
     const person = f.people[i]
-    p.body.visible = !intro && i !== f.casualty && (i < f.exited || waiting)
+    p.body.visible = !!person && !intro && (i < f.exited || waiting)
+    if (!person) return
     p.body.position.set(person.x, 0, 1.8 + i * 0.04)
     p.pose(person.stride, person.walking, waiting)
     if (!waiting) p.body.position.y += baseHeight(f.cave)

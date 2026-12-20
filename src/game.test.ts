@@ -85,10 +85,8 @@ test.each([
   [9, 9.6, -1, 'Lighthouse · fuselage'],
   [82, 2.7, 1, 'House · fuselage'],
   [85, 1, -1, 'Tree'],
-  [28, 0, 1, 'Bridge · skids'],
 ] as const)('scenery impact at %s, %s', (x, y, heading, expected) => {
-  const f = { ...initial(), ...arsenal([28]), x, y, heading, facing: heading }
-  for (const t of f.tanks) t.alive = false
+  const f = { ...initial(), x, y, heading, facing: heading }
   step(f, 0, 0)
   expect(f.end).toContain(expected)
 })

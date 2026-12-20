@@ -1,11 +1,12 @@
 import { fireState, fightFire, blocked } from './fire'
 import { runToChopper } from './field'
 import { missions, type MissionId } from './missions'
-import { quayEdge, shoreline } from './coast'
+import { quayEdge } from './coast'
 import { hazards, quake } from './quake'
 import { loseCivilian } from './rescue'
 import { aircraft, loadout } from './upgrades'
-import { advanceTide, baseHeight, surface } from './tide'
+import { advanceTide, baseHeight } from './tide'
+import { offPad, padAt, surface } from './section'
 import { arsenal, combat } from './combat'
 import { collision } from './obstacles'
 export function initial(
@@ -162,10 +163,7 @@ function advance(
     f.end = impact
     return
   }
-  const pad =
-    f.mission.military && f.x > quayEdge
-      ? 1
-      : [0, f.mission.pickup.x].findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
+  const pad = padAt(f, f.x)
   const ground = surface(f, f.x)
   if (f.y <= ground && pad >= 0) {
     if (!grounded) {
@@ -201,16 +199,7 @@ function advance(
     f.y = ground
     f.vy = 0
     f.collective = 0
-  } else if (f.y <= ground && f.mission.rig && f.x > quayEdge)
-    f.end = ground === f.mission.pickup.y ? 'Rig deck · skids' : 'Lost at sea'
-  else if (f.y <= ground)
-    f.end =
-      f.mission.setting === 'cave' ||
-      f.mission.fire ||
-      f.x <= quayEdge ||
-      f.x >= shoreline(f.mission.pickup.x)
-        ? 'Rocky landing'
-        : 'Lost at sea'
+  } else if (f.y <= ground) f.end = offPad(f, f.x)
   if (!f.end) transfer(f, f.y === ground && Math.abs(f.vx) < 1 ? pad : -1)
 }
 

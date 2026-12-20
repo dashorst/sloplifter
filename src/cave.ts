@@ -1,4 +1,5 @@
 export const cavePickup = 96
+export const lookoutX = -9
 // Each station describes horizontal position, floor and roof in world units.
 export const passage = [
   [5, 0, 18],

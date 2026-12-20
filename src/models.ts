@@ -1,5 +1,5 @@
-import { lighthouse, quayEdge, derrickOffset, rigHeight } from './coast'
-import { lookoutX, cottage, trees } from './obstacles'
+import { lighthouse, quayEdge, derrickOffset, rigHeight, cottage, trees } from './coast'
+import { lookoutX } from './cave'
 import * as T from 'three'
 const ink = 0x172d40,
   gold = 0xffac16,

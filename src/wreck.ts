@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type { Flight } from './game'
 import type { helicopter } from './models'
-import { terrainHeight } from './tide'
+import { terrainHeight } from './section'
 
 export function wreckage(world: T.Scene, heli: ReturnType<typeof helicopter>) {
   const root = new T.Group()

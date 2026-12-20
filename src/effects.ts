@@ -2,7 +2,7 @@ import * as T from 'three'
 import { interceptor, tank, woodland, saucer } from './models'
 import { missions } from './missions'
 import type { Flight } from './game'
-import { terrainHeight } from './tide'
+import { terrainHeight } from './section'
 import { darkness } from './nightLight'
 
 export function battlefield(world: T.Scene) {

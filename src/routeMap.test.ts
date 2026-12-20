@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import { initial, type Flight } from './game'
 import { exploration } from './routeMap'
-import { terrainHeight, seaLevel } from './tide'
+import { seaLevel } from './tide'
+import { terrainHeight } from './section'
 
 test('chart retains explored terrain on return and resets on restart', () => {
   const scan = exploration(),

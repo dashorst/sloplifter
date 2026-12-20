@@ -1,7 +1,8 @@
-import { rigHeight, rigLayout } from './coast'
+import { quayEdge, rigHeight, rigLayout, shoreline } from './coast'
 import { field, forest } from './field'
 import { cavePickup, gallery, galleryPickup, passage, ridge, shaft } from './cave'
 import { tideTicks } from './tide'
+import type { Section } from './section'
 
 export const militaryLevels = [
   'breakwater',
@@ -95,9 +96,52 @@ type Common = {
     shaft?: boolean
   }
 }
-export type Mission =
+type Plan =
   | (Common & { setting: 'city' | 'coast'; lighthouse: boolean; shops: boolean })
   | (Common & { setting: 'cave'; route: number[][]; shaft?: typeof shaft })
+export type Mission = Plan & { sections: Section[] }
+
+function layout(m: Plan): Section[] {
+  const { pickup } = m
+  if (m.setting === 'cave') {
+    const { route } = m
+    const lookout = { kind: 'lookout', until: route[0][0] } as const
+    const tunnel = { kind: 'passage', through: Infinity, route } as const
+    if (!m.shaft) return [lookout, tunnel]
+    return [
+      lookout,
+      { ...tunnel, through: m.shaft.left },
+      { kind: 'shaft', until: m.shaft.right, route, pad: pickup },
+      tunnel,
+    ]
+  }
+  const quay = {
+    kind: 'quay',
+    through: quayEdge,
+    wall: m.military ? 'Embankment' : 'Seawall',
+    lighthouse: m.lighthouse,
+  } as const
+  const shore = shoreline(pickup.x)
+  const beach = { kind: 'beach', through: Infinity, pickup: pickup.x } as const
+  if (m.military)
+    return [quay, { kind: 'woods', until: Infinity, trees: m.military.trees, landingZone: true }]
+  if (m.fire)
+    return [quay, { kind: 'woods', until: shore, trees: m.fire.trees, landingZone: false }, beach]
+  if (m.rig)
+    return [
+      quay,
+      { kind: 'sea', until: m.rig.left },
+      { kind: 'rig', through: m.rig.right, pad: pickup.x, deck: pickup.y, derrick: m.rig.derrick },
+      { kind: 'sea', until: Infinity },
+    ]
+  if (m.offshore === 'ship')
+    return [
+      quay,
+      { kind: 'sea', until: shore },
+      { kind: 'ship', through: Infinity, wheelhouse: pickup.x + 9 },
+    ]
+  return [quay, { kind: 'sea', until: shore }, beach]
+}
 
 export function shoppingClock(ticksLeft: number) {
   const seconds = 17 * 3600 + 30 * 60 - Math.ceil(ticksLeft / 60)
@@ -135,7 +179,7 @@ function crossing(
   offshore?: 'ship' | 'rig',
   wind = 0,
   night = false,
-): Mission {
+): Plan {
   const destination = offshore === 'ship' ? 'SHIP' : offshore ? 'RIG' : 'BEACH'
   return {
     id,
@@ -178,7 +222,7 @@ function cavern(
   passengers: number,
   dark: number,
   stations: number[][],
-): Mission {
+): Plan {
   const x = stations[stations.length - 1][0] + 14
   const route = [
     ...passage.slice(0, 6),
@@ -214,7 +258,7 @@ function wildfire(
   seconds: number,
   drops: number,
   night = false,
-): Mission {
+): Plan {
   const objective = drops
     ? 'Hover low and slow over the lake below 40 m to fill. Press F or Water above each blaze. Put out ' +
       drops +
@@ -252,7 +296,7 @@ function wildfire(
     },
   }
 }
-export const missions: Record<MissionId, Mission> = {
+const plans: Record<MissionId, Plan> = {
   daisy: {
     id: 'daisy',
     name: 'Driving Miss Daisy',
@@ -651,6 +695,9 @@ export const missions: Record<MissionId, Mission> = {
     ),
   },
 }
+export const missions = Object.fromEntries(
+  Object.entries(plans).map(([id, m]) => [id, { ...m, sections: layout(m) }]),
+) as Record<MissionId, Mission>
 export const timeLeft = ({ ticksLeft, mission }: { ticksLeft: number; mission: Mission }) =>
   mission.clock ? ticksLeft / mission.clock.ticks : 0
 export const numberOf = (id: MissionId) => String(missionIds.indexOf(id) + 1).padStart(2, '0')

@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import { chapters, missions, missionIds, shoppingClock } from './missions'
 import { initial, step } from './game'
-import { seaLevel, surface } from './tide'
+import { seaLevel } from './tide'
+import { surface } from './section'
 import { newRun, outcome, settle } from './campaign'
 
 test('Miss Daisy boards, returns and walks to the shop in one trip', () => {

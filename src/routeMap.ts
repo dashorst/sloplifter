@@ -1,9 +1,8 @@
 import { lake, lakeRadius } from './fire'
 import type { NightBeam } from './nightLight'
-import { quayEdge, shoreline, lighthouse } from './coast'
+import { cottage, lighthouse } from './coast'
 import type { Flight } from './game'
-import { terrainHeight } from './tide'
-import { cottage } from './obstacles'
+import { sectionAt, terrainHeight } from './section'
 
 // The camera sweeps a continuous interval during each sortie.
 export function exploration() {
@@ -69,12 +68,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
     for (let i = Math.max(0, Math.ceil(x(left))); i < Math.min(w, x(right)); i++) {
       const pos = (i * span) / w - 14
       const level = y(terrainHeight(f, pos))
-      const sea =
-        !m.fire &&
-        !m.military &&
-        m.setting !== 'cave' &&
-        pos > quayEdge &&
-        (m.rig ? pos < m.rig.left || pos > m.rig.right : pos < shoreline(m.pickup.x))
+      const sea = sectionAt(m, pos).kind === 'sea'
       ctx.fillStyle = sea ? '#216995' : '#407775'
       ctx.fillRect(i, level, 1, h)
       ctx.fillStyle = sea ? '#62ceff' : '#83d6be'

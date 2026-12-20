@@ -1,5 +1,5 @@
 import type { NightBeam } from './nightLight'
-import { terrainHeight } from './tide'
+import { terrainHeight } from './section'
 import { routeMap } from './routeMap'
 import { landingDamage, type LandingLimits, type Flight } from './game'
 

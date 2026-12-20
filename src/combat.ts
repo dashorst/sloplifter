@@ -1,6 +1,6 @@
 import { nearestSquad, rallyRange } from './field'
 import { loseCivilian } from './rescue'
-import { surface } from './tide'
+import { surface } from './section'
 import { rock } from './cave'
 import type { Flight } from './game'
 

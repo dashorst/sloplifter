@@ -4,7 +4,7 @@ import { initial, dt, step } from './game'
 import { militaryLevels, militaryLevel } from './missions'
 import { guide } from './hud'
 import { loadout } from './upgrades'
-import { surface } from './tide'
+import { surface } from './section'
 
 test('the valley has continuous ground and the interceptor waits for a passenger', () => {
   const f = { ...initial('crossfire'), x: 40, y: 8 }

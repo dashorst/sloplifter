@@ -148,13 +148,13 @@ for (const engine of engines) {
     await page.getByText(/SHAFT → 400/).waitFor({ timeout: 3000 })
     if (await page.isVisible('#tide')) throw Error('Unexpected night countdown')
     for (const [id, distance] of [
-      ['breakwater', 450],
-      ['ferry-road', 310],
-      ['long-column', 390],
-      ['crossfire', 390],
-      ['double-pass', 370],
-      ['steel-sky', 380],
-      ['first-contact', 380],
+      ['breakwater', 1050],
+      ['ferry-road', 910],
+      ['long-column', 990],
+      ['crossfire', 990],
+      ['double-pass', 970],
+      ['steel-sky', 980],
+      ['first-contact', 980],
     ]) {
       await unlock(page, id)
       await page.getByText(/MILITARY SERVICE \/ LEVEL/).waitFor({ timeout: 3000 })

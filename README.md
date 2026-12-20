@@ -46,15 +46,15 @@ costs none, so you can retry. Losing the last helicopter ends the run.
 
 Completing High Pass unlocks this seven-level chapter.
 
-| Level | Mission       | Troopers | Tanks | Jets | Saucers |
-| ----- | ------------- | -------: | ----: | ---: | ------: |
-| 1     | Breakwater    |        2 |     1 |    0 |       0 |
-| 2     | Ferry Road    |        4 |     1 |    0 |       0 |
-| 3     | Long Column   |        6 |     2 |    0 |       0 |
-| 4     | Crossfire     |        4 |     2 |    1 |       0 |
-| 5     | Double Pass   |        5 |     3 |    2 |       0 |
-| 6     | Steel Sky     |        6 |     4 |    3 |       0 |
-| 7     | First Contact |        6 |     4 |    3 |       2 |
+| Level | Mission       | Troopers | Starting tanks | Jets | Saucers |
+| ----- | ------------- | -------: | -------------: | ---: | ------: |
+| 1     | Breakwater    |        2 |              1 |    0 |       0 |
+| 2     | Ferry Road    |        4 |              1 |    0 |       0 |
+| 3     | Long Column   |        6 |              2 |    0 |       0 |
+| 4     | Crossfire     |        4 |              2 |    1 |       0 |
+| 5     | Double Pass   |        5 |              3 |    2 |       0 |
+| 6     | Steel Sky     |        6 |              4 |    3 |       0 |
+| 7     | First Contact |        6 |              4 |    3 |       2 |
 
 The military issues a camouflaged transport with 16 seats, 4 HP, a gun and
 a bomb bay. Its cabin and armor are fixed. Flight, landing gear and light upgrades
@@ -64,6 +64,11 @@ Troopers patrol in groups behind enemy lines. Fly low and slow near a group
 to call them over. Land anywhere clear of trees, troops and tanks to board.
 Take off and the remaining troops scatter. You can visit groups in any order.
 Only the airbase needs a marked pad. The map shows troops and armor in explored terrain.
+
+The first squads are 910–1,050 metres from base. On the first touchdown near
+each squad, one additional tank rushes in. Listen for the alert and check the
+direction on the panel. You have about five seconds before its first shell
+can hit a stationary helicopter. The next squad draws fire from the opposite side.
 
 Each jet covers a separate stretch of the return flight and attacks when you
 have passengers aboard. Change altitude to clear its marked lane. At night

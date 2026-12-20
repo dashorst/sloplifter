@@ -186,7 +186,7 @@ export const missions: Record<MissionId, Mission> = {
     lighting: 'day',
     story: 'A tank has cut off a scout team in the foothills.',
     objective: 'Extract both scouts. Land on open ground nearby and fly them back to base.',
-    ...field([45, 45], [31], [21]),
+    ...field([105, 105], [91], [34, 58, 81]),
   },
   'ferry-road': {
     ...service,
@@ -195,7 +195,7 @@ export const missions: Record<MissionId, Mission> = {
     lighting: 'day',
     story: 'Two patrols are separated by a wooded ridge. A tank controls the road between them.',
     objective: 'Find both patrols and bring four troopers home.',
-    ...field([31, 31, 60, 60], [46], [40]),
+    ...field([91, 91, 120, 120], [106], [34, 58, 100]),
   },
   'long-column': {
     ...service,
@@ -204,7 +204,7 @@ export const missions: Record<MissionId, Mission> = {
     lighting: 'day',
     story: 'Enemy armor has split a retreating column into two groups on either side of the pines.',
     objective: 'Bring six troopers back to base.',
-    ...field([39, 39, 39, 72, 72, 72], [25, 57], [49]),
+    ...field([99, 99, 99, 132, 132, 132], [85, 117], [34, 58, 109]),
   },
   crossfire: {
     ...service,
@@ -214,7 +214,7 @@ export const missions: Record<MissionId, Mission> = {
     story:
       'Two medical teams are pinned down in the forest. A jet intercepts helicopters carrying troops.',
     objective: 'Extract all four medics and evade the jet on the way home.',
-    ...field([39, 39, 72, 72], [25, 57], [49], 1),
+    ...field([99, 99, 132, 132], [85, 117], [34, 58, 109], 1),
   },
   'double-pass': {
     ...service,
@@ -224,7 +224,7 @@ export const missions: Record<MissionId, Mission> = {
     story:
       'Five troopers are spread across three gaps in the forest. Two jets are flying cover for the armored patrols.',
     objective: 'Pick up all three teams and return them to base.',
-    ...field([37, 37, 67, 67, 97], [22, 52, 82], [45, 75], 2),
+    ...field([97, 97, 127, 127, 157], [82, 112, 142], [34, 58, 105, 135], 2),
   },
   'steel-sky': {
     ...service,
@@ -234,7 +234,7 @@ export const missions: Record<MissionId, Mission> = {
     story:
       'Three teams have finished sabotaging an enemy convoy. Four tanks and three jets are hunting them.',
     objective: 'Extract six troopers from behind enemy lines.',
-    ...field([38, 38, 71, 71, 104, 104], [24, 54, 86, 117], [47, 79], 3),
+    ...field([98, 98, 131, 131, 164, 164], [84, 114, 146, 177], [34, 58, 107, 139], 3),
   },
   'first-contact': {
     ...service,
@@ -245,7 +245,7 @@ export const missions: Record<MissionId, Mission> = {
       'Two alien saucers are tracking our recon teams. Enemy armor and jets still control the valley.',
     objective:
       'Recover all six scouts under cover of darkness. Dodge the violet volleys or shoot down the saucers.',
-    ...field([38, 38, 71, 71, 104, 104], [24, 54, 86, 117], [47, 79], 3, [26, 56]),
+    ...field([98, 98, 131, 131, 164, 164], [84, 114, 146, 177], [34, 58, 107, 139], 3, [86, 116]),
   },
 }
 export const timeLeft = ({ ticksLeft, mission }: { ticksLeft: number; mission: Mission }) =>

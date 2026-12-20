@@ -9,7 +9,9 @@ export function battlefield(world: T.Scene) {
   const group = new T.Group()
   world.add(group)
   const levels = Object.values(missions).map(m => m.military)
-  const tankCount = Math.max(...levels.map(m => m?.patrols.length ?? 0))
+  const tankCount = Math.max(
+    ...levels.map(m => (m ? m.patrols.length + new Set(m.positions).size : 0)),
+  )
   const jetCount = Math.max(...levels.map(m => m?.jets ?? 0))
   const alienCount = Math.max(...levels.map(m => m?.saucers?.length ?? 0))
   const jets = Array.from({ length: jetCount }, () => {

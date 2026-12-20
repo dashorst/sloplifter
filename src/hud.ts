@@ -50,6 +50,10 @@ export function guide(f: Flight) {
   else if (f.jets.some(j => j.active && j.x < f.x)) text = '← JET'
   else if (f.saucers.some(u => u.alive && u.charge > 0)) text = '⚠ ALIEN LOCK'
   else if (f.tanks.some(t => t.alive && t.charge >= 0.7)) text = '⚠ TANK LOCK'
+  else {
+    const incoming = f.tanks.find(t => t.alive && t.approach && Math.abs(t.x - f.x) < 37)
+    if (incoming) text = incoming.x < f.x ? '← TANK' : 'TANK →'
+  }
   return text
 }
 

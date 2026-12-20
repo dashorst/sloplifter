@@ -1,3 +1,4 @@
+import { nearestSquad, rallyRange } from './field'
 import { loseCivilian } from './rescue'
 import { surface } from './tide'
 import { rock } from './cave'
@@ -17,6 +18,24 @@ type Shot = {
 }
 type Burst = { x: number; y: number; life: number }
 
+function tankAt(center: number, x = center) {
+  const approach = Math.sign(center - x) * 8
+  return { center, x, speed: 1.35, alive: true, angle: Math.PI / 2, charge: 0, approach }
+}
+
+// One response per squad. Start beyond the normal camera view and stop
+// short of the landing site, even if the pilot has already lifted off.
+function reinforce(f: Flight) {
+  if (!f.mission.military || f.y > 0 || f.vy !== 0) return
+  const squad = nearestSquad(f)
+  if (squad === undefined || Math.abs(f.x - squad) > rallyRange || f.reinforced.has(squad)) return
+  const side = f.reinforced.size % 2 === 0 ? 1 : -1
+  const tank = tankAt(f.x + side * 6, f.x + side * 36)
+  f.tanks.push(tank)
+  f.reinforced.add(squad)
+  f.cues.push('alert')
+}
+
 export function arsenal(centers: number[] = [], jetCount = 0, stations: number[] = []) {
   return {
     lossTimer: 0,
@@ -31,14 +50,8 @@ export function arsenal(centers: number[] = [], jetCount = 0, stations: number[]
       fired: false,
       delay: 0,
     })),
-    tanks: centers.map(center => ({
-      center,
-      x: center,
-      speed: 1.35,
-      alive: true,
-      angle: Math.PI / 2,
-      charge: 0,
-    })),
+    tanks: centers.map(center => tankAt(center)),
+    reinforced: new Set<number>(),
     cues: [] as Cue[],
     shots: [] as Shot[],
     bursts: [] as Burst[],
@@ -157,11 +170,17 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     f.cues.push('release')
     f.bombDelay = 0.8 * f.specs.cooldownScale
   }
+  reinforce(f)
   for (const tank of tanks) {
     if (!tank.alive) continue
     if (tank.charge < 0.7) {
-      tank.x += tank.speed * dt
-      if (Math.abs(tank.x - tank.center) > 2.6) tank.speed *= -1
+      if (tank.approach) {
+        tank.x += tank.approach * dt
+        if ((tank.x - tank.center) * tank.approach >= 0) tank.approach = 0
+      } else {
+        tank.x += tank.speed * dt
+        if (Math.abs(tank.x - tank.center) > 2.6) tank.speed *= -1
+      }
       tank.angle = Math.atan2(f.y + 0.2, f.x - tank.x)
     }
     if (Math.abs(f.x - tank.x) > 10) {
@@ -169,13 +188,14 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
       continue
     }
     tank.charge += dt
-    if (tank.charge >= 1.55) {
+    if (tank.charge >= (f.mission.military ? 1.3 : 1.55)) {
+      const speed = f.mission.military ? 16 : 12
       f.cues.push('cannon')
       shots.push({
         x: tank.x,
         y: 0.8,
-        vx: 12 * Math.cos(tank.angle),
-        vy: 12 * Math.sin(tank.angle),
+        vx: speed * Math.cos(tank.angle),
+        vy: speed * Math.sin(tank.angle),
         enemy: true,
       })
       tank.charge = 0
@@ -239,7 +259,12 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
         return false
       }
     }
-    return s.y >= surface(f, s.x) && s.y < 18 && s.x > -6 && s.x < f.mission.pickup.x + 6
+    return (
+      s.y >= surface(f, s.x) &&
+      s.y < 18 &&
+      s.x > -6 &&
+      s.x < (f.mission.military ? f.mission.reach + 60 : f.mission.pickup.x + 6)
+    )
   })
   if (
     jets.some(jet => jet.active && Math.abs(jet.x - f.x) < 2.8 && Math.abs(jet.y - f.y - 1) < 1.4)

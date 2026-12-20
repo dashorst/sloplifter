@@ -1,4 +1,4 @@
-import { lighthouse } from './coast'
+import { lighthouse, quayEdge } from './coast'
 import { lookoutX, cottage, trees } from './obstacles'
 import * as T from 'three'
 const ink = 0x172d40,
@@ -295,9 +295,11 @@ export function interceptor() {
 export function woodland(reach: number, treeCount: number) {
   const land = new T.Group()
   const width = reach + 70
-  add(land, 0x49382f, width / 2, -5, -1, width, 10, 5)
-  add(land, 0x766143, width / 2, -0.65, -0.95, width, 1.3, 5)
-  add(land, 0x85913e, width / 2, -0.13, -0.9, width, 0.26, 5)
+  // The instruments can extend the view to 23 units below the valley.
+  // Continue the soil behind the raised airbase as well.
+  add(land, 0x49382f, reach / 2, -13, -1, reach + 220, 26, 5)
+  add(land, 0x766143, quayEdge + width / 2, -0.65, -0.95, width, 1.3, 5)
+  add(land, 0x85913e, quayEdge + width / 2, -0.13, -0.9, width, 0.26, 5)
   const pine = new T.ConeGeometry(0.5, 1, 7)
   const count = Math.ceil(width * 1.6)
   const distant = new T.InstancedMesh(
@@ -314,6 +316,14 @@ export function woodland(reach: number, treeCount: number) {
     distant.setColorAt(i, new T.Color([0x608378, 0x729289, 0x89a29a][i % 3]))
   }
   land.add(distant)
+  const gravel = new T.InstancedMesh(cube, new T.MeshStandardMaterial({ color: 0x594734 }), count)
+  for (let i = 0; i < count; i++) {
+    const x = quayEdge + 0.25 + i * 0.625
+    const depth = 0.42 + ((i * 43) % 17) * 0.045
+    matrix.makeScale(0.12 + (i % 5) * 0.055, 0.07, 0.04).setPosition(x, -depth, 1.57)
+    gravel.setMatrixAt(i, matrix)
+  }
+  land.add(gravel)
   const trees = Array.from({ length: treeCount }, () => {
     const tree = new T.Group()
     add(tree, 0x513527, 0, 0.23, 0, 0.32, 0.46, 0.35)

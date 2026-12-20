@@ -10,6 +10,7 @@ export const militaryLevels = [
   'double-pass',
   'steel-sky',
   'first-contact',
+  'last-convoy',
 ] as const
 
 export const waterLevels = [
@@ -628,6 +629,23 @@ export const missions: Record<MissionId, Mission> = {
     objective:
       'Recover all six scouts under cover of darkness. Dodge the violet volleys or shoot down the saucers.',
     ...field([98, 98, 131, 131, 164, 164], [84, 114, 146, 177], [34, 58, 107, 139], 3, [86, 116]),
+  },
+  'last-convoy': {
+    ...service,
+    id: 'last-convoy',
+    name: 'Last Convoy',
+    lighting: 'night',
+    story:
+      'The last convoy has broken up across four forest clearings. Three saucers and a fighter wing are closing in.',
+    objective:
+      'Bring twelve troopers back to the airbase. The transport can carry all four squads.',
+    ...field(
+      [98, 98, 98, 131, 131, 131, 164, 164, 164, 197, 197, 197],
+      [84, 114, 146, 180, 210],
+      [34, 58, 107, 139, 172],
+      4,
+      [86, 116, 148],
+    ),
   },
 }
 export const timeLeft = ({ ticksLeft, mission }: { ticksLeft: number; mission: Mission }) =>

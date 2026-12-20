@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { missionIds, shoppingClock } from './missions'
+import { chapters, missions, missionIds, shoppingClock } from './missions'
 import { initial, step } from './game'
 import { seaLevel } from './tide'
 import { newRun, outcome, settle } from './campaign'
@@ -144,4 +144,10 @@ test('Below the Rim is reachable with the starter light and a single seat', () =
   expect(f.saved).toBe(2)
   expect(f.end).toBe('Mission complete')
   expect(f.armor).toBe(3)
+})
+
+test('the campaign has four eight-flight chapters with stable unique ids', () => {
+  expect(chapters.map(c => c.levels.length)).toEqual([8, 8, 8, 8])
+  expect(new Set(missionIds).size).toBe(32)
+  for (const id of missionIds) expect(missions[id].id).toBe(id)
 })

@@ -230,7 +230,7 @@ describe('high scores', () => {
     })
     expect(loadRun(store, today)).toBeUndefined()
     expect(loadScores(store)).toEqual([standing.entry])
-    const winner = reached('first-contact', { best: { daisy: 900 } })
+    const winner = reached('last-convoy', { best: { daisy: 900 } })
     expect(endRun(store, winner, true, today)).toMatchObject({
       place: 0,
       entry: { won: true, missions: missionIds.length },

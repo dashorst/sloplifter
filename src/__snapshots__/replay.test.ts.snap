@@ -2464,6 +2464,160 @@ exports[`inferno shows the recorded HUD 1`] = `
 ]
 `;
 
+exports[`last-convoy replays the recorded flights 1`] = `
+[
+  {
+    "armor": 0,
+    "end": "Shot down",
+    "hash": "23ea40e678acf14a",
+    "name": "stock",
+    "pilot": "ferry",
+    "saved": 0,
+    "ticks": 1865,
+  },
+  {
+    "armor": 0,
+    "end": "Shot down",
+    "hash": "94d0ac529555c172",
+    "name": "stock",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 2803,
+  },
+  {
+    "armor": 0,
+    "end": "Shot down",
+    "hash": "7db93db83865d406",
+    "name": "stock",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 1548,
+  },
+  {
+    "armor": 0,
+    "end": "Shot down",
+    "hash": "23ea40e678acf14a",
+    "name": "rescue",
+    "pilot": "ferry",
+    "saved": 0,
+    "ticks": 1865,
+  },
+  {
+    "armor": 0,
+    "end": "Shot down",
+    "hash": "94d0ac529555c172",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 2803,
+  },
+  {
+    "armor": 0,
+    "end": "Shot down",
+    "hash": "7db93db83865d406",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 1548,
+  },
+  {
+    "armor": 0,
+    "end": "Shot down",
+    "hash": "50c9c95c2f7df474",
+    "name": "combat",
+    "pilot": "ferry",
+    "saved": 0,
+    "ticks": 1836,
+  },
+  {
+    "armor": 0,
+    "end": "Shot down",
+    "hash": "6e4134c19c4a1bef",
+    "name": "combat",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 2952,
+  },
+  {
+    "armor": 0,
+    "end": "Bomb blast",
+    "hash": "864ba7e4a298034c",
+    "name": "combat",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 2868,
+  },
+]
+`;
+
+exports[`last-convoy shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  MILITARY SERVICE",
+    "hash": "6393d59960bbf853",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "0 of 12 rescued",
+  },
+  {
+    "banner": "///  MILITARY SERVICE",
+    "hash": "1df1e6e2359ac622",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "0 of 12 rescued · 1 lost",
+  },
+  {
+    "banner": "///  MILITARY SERVICE",
+    "hash": "3ee758e979c220c3",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "0 of 12 rescued · 6 lost",
+  },
+  {
+    "banner": "///  MILITARY SERVICE",
+    "hash": "6393d59960bbf853",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "0 of 12 rescued",
+  },
+  {
+    "banner": "///  MILITARY SERVICE",
+    "hash": "1df1e6e2359ac622",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "0 of 12 rescued · 1 lost",
+  },
+  {
+    "banner": "///  MILITARY SERVICE",
+    "hash": "3ee758e979c220c3",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "0 of 12 rescued · 6 lost",
+  },
+  {
+    "banner": "///  MILITARY SERVICE",
+    "hash": "6704793074eeb15c",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "0 of 12 rescued",
+  },
+  {
+    "banner": "///  MILITARY SERVICE",
+    "hash": "df1a1e40ce3d6ee2",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "0 of 12 rescued · 7 lost",
+  },
+  {
+    "banner": "///  MILITARY SERVICE",
+    "hash": "13d7a7491220d265",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "0 of 12 rescued · 6 lost",
+  },
+]
+`;
+
 exports[`last-light replays the recorded flights 1`] = `
 [
   {

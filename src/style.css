@@ -787,3 +787,13 @@ main:has(#scores:not([hidden])) {
   align-self: flex-start;
   margin-top: 8px;
 }
+#missions > div {
+  flex-basis: 100%;
+  color: #ffda80;
+  font: bold 12px monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.briefing #missions > div {
+  color: #38535e;
+}

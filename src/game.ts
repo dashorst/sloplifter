@@ -204,7 +204,7 @@ function transfer(f: Flight, pad: number) {
     if (i >= f.exited && i < next) return
     const approaching = !blocked(f) && pad === 1 && f.aboard < f.specs.capacity && i >= next
     const target =
-      i < f.exited ? -7.5 + i * 0.78 : approaching ? door + (i - next) * 0.68 : person.origin
+      i < f.exited ? -7.5 + (i % 6) * 0.78 : approaching ? door + (i - next) * 0.68 : person.origin
     const distance = target - person.x
     const travel = Math.sign(distance) * Math.min(Math.abs(distance), 3.2 * dt)
     person.x += travel

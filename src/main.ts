@@ -28,7 +28,14 @@ import {
   type Store,
 } from './campaign'
 import { baseHeight, quayHeight, seaLevel } from './tide'
-import { missions, numberOf, missionIds, briefingTitle, type MissionId } from './missions'
+import {
+  missions,
+  numberOf,
+  missionIds,
+  briefingTitle,
+  chapterOf,
+  type MissionId,
+} from './missions'
 import { banner, debrief, fleet, guide, progress, record, timer } from './hud'
 import { grotto, rockfalls, lastLight, nightGallery } from './grotto'
 import { createSound } from './audio'
@@ -119,7 +126,7 @@ type Mode =
   | Debrief
   | Over
 type Shown = Exclude<Mode, { kind: 'fly' } | { kind: 'refit' } | { kind: 'crash' }>
-type Choice = { label: string; act: () => void }
+type Choice = { chapter?: string; label: string; act: () => void }
 type Screen = {
   kicker: string
   title: string
@@ -301,6 +308,7 @@ function screenFor(m: Shown): Screen {
         objective: f.mission.objective,
         primary: { label: 'Fly now →', act: () => change({ kind: 'fly', run: m.run }) },
         choices: others(m.run, f.mission.id).map(o => ({
+          chapter: chapterOf(o.id).name,
           label: o.label,
           act: () => brief(m.run, o.id),
         })),
@@ -323,7 +331,11 @@ function screenFor(m: Shown): Screen {
           label: primary.label,
           act: primary.id === f.mission.id ? () => retry(m.run) : () => brief(m.run, primary.id),
         },
-        choices: alternatives.map(a => ({ label: a.label, act: () => brief(m.run, a.id) })),
+        choices: alternatives.map(a => ({
+          chapter: chapterOf(a.id).name,
+          label: a.label,
+          act: () => brief(m.run, a.id),
+        })),
       }
     }
     case 'over':
@@ -348,12 +360,18 @@ function show(m: Shown) {
   el('objective').textContent = screen.objective ?? ''
   el('start').textContent = screen.primary.label
   el('missions').hidden = !screen.choices.length
+  const choices = screen.choices
   el('missions').replaceChildren(
-    ...screen.choices.map(choice => {
+    ...choices.flatMap((choice, i) => {
       const button = document.createElement('button')
       button.textContent = choice.label
       button.onclick = choice.act
-      return button
+      if (choices.length > 7 && choice.chapter && choice.chapter !== choices[i - 1]?.chapter) {
+        const heading = document.createElement('div')
+        heading.textContent = choice.chapter
+        return [heading, button] as HTMLElement[]
+      }
+      return [button]
     }),
   )
   const scores = el('scores')

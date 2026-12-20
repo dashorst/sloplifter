@@ -30,7 +30,7 @@ H or the Hangar button opens the hangar and holds the flight and its clock.
 
 A run plays the missions below in order. Completing a mission unlocks the
 next one. Every unlocked mission can be replayed from the briefing and the end
-screen. Completing First Contact wins the campaign.
+screen. Completing Last Convoy wins the campaign.
 
 You start with three helicopters, shown in the header. A crash destroys one.
 A missed deadline, a flooded beach, a sealed cave or losing every civilian
@@ -90,6 +90,7 @@ Completing Inferno unlocks this chapter.
 | 5     | Double Pass   |        5 |              3 |    2 |       0 |
 | 6     | Steel Sky     |        6 |              4 |    3 |       0 |
 | 7     | First Contact |        6 |              4 |    3 |       2 |
+| 8     | Last Convoy   |       12 |              5 |    4 |       3 |
 
 The military issues a camouflaged transport with 16 seats, 4 HP, a gun and
 a bomb bay. Its cabin and armor are fixed. Flight, landing gear and light upgrades

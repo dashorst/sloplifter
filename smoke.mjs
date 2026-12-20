@@ -155,6 +155,7 @@ for (const engine of engines) {
       ['double-pass', 970],
       ['steel-sky', 980],
       ['first-contact', 980],
+      ['last-convoy', 980],
     ]) {
       await unlock(page, id)
       await page.getByText(/MILITARY SERVICE \/ LEVEL/).waitFor({ timeout: 3000 })

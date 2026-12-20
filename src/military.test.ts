@@ -51,6 +51,7 @@ test('Military Service introduces jets on level four and aliens on level seven',
     [5, 5, 3, 2, 0],
     [6, 6, 4, 3, 0],
     [7, 6, 4, 3, 2],
+    [8, 12, 5, 4, 3],
   ])
 })
 

@@ -201,7 +201,9 @@ function advance(
     f.y = ground
     f.vy = 0
     f.collective = 0
-  } else if (f.y <= ground)
+  } else if (f.y <= ground && f.mission.rig && f.x > quayEdge)
+    f.end = ground === f.mission.pickup.y ? 'Rig deck · skids' : 'Lost at sea'
+  else if (f.y <= ground)
     f.end =
       f.mission.setting === 'cave' ||
       f.mission.fire ||

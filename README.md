@@ -40,11 +40,11 @@ costs none, so you can retry. Losing the last helicopter ends the run.
 
 1. **Driving Miss Daisy** — Pick up Daisy on the island and bring her back to the city dock. She must walk to the shop before 17:30. The clock starts at 17:28:30.
 2. **Rising Tide** — Fly over the lighthouse and return all three tourists to the city. The tide reaches the beach after 120 seconds for every helicopter.
-3. **Crew Change** — Collect two engineers from an offshore rig.
+3. **Crew Change** — Collect two engineers on the near deck, 80 metres above the sea.
 4. **Dead in the Water** — Fly two scientists off a disabled ship in crosswinds.
 5. **Vanishing Sand** — Rescue four campers before the sandbar floods.
 6. **Night Watch** — Transfer three technicians from a ship at night.
-7. **Squall Line** — Evacuate three drillers in strong gusts.
+7. **Squall Line** — Cross the derrick to reach the far deck and clear it again on the return flight.
 8. **Mayday** — Rescue four sailors from a distant ship at night.
 
 ### Cave Rescue

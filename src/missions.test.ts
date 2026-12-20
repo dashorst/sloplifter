@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { chapters, missions, missionIds, shoppingClock } from './missions'
 import { initial, step } from './game'
-import { seaLevel } from './tide'
+import { seaLevel, surface } from './tide'
 import { newRun, outcome, settle } from './campaign'
 
 test('Miss Daisy boards, returns and walks to the shop in one trip', () => {
@@ -151,3 +151,26 @@ test('the campaign has four eight-flight chapters with stable unique ids', () =>
   expect(new Set(missionIds).size).toBe(32)
   for (const id of missionIds) expect(missions[id].id).toBe(id)
 })
+
+test.each(['crew-change', 'squall'] as const)(
+  '%s has an elevated rig with open water on both sides',
+  id => {
+    const f = initial(id)
+    const { pickup, rig } = f.mission
+    expect(surface(f, pickup.x) - seaLevel(f)).toBe(8)
+    expect(surface(f, rig!.left - 1)).toBe(seaLevel(f))
+    expect(surface(f, rig!.right + 1)).toBe(seaLevel(f))
+    expect(rig!.derrick < pickup.x).toBe(id === 'squall')
+    const low = { ...f, x: rig!.side === 1 ? rig!.left - 1 : rig!.right + 1, y: pickup.y - 1 }
+    step(low, 0, 0)
+    expect(low.end).toMatch(/^Rig deck/)
+    for (const heading of [-1, 1]) {
+      const hit = { ...initial(id), x: rig!.derrick, y: pickup.y + 2, heading, facing: heading }
+      step(hit, 0, 0)
+      expect(hit.end).toMatch(/^Derrick/)
+      const clear = { ...initial(id), x: rig!.derrick, y: pickup.y + 5, heading, facing: heading }
+      step(clear, 0, 0)
+      expect(clear.end).toBe('')
+    }
+  },
+)

@@ -74,7 +74,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
         !m.military &&
         m.setting !== 'cave' &&
         pos > quayEdge &&
-        pos < shoreline(m.pickup.x)
+        (m.rig ? pos < m.rig.left || pos > m.rig.right : pos < shoreline(m.pickup.x))
       ctx.fillStyle = sea ? '#216995' : '#407775'
       ctx.fillRect(i, level, 1, h)
       ctx.fillStyle = sea ? '#62ceff' : '#83d6be'
@@ -97,7 +97,10 @@ export function routeMap(canvas: HTMLCanvasElement) {
       for (const t of f.tanks) if (t.alive) ctx.fillRect(x(t.x) - 7, y(1.5), 14, 9)
     } else {
       if (m.lighthouse) ctx.fillRect(x(lighthouse) - 5, y(10), 10, 70)
-      ctx.fillRect(x(m.pickup.x + cottage) - 9, y(3), 18, 30)
+      if (m.rig) {
+        const top = y(m.pickup.y + 4)
+        ctx.fillRect(x(m.rig.derrick - 1.9), top, x(1.9) - x(-1.9), y(m.pickup.y) - top)
+      } else ctx.fillRect(x(m.pickup.x + cottage) - 9, y(3), 18, 30)
     }
     if (m.fire) {
       ctx.fillStyle = '#459562'

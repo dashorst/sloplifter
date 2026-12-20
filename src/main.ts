@@ -623,7 +623,9 @@ function frame(now: number) {
   house.visible = !intro && !cave && !m.military && !m.offshore && !m.fire
   rig.visible = m.offshore === 'rig'
   ship.visible = m.offshore === 'ship'
-  rig.position.x = ship.position.x = m.pickup.x
+  rig.position.set(m.pickup.x, m.pickup.y, 0)
+  rig.scale.x = m.rig?.side ?? 1
+  ship.position.x = m.pickup.x
   if (m.setting === 'cave' && !tunnels.has(m.route)) {
     const tunnel = grotto(m.route)
     world.add(tunnel)

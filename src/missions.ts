@@ -1,3 +1,4 @@
+import { rigHeight, rigLayout } from './coast'
 import { field, forest } from './field'
 import { cavePickup, gallery, galleryPickup, passage, ridge, shaft } from './cave'
 import { tideTicks } from './tide'
@@ -80,6 +81,7 @@ type Common = {
   dark?: number
   clock?: Clock
   fire?: { fronts: number; required: boolean; trees: { x: number; height: number }[] }
+  rig?: ReturnType<typeof rigLayout>
   offshore?: 'rig' | 'ship'
   wind?: number
   military?: ReturnType<typeof field>['military']
@@ -148,8 +150,9 @@ function crossing(
     lighthouse: x > 80,
     shops: false,
     offshore,
+    rig: offshore === 'rig' ? rigLayout(x, id === 'squall' ? -1 : 1) : undefined,
     wind,
-    pickup: { x, y: 0 },
+    pickup: { x, y: offshore === 'rig' ? rigHeight : 0 },
     reach: x,
     passengers,
     lighting: night ? 'night' : 'day',
@@ -343,7 +346,7 @@ export const missions: Record<MissionId, Mission> = {
   squall: crossing(
     'squall',
     'Squall Line',
-    'A storm is bearing down on the outer rig. Three drillers are still aboard. Expect strong gusts over open water.',
+    'A storm is bearing down on the outer rig. Three drillers are waiting on the far deck. Fly over the derrick to reach them, then clear it again on the way home.',
     112,
     3,
     180,

@@ -1,4 +1,4 @@
-import { lighthouse, quayEdge, derrickOffset, rigHeight, cottage, trees } from './coast'
+import { lighthouse, quayEdge, derrickOffset, rigHeight, cottage, trees, wheelhouse } from './coast'
 import { lookoutX } from './cave'
 import * as T from 'three'
 const ink = 0x172d40,
@@ -116,59 +116,59 @@ export function lighthouseModel() {
   add(g, red, lighthouse, 6.68, -2, 1.8, 0.65, 1.7, new T.ConeGeometry(0.5, 1, 8))
   return g
 }
-export function island(home: boolean, shelter = false, alpine = false, withoutShore = false) {
-  const g = new T.Group(),
-    s = home ? -1 : 1
-  const tower = lookoutX
-  if (!withoutShore && (!home || alpine))
-    add(g, 0x25394a, 0, -1.85, -1, 14, 3.3, 6, new T.DodecahedronGeometry(0.5))
+// Islands and decks are assembled from these parts, in the order listed.
+export function rockBase(g: T.Group) {
+  add(g, 0x25394a, 0, -1.85, -1, 14, 3.3, 6, new T.DodecahedronGeometry(0.5))
+}
+// The home pad on the quay has a deeper deck face than the pads along the route.
+export function landingPad(g: T.Group, face = 1.5) {
   add(g, 0x344653, 0, -0.55, -1, 10, 1, 4)
-  const face = home && !alpine ? 1.72 : 1.5
   add(g, 0xeab35a, 0, -0.1, 0, 7.2, 0.2, 2 * face)
   for (let i = -3; i <= 3; i++)
     add(g, ink, i, -0.11, face + 0.01, 0.45, 0.18, 0.02).rotation.z = 0.35
   for (const x of [-3.55, 3.55]) add(g, white, x, 0.08, -1, 0.16, 0.17, 0.16)
-  if (shelter) return g
-  if (!home && !withoutShore) {
-    add(g, 0xe3aa60, 2, -1.7, 1.65, 14, 3.32, 0.2)
-    add(g, 0xffdb94, 2, -0.26, 1.68, 14, 0.4, 0.21)
-    add(g, 0xe3aa60, -5.7, -2.14, 1.65, 3, 3.3, 0.19).rotation.z = 0.5
-    for (let i = 0; i < 16; i++) {
-      add(
-        g,
-        0xc9884d,
-        -4 + i * 0.82,
-        -0.6 - ((i * 7) % 5) * 0.24,
-        1.77,
-        0.16 + (i % 3) * 0.13,
-        0.06,
-        0.03,
-      )
-    }
+}
+export function beachFront(g: T.Group) {
+  add(g, 0xe3aa60, 2, -1.7, 1.65, 14, 3.32, 0.2)
+  add(g, 0xffdb94, 2, -0.26, 1.68, 14, 0.4, 0.21)
+  add(g, 0xe3aa60, -5.7, -2.14, 1.65, 3, 3.3, 0.19).rotation.z = 0.5
+  for (let i = 0; i < 16; i++) {
+    add(
+      g,
+      0xc9884d,
+      -4 + i * 0.82,
+      -0.6 - ((i * 7) % 5) * 0.24,
+      1.77,
+      0.16 + (i % 3) * 0.13,
+      0.06,
+      0.03,
+    )
   }
-  if (!home || alpine)
-    for (let i = 0; i < trees.length; i++) {
-      const x = s * trees[i].x,
-        h = trees[i].height
-      add(g, 0x243b41, x, -1, -4, 3, 2, 3, round)
-      add(g, i % 2 ? 0x20404b : 0x29535b, x, h / 2, -4, 1.85, h, 2, new T.ConeGeometry(0.5, 1, 6))
-    }
-  if (!home || alpine) add(g, 0x344653, s * 9.5, -0.6, -2, 12, 1.2, 3)
-  if (alpine) {
-    for (const side of [-1, 1]) {
-      add(g, ink, tower + side * 0.49, 2.4, -2, 0.22, 4.8, 0.4)
-      add(g, 0x765049, tower, 2.4, -2, 0.16, 4.9, 0.38).rotation.z = side * 0.21
-    }
-    add(g, 0x9d412f, tower, 5.25, -2, 1.44, 1.62, 1.3)
-    add(g, gold, tower, 5.55, -1.3, 1.29, 0.62, 0.12)
-    add(g, ink, tower, 5.55, -1.2, 0.1, 0.7, 0.1)
-    add(g, white, tower, 6.45, -2, 2.4, 0.84, 2.4, new T.ConeGeometry(0.5, 1, 4))
-  } else if (!home) {
-    add(g, white, cottage, 1, -2, 3, 2, 2)
-    add(g, red, cottage, 2.5, -2, 4, 1.4, 3, new T.ConeGeometry(0.5, 1, 4))
-    add(g, ink, cottage, 0.75, -0.98, 0.8, 1.5, 0.1)
+}
+// The grove past the pickup, mirrored behind the lookout.
+export function grove(g: T.Group, side: 1 | -1) {
+  for (let i = 0; i < trees.length; i++) {
+    const x = side * trees[i].x,
+      h = trees[i].height
+    add(g, 0x243b41, x, -1, -4, 3, 2, 3, round)
+    add(g, i % 2 ? 0x20404b : 0x29535b, x, h / 2, -4, 1.85, h, 2, new T.ConeGeometry(0.5, 1, 6))
   }
-  return g
+  add(g, 0x344653, side * 9.5, -0.6, -2, 12, 1.2, 3)
+}
+export function lookoutTower(g: T.Group) {
+  for (const side of [-1, 1]) {
+    add(g, ink, lookoutX + side * 0.49, 2.4, -2, 0.22, 4.8, 0.4)
+    add(g, 0x765049, lookoutX, 2.4, -2, 0.16, 4.9, 0.38).rotation.z = side * 0.21
+  }
+  add(g, 0x9d412f, lookoutX, 5.25, -2, 1.44, 1.62, 1.3)
+  add(g, gold, lookoutX, 5.55, -1.3, 1.29, 0.62, 0.12)
+  add(g, ink, lookoutX, 5.55, -1.2, 0.1, 0.7, 0.1)
+  add(g, white, lookoutX, 6.45, -2, 2.4, 0.84, 2.4, new T.ConeGeometry(0.5, 1, 4))
+}
+export function house(g: T.Group) {
+  add(g, white, cottage, 1, -2, 3, 2, 2)
+  add(g, red, cottage, 2.5, -2, 4, 1.4, 3, new T.ConeGeometry(0.5, 1, 4))
+  add(g, ink, cottage, 0.75, -0.98, 0.8, 1.5, 0.1)
 }
 export function storefront() {
   const shop = new T.Group()
@@ -293,7 +293,7 @@ export function interceptor() {
 }
 
 // Distant trees are scenery. The darker pines in the flight plane use the collision profile.
-export function woodland(reach: number, treeCount: number) {
+export function woodland(reach: number, pines: { x: number; height: number }[]) {
   const land = new T.Group()
   const width = reach + 70
   // The instruments can extend the view to 23 units below the valley.
@@ -325,57 +325,64 @@ export function woodland(reach: number, treeCount: number) {
     gravel.setMatrixAt(i, matrix)
   }
   land.add(gravel)
-  const trees = Array.from({ length: treeCount }, () => {
+  for (const { x, height } of pines) {
     const tree = new T.Group()
     add(tree, 0x513527, 0, 0.23, 0, 0.32, 0.46, 0.35)
     add(tree, 0x143e30, 0, 0.52, 0, 2.3, 0.78, 2, pine)
     add(tree, 0x256043, 0, 0.67, 0, 1.85, 0.58, 1.7, pine)
     add(tree, 0x418348, 0, 0.81, 0, 1.33, 0.38, 1.25, pine)
+    tree.position.x = x
+    tree.scale.y = height
     land.add(tree)
-    return tree
-  })
-  return { land, trees }
+  }
+  return land
 }
 
-export function offshoreDeck(rig: boolean) {
-  const g = island(false, true, false, rig)
-  add(g, ink, rig ? 4 : 3, -0.38, 0, rig ? 20 : 18, 0.75, 3)
-  if (rig) {
-    // Keep the landing strip in front of the deck fascia from either approach.
-    add(g, gold, 0, -0.22, 1.6, 7.2, 0.39, 0.08)
-    for (let i = -3; i <= 3; i++) add(g, ink, i, -0.22, 1.66, 0.36, 0.34, 0.04).rotation.z = 0.48
-    const depth = rigHeight + 4
-    for (const x of [-4, 4, 12]) {
-      add(g, 0xb64c2e, x, -depth / 2, -1, 0.85, depth, 1)
-      for (const y of [-1.25, -6.8]) add(g, gold, x, y, -1, 0.95, 0.48, 1.1)
-    }
-    for (const x of [0, 8]) {
-      for (const side of [-1, 1])
-        add(g, 0x96432b, x, -4, -1.4, 0.26, 10, 0.28).rotation.z = side * Math.atan2(8, 6)
-      add(g, 0xc67332, x, -4, -1.1, 8, 0.24, 0.36)
-    }
-    add(g, 0x516374, 4, -0.56, 1.52, 20, 0.26, 0.06)
-    for (let i = 0; i < 8; i++) add(g, gold, 4.2 + i * 1.25, -0.18, 1.52, 0.6, 0.19, 0.06)
-
-    for (const side of [-1, 1])
-      add(g, gold, derrickOffset + side, 2, -1, 0.28, 4.2, 0.4).rotation.z = side * 0.25
-    for (let i = 0; i < 4; i++)
-      add(g, 0xb84d25, derrickOffset, i + 0.45, -1, 3 - i * 0.46, 0.2, 0.4)
-  } else {
-    add(g, 0x9b362b, 3, -1.85, 0, 17, 2.7, 3)
-    add(g, white, 3, -0.82, 1.53, 17, 0.3, 0.05)
-    add(g, white, 9, 1.65, -1, 3.6, 3.3, 1.7)
-    add(g, ink, 9, 2.6, 0, 3.7, 0.68, 0.5)
-    add(g, red, 9, 3.55, -1, 3.85, 0.5, 2)
+export function rigModel() {
+  const g = new T.Group()
+  landingPad(g)
+  add(g, ink, 4, -0.38, 0, 20, 0.75, 3)
+  // Keep the landing strip in front of the deck fascia from either approach.
+  add(g, gold, 0, -0.22, 1.6, 7.2, 0.39, 0.08)
+  for (let i = -3; i <= 3; i++) add(g, ink, i, -0.22, 1.66, 0.36, 0.34, 0.04).rotation.z = 0.48
+  const depth = rigHeight + 4
+  for (const x of [-4, 4, 12]) {
+    add(g, 0xb64c2e, x, -depth / 2, -1, 0.85, depth, 1)
+    for (const y of [-1.25, -6.8]) add(g, gold, x, y, -1, 0.95, 0.48, 1.1)
   }
-  for (const x of [-3.55, 3.55, rig ? derrickOffset : 9]) {
-    const lamp = new T.Mesh(
-      round,
-      new T.MeshBasicMaterial({ color: x > 4 ? 0xff4422 : rig ? 0x47ffdc : 0xffe786 }),
-    )
+  for (const x of [0, 8]) {
+    for (const side of [-1, 1])
+      add(g, 0x96432b, x, -4, -1.4, 0.26, 10, 0.28).rotation.z = side * Math.atan2(8, 6)
+    add(g, 0xc67332, x, -4, -1.1, 8, 0.24, 0.36)
+  }
+  add(g, 0x516374, 4, -0.56, 1.52, 20, 0.26, 0.06)
+  for (let i = 0; i < 8; i++) add(g, gold, 4.2 + i * 1.25, -0.18, 1.52, 0.6, 0.19, 0.06)
+
+  for (const side of [-1, 1])
+    add(g, gold, derrickOffset + side, 2, -1, 0.28, 4.2, 0.4).rotation.z = side * 0.25
+  for (let i = 0; i < 4; i++) add(g, 0xb84d25, derrickOffset, i + 0.45, -1, 3 - i * 0.46, 0.2, 0.4)
+  lamps(g, derrickOffset, 0x47ffdc, 0.4)
+  return g
+}
+export function shipModel() {
+  const g = new T.Group()
+  rockBase(g)
+  landingPad(g)
+  add(g, ink, 3, -0.38, 0, 18, 0.75, 3)
+  add(g, 0x9b362b, 3, -1.85, 0, 17, 2.7, 3)
+  add(g, white, 3, -0.82, 1.53, 17, 0.3, 0.05)
+  add(g, white, wheelhouse, 1.65, -1, 3.6, 3.3, 1.7)
+  add(g, ink, wheelhouse, 2.6, 0, 3.7, 0.68, 0.5)
+  add(g, red, wheelhouse, 3.55, -1, 3.85, 0.5, 2)
+  lamps(g, wheelhouse, 0xffe786, 0.3)
+  return g
+}
+// Deck lights at both pad corners and a red light on the mast.
+function lamps(g: T.Group, mast: number, color: number, size: number) {
+  for (const x of [-3.55, 3.55, mast]) {
+    const lamp = new T.Mesh(round, new T.MeshBasicMaterial({ color: x > 4 ? 0xff4422 : color }))
     lamp.position.set(x, x > 4 ? 4 : 0.14, 0)
-    lamp.scale.setScalar(rig ? 0.4 : 0.3)
+    lamp.scale.setScalar(size)
     g.add(lamp)
   }
-  return g
 }

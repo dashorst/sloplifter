@@ -1,7 +1,7 @@
 import { lake, lakeRadius } from './fire'
 import type { NightBeam } from './nightLight'
-import { cottage, lighthouse } from './coast'
 import type { Flight } from './game'
+import { chart } from './scenery'
 import { sectionAt, terrainHeight } from './section'
 
 // The camera sweeps a continuous interval during each sortie.
@@ -47,7 +47,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
     }
     lowest = Math.min(lowest, f.y)
     const m = f.mission,
-      deep = m.setting === 'cave' && !!m.shaft
+      deep = m.sections.some(s => s.kind === 'shaft')
     const span = m.reach + 30
     const x = (v: number) => ((v + 14) * w) / span
     const y = (v: number) => (deep ? h - ((v + 19) * h) / 38 : h - ((v + 5) * h) / 24)
@@ -74,32 +74,17 @@ export function routeMap(canvas: HTMLCanvasElement) {
       ctx.fillStyle = sea ? '#62ceff' : '#83d6be'
       ctx.fillRect(i, level, 1, 4)
     }
-    ctx.fillStyle = '#48757b'
-    if (m.setting === 'cave') {
-      ctx.beginPath()
-      ctx.moveTo(x(15), 0)
-      for (const [pos, , roof] of m.route) if (pos >= 15) ctx.lineTo(x(pos), y(roof))
-      ctx.lineTo(x(m.route[m.route.length - 1][0]), 0)
-      ctx.fill()
-    } else if (m.military) {
-      ctx.fillStyle = '#459562'
-      for (const tree of m.military.trees)
-        ctx.fillRect(x(tree.x) - 3, y(tree.height), 6, y(0) - y(tree.height))
+    chart(m, { ctx, x, y })
+    // Troops in a landing zone roam instead of waiting on a pad, so the chart tracks them.
+    const zone = sectionAt(m, m.pickup.x),
+      landingZone = zone.kind === 'woods' && zone.landingZone
+    if (landingZone) {
       ctx.fillStyle = '#ffe995'
       for (const p of f.people.slice(f.exited + f.aboard)) ctx.fillRect(x(p.x) - 3, y(1) - 4, 6, 9)
-      ctx.fillStyle = '#ff594b'
-      for (const t of f.tanks) if (t.alive) ctx.fillRect(x(t.x) - 7, y(1.5), 14, 9)
-    } else {
-      if (m.lighthouse) ctx.fillRect(x(lighthouse) - 5, y(10), 10, 70)
-      if (m.rig) {
-        const top = y(m.pickup.y + 4)
-        ctx.fillRect(x(m.rig.derrick - 1.9), top, x(1.9) - x(-1.9), y(m.pickup.y) - top)
-      } else ctx.fillRect(x(m.pickup.x + cottage) - 9, y(3), 18, 30)
     }
+    ctx.fillStyle = '#ff594b'
+    for (const t of f.tanks) if (t.alive) ctx.fillRect(x(t.x) - 7, y(1.5), 14, 9)
     if (m.fire) {
-      ctx.fillStyle = '#459562'
-      for (const tree of m.fire.trees)
-        ctx.fillRect(x(tree.x) - 3, y(tree.height), 6, y(0) - y(tree.height))
       ctx.fillStyle = '#56d8ff'
       ctx.fillRect(x(lake - lakeRadius), y(0), x(lakeRadius) - x(-lakeRadius), 12)
       ctx.fillStyle = '#ff643c'
@@ -107,7 +92,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
         if (!front.out) ctx.fillRect(x(front.x) - 6, y(4), 12, y(0) - y(4))
     }
     ctx.fillStyle = '#ffdc70'
-    for (const pad of m.military ? [0] : [0, m.pickup.x])
+    for (const pad of landingZone ? [0] : [0, m.pickup.x])
       ctx.fillRect(x(pad - 3.6), y(terrainHeight(f, pad)) - 5, x(3.6) - x(-3.6), 6)
     ctx.restore()
     if (beams) {

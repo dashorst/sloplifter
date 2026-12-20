@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { interceptor, tank, woodland, saucer } from './models'
+import { interceptor, tank, saucer } from './models'
 import { missions } from './missions'
 import type { Flight } from './game'
 import { terrainHeight } from './section'
@@ -8,7 +8,6 @@ import { darkness } from './nightLight'
 export function battlefield(world: T.Scene) {
   const group = new T.Group()
   world.add(group)
-  const forests = Object.values(missions).map(m => m.military ?? m.fire)
   const levels = Object.values(missions).map(m => m.military)
   const tankCount = Math.max(
     ...levels.map(m => (m ? m.patrols.length + new Set(m.positions).size : 0)),
@@ -32,11 +31,6 @@ export function battlefield(world: T.Scene) {
   for (const u of aliens) group.add(u.body)
   const patrols = Array.from({ length: tankCount }, () => tank())
   for (const t of patrols) group.add(t.body)
-  const { land, trees } = woodland(
-    Math.max(...Object.values(missions).map(m => m.reach)),
-    Math.max(...forests.map(m => m?.trees.length ?? 0)),
-  )
-  group.add(land)
   const ball = new T.SphereGeometry(1, 8, 6)
   const sparks = Array.from({ length: 60 }, () => {
     const mesh = new T.Mesh(ball, new T.MeshBasicMaterial())
@@ -62,16 +56,6 @@ export function battlefield(world: T.Scene) {
       jet.position.set(j.x, j.y, 0)
       lane.position.set(j.x, j.y, -1)
     })
-    const field = f.mission.military ?? f.mission.fire
-    land.visible = !!field
-    if (field)
-      trees.forEach((tree, i) => {
-        const pine = field.trees[i]
-        tree.visible = !!pine
-        if (!pine) return
-        tree.position.x = pine.x
-        tree.scale.y = pine.height
-      })
     for (const patrol of patrols) patrol.body.visible = false
     f.tanks.forEach((t, i) => {
       const { body, gun, aim } = patrols[i]
@@ -166,9 +150,8 @@ export function damageSmoke(world: T.Scene) {
 }
 
 // Continuous foreground water across the entire flight path.
-export function surf(world: T.Scene) {
+export function surf() {
   const water = new T.Group()
-  world.add(water)
   const strips = 640
   const positions = new Float32Array((strips + 1) * 6)
   const geometry = new T.BufferGeometry()
@@ -205,9 +188,7 @@ export function surf(world: T.Scene) {
   const line = new T.Line(crest, new T.LineBasicMaterial({ color: 0xd9fffa }))
   sheet.frustumCulled = line.frustumCulled = false
   water.add(sheet, line)
-  return (visible: boolean, level: number, time: number) => {
-    water.visible = visible
-    if (!visible) return
+  function wave(level: number, time: number) {
     for (let i = 0; i <= strips; i++) {
       const x = i / strips
       const px = -100 + x * 256
@@ -218,6 +199,7 @@ export function surf(world: T.Scene) {
     }
     vertices.needsUpdate = foam.needsUpdate = true
   }
+  return { water, wave }
 }
 
 export function searchlight(world: T.Scene) {

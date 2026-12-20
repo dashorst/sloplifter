@@ -1,7 +1,6 @@
 import { blocked } from './fire'
 import { wildfireScene } from './wildfire'
-import { harbor, gulls } from './harbor'
-import { quayEdge, shoreline } from './coast'
+import { gulls } from './harbor'
 import { wreckage } from './wreck'
 import { intensity } from './quake'
 
@@ -27,34 +26,27 @@ import {
   type Standing,
   type Store,
 } from './campaign'
-import { baseHeight, quayHeight, seaLevel } from './tide'
+import { baseHeight } from './tide'
 import {
   missions,
   numberOf,
   missionIds,
   briefingTitle,
   chapterOf,
+  type Mission,
   type MissionId,
 } from './missions'
 import { banner, debrief, fleet, guide, progress, record, timer } from './hud'
-import { grotto, rockfalls, lastLight, nightGallery } from './grotto'
+import { rockfalls, lastLight, nightGallery } from './grotto'
 import { createSound } from './audio'
 import { darkness } from './nightLight'
 import { yaw } from './obstacles'
-import { battlefield, damageSmoke, surf, searchlight } from './effects'
+import { battlefield, damageSmoke, searchlight } from './effects'
 import './style.css'
 import * as T from 'three'
 import { initial, step, dt } from './game'
-import {
-  offshoreDeck,
-  helicopter,
-  island,
-  person,
-  buoy,
-  storefront,
-  lighthouseModel,
-} from './models'
-import { paint, alpine } from './sky'
+import { helicopter, person } from './models'
+import { scenery, sky } from './scenery'
 const el = (id: string) => document.getElementById(id)!
 const updateDials = instruments(el('instruments'))
 const panel = document.querySelector('main')!,
@@ -74,33 +66,15 @@ const drawFire = wildfireScene(world)
 const drawBattle = battlefield(world)
 const beam = searchlight(world)
 const smoke = damageSmoke(world)
-const drawSurf = surf(world)
 const sun = new T.DirectionalLight(0xffebc3, 2.4)
 sun.position.set(6, 10, 5)
 world.add(sun, new T.HemisphereLight(0xfffaff, 0x9397bb, 1.85))
 const civilian = helicopter(),
   transport = helicopter(true),
-  base = island(true),
-  cabin = island(false, false, false, true),
-  house = island(false)
-const rig = offshoreDeck(true),
-  ship = offshoreDeck(false)
-world.add(rig, ship, cabin)
-const city = harbor(),
-  airbase = harbor(true),
   birds = gulls()
-const shops = storefront()
-const beacon = lighthouseModel()
-base.add(airbase, city, shops, beacon)
 world.add(birds.flock)
-
-const lookout = island(true, false, true),
-  shelter = island(false, true)
-const tunnels = new Map<number[][], ReturnType<typeof grotto>>()
+const sceneries = new Map<Mission, ReturnType<typeof scenery>>()
 const drawDusk = lastLight(world)
-world.add(shelter, lookout)
-const buoys = Array.from({ length: 4 }, () => buoy())
-world.add(...buoys)
 const people = Array.from(
   { length: Math.max(...missionIds.map(id => missions[id].passengers)) },
   () => person(),
@@ -111,7 +85,7 @@ const daisy = person(true)
 world.add(daisy.body)
 const civilianWreck = wreckage(world, civilian)
 const militaryWreck = wreckage(world, transport)
-world.add(civilian.body, transport.body, base, house, ...people.map(p => p.body))
+world.add(civilian.body, transport.body, ...people.map(p => p.body))
 
 type Debrief = { kind: 'end'; run: Run; result: Settlement }
 type Over = { kind: 'over'; result: Settlement; standing: Standing }
@@ -169,8 +143,7 @@ function save(run: Run) {
 let width = 0,
   height = 0
 function backdrop() {
-  const draw = f.mission.setting === 'cave' ? alpine : paint
-  draw(el('sky') as HTMLCanvasElement, f.mission.lighting === 'night')
+  sky(f.mission)(el('sky') as HTMLCanvasElement, f.mission.lighting === 'night')
   document.querySelector('strong')!.textContent = banner(f)
 }
 function resize() {
@@ -607,43 +580,20 @@ function frame(now: number) {
   drawRocks(f)
   drawBattle(f, !intro)
   drawFire(f, spin / 23)
-  const level = seaLevel(f)
-  drawSurf(!intro && !cave && !m.military && !m.fire, level, spin / 23)
-  base.position.y = quayHeight
-  base.visible = !cave && !intro
-  city.visible = !m.military
-  airbase.visible = !!m.military
-  shops.visible = m.setting !== 'cave' && m.shops
-  beacon.visible = m.setting !== 'cave' && m.lighthouse
-  birds.flock.visible = !cave
-  lookout.visible = cave
-  house.position.x = m.pickup.x
-  cabin.visible = !!m.fire
-  cabin.position.x = m.pickup.x
-  house.visible = !intro && !cave && !m.military && !m.offshore && !m.fire
-  rig.visible = m.offshore === 'rig'
-  ship.visible = m.offshore === 'ship'
-  rig.position.set(m.pickup.x, m.pickup.y, 0)
-  rig.scale.x = m.rig?.side ?? 1
-  ship.position.x = m.pickup.x
-  if (m.setting === 'cave' && !tunnels.has(m.route)) {
-    const tunnel = grotto(m.route)
-    world.add(tunnel)
-    tunnels.set(m.route, tunnel)
+  let scene = sceneries.get(m)
+  if (!scene) {
+    scene = scenery(m)
+    sceneries.set(m, scene)
+    world.add(scene.group)
   }
-  for (const [route, tunnel] of tunnels) tunnel.visible = m.setting === 'cave' && route === m.route
-  shelter.visible = cave
-  shelter.position.set(m.pickup.x, m.pickup.y, 0)
+  for (const [mission, { group }] of sceneries) group.visible = !intro && mission === m
+  scene.update(f, spin / 23)
+  birds.flock.visible = !cave
   drawDusk(f)
   const nightBeam = drawNight(f)
   const daylight =
     m.lighting === 'dusk' ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32)) : 2.4
   sun.intensity = m.lighting === 'night' ? 0.65 : daylight + (0.65 - daylight) * darkness(m, f.x)
-  buoys.forEach((b, i) => {
-    b.visible =
-      !intro && !cave && !m.military && !m.fire && quayEdge + 11 * (i + 1) < shoreline(m.pickup.x)
-    b.position.set(quayEdge + 11 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)
-  })
   daisy.body.visible = false
   people.forEach((model, i) => {
     model.body.visible = false

@@ -3,11 +3,11 @@ import { timeLeft } from './missions'
 import type { Flight } from './game'
 import { entrance, hazards } from './quake'
 import * as T from 'three'
-import { gallery, passage, ridge, shaft } from './cave'
+import { gallery, ridge } from './cave'
 
-export function grotto(route = passage) {
+// The limestone gallery is split by a chasm. A tunnel without one is a crystal passage.
+export function grotto(route: number[][], chasm?: { left: number; right: number }) {
   const end = route[route.length - 1][0]
-  const dusk = route === gallery
   const group = new T.Group()
   function slab(points: number[][], color: number, z: number) {
     const shape = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)))
@@ -15,7 +15,7 @@ export function grotto(route = passage) {
     mesh.position.z = z
     group.add(mesh)
   }
-  if (dusk) {
+  if (chasm) {
     // Make the near wall of the lower gallery legible in the landing light.
     for (let i = 0; i < 8; i++) {
       const x = 29 + i * 3
@@ -82,11 +82,11 @@ export function grotto(route = passage) {
     0x172b3d,
     -3,
   )
-  if (dusk) {
+  if (chasm) {
     // Splintered planks hang from the two severed ends of the footbridge.
     for (const [lip, y, side] of [
-      [shaft.left, 1.3, 1],
-      [shaft.right, 1.4, -1],
+      [chasm.left, 1.3, 1],
+      [chasm.right, 1.4, -1],
     ]) {
       const deck = new T.Group()
       deck.position.set(lip, y, -1.1)
@@ -123,7 +123,7 @@ export function grotto(route = passage) {
         [u, v] = line[i]
       const tip = [(x + u) / 2, (y + v) / 2 + sign * (3 + (i % 3))]
       if (edge === 2 && x < 22) continue
-      if (dusk && edge === 1 && x >= shaft.left && x < shaft.right) {
+      if (chasm && edge === 1 && x >= chasm.left && x < chasm.right) {
         // Keep the broken edges vertical so facets cannot bridge the chasm.
         slab(
           [
@@ -156,10 +156,10 @@ export function grotto(route = passage) {
           [u, v + sign * 0.1],
           [x, y + sign * 0.1],
         ],
-        dusk ? 0xe5b78d : 0x74e2db,
+        chasm ? 0xe5b78d : 0x74e2db,
         -1.4,
       )
-      if (!dusk && i % 2 === 0) {
+      if (!chasm && i % 2 === 0) {
         const glow = new T.Mesh(
           new T.OctahedronGeometry(0.21),
           new T.MeshBasicMaterial({ color: 0xffcd52 }),

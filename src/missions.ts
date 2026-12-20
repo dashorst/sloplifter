@@ -120,13 +120,19 @@ function layout(m: Plan): Section[] {
     through: quayEdge,
     wall: m.military ? 'Embankment' : 'Seawall',
     lighthouse: m.lighthouse,
+    shops: m.shops,
   } as const
   const shore = shoreline(pickup.x)
-  const beach = { kind: 'beach', through: Infinity, pickup: pickup.x } as const
+  const beach = (shore: boolean) =>
+    ({ kind: 'beach', through: Infinity, pickup: pickup.x, shore }) as const
   if (m.military)
     return [quay, { kind: 'woods', until: Infinity, trees: m.military.trees, landingZone: true }]
   if (m.fire)
-    return [quay, { kind: 'woods', until: shore, trees: m.fire.trees, landingZone: false }, beach]
+    return [
+      quay,
+      { kind: 'woods', until: shore, trees: m.fire.trees, landingZone: false },
+      beach(false),
+    ]
   if (m.rig)
     return [
       quay,
@@ -135,12 +141,8 @@ function layout(m: Plan): Section[] {
       { kind: 'sea', until: Infinity },
     ]
   if (m.offshore === 'ship')
-    return [
-      quay,
-      { kind: 'sea', until: shore },
-      { kind: 'ship', through: Infinity, wheelhouse: pickup.x + 9 },
-    ]
-  return [quay, { kind: 'sea', until: shore }, beach]
+    return [quay, { kind: 'sea', until: shore }, { kind: 'ship', through: Infinity, pad: pickup.x }]
+  return [quay, { kind: 'sea', until: shore }, beach(true)]
 }
 
 export function shoppingClock(ticksLeft: number) {

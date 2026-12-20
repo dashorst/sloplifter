@@ -10,6 +10,7 @@ export const trees = Array.from({ length: 6 }, (_, i) => ({
 
 export const rigHeight = 5.5
 export const derrickOffset = 11
+export const wheelhouse = 9
 export function rigLayout(pad: number, side: 1 | -1) {
   const center = pad + 4 * side
   return { side, left: center - 10, right: center + 10, derrick: pad + side * derrickOffset }

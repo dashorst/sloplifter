@@ -1,4 +1,4 @@
-import { cottage, lighthouse, quayEdge, trees } from './coast'
+import { cottage, lighthouse, quayEdge, trees, wheelhouse } from './coast'
 import { floorAt, lookoutX, rock } from './cave'
 import { quayHeight, seaLevel } from './tide'
 import type { Flight } from './game'
@@ -9,11 +9,12 @@ import type { Mission } from './missions'
 type Edge = { through: number } | { until: number }
 export type Section = Edge &
   (
-    | { kind: 'quay'; wall: 'Seawall' | 'Embankment'; lighthouse: boolean }
+    | { kind: 'quay'; wall: 'Seawall' | 'Embankment'; lighthouse: boolean; shops: boolean }
     | { kind: 'sea' }
-    | { kind: 'beach'; pickup: number }
+    // A beach without a shore is a clearing in the woods.
+    | { kind: 'beach'; pickup: number; shore: boolean }
     | { kind: 'rig'; pad: number; deck: number; derrick: number }
-    | { kind: 'ship'; wheelhouse: number }
+    | { kind: 'ship'; pad: number }
     // In a landing zone the troops come to wherever the helicopter sets down.
     | { kind: 'woods'; trees: { x: number; height: number }[]; landingZone: boolean }
     | { kind: 'lookout' }
@@ -89,7 +90,7 @@ export function obstacle(f: Flight, x: number, y: number) {
       if (Math.abs(x - s.derrick) < 1.9 && y < s.deck + 4.15) return 'Derrick'
       return
     case 'ship':
-      if (Math.abs(x - s.wheelhouse) < 1.9 && y < 4) return 'Wheelhouse'
+      if (Math.abs(x - (s.pad + wheelhouse)) < 1.9 && y < 4) return 'Wheelhouse'
       return
     case 'woods':
       for (const tree of s.trees) {

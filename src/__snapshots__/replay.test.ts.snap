@@ -467,7 +467,7 @@ exports[`breakwater replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "Mission complete",
-    "hash": "483bd317f59216d9",
+    "hash": "19a6b72eda9dd438",
     "name": "stock",
     "pilot": "ferry",
     "saved": 2,
@@ -485,7 +485,7 @@ exports[`breakwater replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "No survivors",
-    "hash": "93a297a889f10afc",
+    "hash": "73937097f3ee57b1",
     "name": "stock",
     "pilot": "wander 59",
     "saved": 0,
@@ -494,7 +494,7 @@ exports[`breakwater replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "Mission complete",
-    "hash": "483bd317f59216d9",
+    "hash": "19a6b72eda9dd438",
     "name": "rescue",
     "pilot": "ferry",
     "saved": 2,
@@ -512,7 +512,7 @@ exports[`breakwater replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "No survivors",
-    "hash": "93a297a889f10afc",
+    "hash": "73937097f3ee57b1",
     "name": "rescue",
     "pilot": "wander 59",
     "saved": 0,
@@ -521,7 +521,7 @@ exports[`breakwater replays the recorded flights 1`] = `
   {
     "armor": 4,
     "end": "Mission complete",
-    "hash": "9f46d74fa406b9e7",
+    "hash": "15b0e314b560b472",
     "name": "combat",
     "pilot": "ferry",
     "saved": 2,
@@ -530,7 +530,7 @@ exports[`breakwater replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "No survivors",
-    "hash": "fb3ca2e8a5d8f858",
+    "hash": "a2d6eab5b8b0f9b1",
     "name": "combat",
     "pilot": "wander 23",
     "saved": 0,
@@ -539,7 +539,7 @@ exports[`breakwater replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Hard landing",
-    "hash": "e7b0ca419eecdfa3",
+    "hash": "f87daa1ccf133f42",
     "name": "combat",
     "pilot": "wander 59",
     "saved": 0,
@@ -929,7 +929,7 @@ exports[`crossfire replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Midair collision",
-    "hash": "57ae94b53fad268f",
+    "hash": "94ba030ea5a34694",
     "name": "stock",
     "pilot": "ferry",
     "saved": 0,
@@ -938,7 +938,7 @@ exports[`crossfire replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "No survivors",
-    "hash": "0d13ee4f901c4cf3",
+    "hash": "4e9fcd22ceaf189c",
     "name": "stock",
     "pilot": "wander 23",
     "saved": 0,
@@ -947,7 +947,7 @@ exports[`crossfire replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "",
-    "hash": "ca2ecd0fb0ec9ab7",
+    "hash": "5e07eec6b0f02396",
     "name": "stock",
     "pilot": "wander 59",
     "saved": 0,
@@ -956,7 +956,7 @@ exports[`crossfire replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Midair collision",
-    "hash": "57ae94b53fad268f",
+    "hash": "94ba030ea5a34694",
     "name": "rescue",
     "pilot": "ferry",
     "saved": 0,
@@ -965,7 +965,7 @@ exports[`crossfire replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "No survivors",
-    "hash": "0d13ee4f901c4cf3",
+    "hash": "4e9fcd22ceaf189c",
     "name": "rescue",
     "pilot": "wander 23",
     "saved": 0,
@@ -974,7 +974,7 @@ exports[`crossfire replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "",
-    "hash": "ca2ecd0fb0ec9ab7",
+    "hash": "5e07eec6b0f02396",
     "name": "rescue",
     "pilot": "wander 59",
     "saved": 0,
@@ -983,7 +983,7 @@ exports[`crossfire replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Midair collision",
-    "hash": "105288b3e626663d",
+    "hash": "a56c76729465e9b2",
     "name": "combat",
     "pilot": "ferry",
     "saved": 0,
@@ -992,7 +992,7 @@ exports[`crossfire replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "No survivors",
-    "hash": "47d94ff031417330",
+    "hash": "93e28469e36c71b7",
     "name": "combat",
     "pilot": "wander 23",
     "saved": 0,
@@ -1001,7 +1001,7 @@ exports[`crossfire replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Bomb blast",
-    "hash": "4343c75fa93c6d8d",
+    "hash": "ebe4ab0c8f8b6716",
     "name": "combat",
     "pilot": "wander 59",
     "saved": 0,
@@ -1237,7 +1237,7 @@ exports[`double-pass replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Midair collision",
-    "hash": "e6ab0ed7973a7333",
+    "hash": "cc439db0e412a6f0",
     "name": "stock",
     "pilot": "ferry",
     "saved": 0,
@@ -1246,7 +1246,7 @@ exports[`double-pass replays the recorded flights 1`] = `
   {
     "armor": 1,
     "end": "",
-    "hash": "7a44fa8b2e1184df",
+    "hash": "bedead88efd2084c",
     "name": "stock",
     "pilot": "wander 23",
     "saved": 0,
@@ -1255,7 +1255,7 @@ exports[`double-pass replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "No survivors",
-    "hash": "733af2c2a8c45acc",
+    "hash": "4c29f1ec7894ead6",
     "name": "stock",
     "pilot": "wander 59",
     "saved": 0,
@@ -1264,7 +1264,7 @@ exports[`double-pass replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Midair collision",
-    "hash": "e6ab0ed7973a7333",
+    "hash": "cc439db0e412a6f0",
     "name": "rescue",
     "pilot": "ferry",
     "saved": 0,
@@ -1273,7 +1273,7 @@ exports[`double-pass replays the recorded flights 1`] = `
   {
     "armor": 1,
     "end": "",
-    "hash": "7a44fa8b2e1184df",
+    "hash": "bedead88efd2084c",
     "name": "rescue",
     "pilot": "wander 23",
     "saved": 0,
@@ -1282,7 +1282,7 @@ exports[`double-pass replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "No survivors",
-    "hash": "733af2c2a8c45acc",
+    "hash": "4c29f1ec7894ead6",
     "name": "rescue",
     "pilot": "wander 59",
     "saved": 0,
@@ -1291,7 +1291,7 @@ exports[`double-pass replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Midair collision",
-    "hash": "9104711382fd836f",
+    "hash": "f8a8bdd243e04190",
     "name": "combat",
     "pilot": "ferry",
     "saved": 0,
@@ -1309,7 +1309,7 @@ exports[`double-pass replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Tree · tail rotor",
-    "hash": "17598207f513fb41",
+    "hash": "07743ebc11d27e6a",
     "name": "combat",
     "pilot": "wander 59",
     "saved": 0,
@@ -1699,7 +1699,7 @@ exports[`ferry-road replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "Mission complete",
-    "hash": "00fd7ff7a8479daf",
+    "hash": "1246bc1019f72b54",
     "name": "stock",
     "pilot": "ferry",
     "saved": 4,
@@ -1708,7 +1708,7 @@ exports[`ferry-road replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "4f0a1533f2ea105f",
+    "hash": "d8bca6a01e3f930c",
     "name": "stock",
     "pilot": "wander 23",
     "saved": 0,
@@ -1717,7 +1717,7 @@ exports[`ferry-road replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Hard landing",
-    "hash": "42bf2dd94f187fdb",
+    "hash": "e0753fdd3fdbe38d",
     "name": "stock",
     "pilot": "wander 59",
     "saved": 0,
@@ -1726,7 +1726,7 @@ exports[`ferry-road replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "Mission complete",
-    "hash": "00fd7ff7a8479daf",
+    "hash": "1246bc1019f72b54",
     "name": "rescue",
     "pilot": "ferry",
     "saved": 4,
@@ -1735,7 +1735,7 @@ exports[`ferry-road replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "4f0a1533f2ea105f",
+    "hash": "d8bca6a01e3f930c",
     "name": "rescue",
     "pilot": "wander 23",
     "saved": 0,
@@ -1744,7 +1744,7 @@ exports[`ferry-road replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Hard landing",
-    "hash": "42bf2dd94f187fdb",
+    "hash": "e0753fdd3fdbe38d",
     "name": "rescue",
     "pilot": "wander 59",
     "saved": 0,
@@ -1753,7 +1753,7 @@ exports[`ferry-road replays the recorded flights 1`] = `
   {
     "armor": 4,
     "end": "Mission complete",
-    "hash": "c98376b667d6f2ec",
+    "hash": "45a96d9730289233",
     "name": "combat",
     "pilot": "ferry",
     "saved": 4,
@@ -1762,7 +1762,7 @@ exports[`ferry-road replays the recorded flights 1`] = `
   {
     "armor": 1,
     "end": "",
-    "hash": "cf1947a752d8523b",
+    "hash": "f9da6e0a881d6e3c",
     "name": "combat",
     "pilot": "wander 23",
     "saved": 0,
@@ -1771,7 +1771,7 @@ exports[`ferry-road replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Hard landing",
-    "hash": "077476d800f4cf0e",
+    "hash": "8d008ffd864eda79",
     "name": "combat",
     "pilot": "wander 59",
     "saved": 0,
@@ -2007,7 +2007,7 @@ exports[`first-contact replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "b28c0a1c35640dd6",
+    "hash": "dec60f47560d78f5",
     "name": "stock",
     "pilot": "ferry",
     "saved": 0,
@@ -2016,7 +2016,7 @@ exports[`first-contact replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "2b00cebe4fb92498",
+    "hash": "9faf6d0be94b6747",
     "name": "stock",
     "pilot": "wander 23",
     "saved": 0,
@@ -2025,7 +2025,7 @@ exports[`first-contact replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "28468aaa3cbe1db6",
+    "hash": "03f07f274eed0eb7",
     "name": "stock",
     "pilot": "wander 59",
     "saved": 0,
@@ -2034,7 +2034,7 @@ exports[`first-contact replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "b28c0a1c35640dd6",
+    "hash": "dec60f47560d78f5",
     "name": "rescue",
     "pilot": "ferry",
     "saved": 0,
@@ -2043,7 +2043,7 @@ exports[`first-contact replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "2b00cebe4fb92498",
+    "hash": "9faf6d0be94b6747",
     "name": "rescue",
     "pilot": "wander 23",
     "saved": 0,
@@ -2052,7 +2052,7 @@ exports[`first-contact replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "28468aaa3cbe1db6",
+    "hash": "03f07f274eed0eb7",
     "name": "rescue",
     "pilot": "wander 59",
     "saved": 0,
@@ -2061,7 +2061,7 @@ exports[`first-contact replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "ad4c848164c3f715",
+    "hash": "71c68a760a66402e",
     "name": "combat",
     "pilot": "ferry",
     "saved": 0,
@@ -2079,7 +2079,7 @@ exports[`first-contact replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "",
-    "hash": "4ccebdfe372c392a",
+    "hash": "8788455ac3d08ce2",
     "name": "combat",
     "pilot": "wander 59",
     "saved": 0,
@@ -2469,7 +2469,7 @@ exports[`last-convoy replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "23ea40e678acf14a",
+    "hash": "e5a269641da5ef36",
     "name": "stock",
     "pilot": "ferry",
     "saved": 0,
@@ -2478,7 +2478,7 @@ exports[`last-convoy replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "94d0ac529555c172",
+    "hash": "af42d753af246309",
     "name": "stock",
     "pilot": "wander 23",
     "saved": 0,
@@ -2487,7 +2487,7 @@ exports[`last-convoy replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "7db93db83865d406",
+    "hash": "69acf8966978b8ea",
     "name": "stock",
     "pilot": "wander 59",
     "saved": 0,
@@ -2496,7 +2496,7 @@ exports[`last-convoy replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "23ea40e678acf14a",
+    "hash": "e5a269641da5ef36",
     "name": "rescue",
     "pilot": "ferry",
     "saved": 0,
@@ -2505,7 +2505,7 @@ exports[`last-convoy replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "94d0ac529555c172",
+    "hash": "af42d753af246309",
     "name": "rescue",
     "pilot": "wander 23",
     "saved": 0,
@@ -2514,7 +2514,7 @@ exports[`last-convoy replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "7db93db83865d406",
+    "hash": "69acf8966978b8ea",
     "name": "rescue",
     "pilot": "wander 59",
     "saved": 0,
@@ -2523,7 +2523,7 @@ exports[`last-convoy replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "50c9c95c2f7df474",
+    "hash": "27ccdabe89d3d6c0",
     "name": "combat",
     "pilot": "ferry",
     "saved": 0,
@@ -2532,7 +2532,7 @@ exports[`last-convoy replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "6e4134c19c4a1bef",
+    "hash": "7cc03e7f681f3891",
     "name": "combat",
     "pilot": "wander 23",
     "saved": 0,
@@ -2541,7 +2541,7 @@ exports[`last-convoy replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Bomb blast",
-    "hash": "864ba7e4a298034c",
+    "hash": "62ef2919cfeef61f",
     "name": "combat",
     "pilot": "wander 59",
     "saved": 0,
@@ -2931,7 +2931,7 @@ exports[`long-column replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "Mission complete",
-    "hash": "1d05ac065d1f8fb2",
+    "hash": "b0291bc3c77e3aef",
     "name": "stock",
     "pilot": "ferry",
     "saved": 6,
@@ -2940,7 +2940,7 @@ exports[`long-column replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "No survivors",
-    "hash": "8204a356f31635e8",
+    "hash": "cfe716ca5ef6a418",
     "name": "stock",
     "pilot": "wander 23",
     "saved": 0,
@@ -2949,7 +2949,7 @@ exports[`long-column replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "",
-    "hash": "fdc209a332b6ecdb",
+    "hash": "3fc311c224f52f7a",
     "name": "stock",
     "pilot": "wander 59",
     "saved": 0,
@@ -2958,7 +2958,7 @@ exports[`long-column replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "Mission complete",
-    "hash": "1d05ac065d1f8fb2",
+    "hash": "b0291bc3c77e3aef",
     "name": "rescue",
     "pilot": "ferry",
     "saved": 6,
@@ -2967,7 +2967,7 @@ exports[`long-column replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "No survivors",
-    "hash": "8204a356f31635e8",
+    "hash": "cfe716ca5ef6a418",
     "name": "rescue",
     "pilot": "wander 23",
     "saved": 0,
@@ -2976,7 +2976,7 @@ exports[`long-column replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "",
-    "hash": "fdc209a332b6ecdb",
+    "hash": "3fc311c224f52f7a",
     "name": "rescue",
     "pilot": "wander 59",
     "saved": 0,
@@ -2985,7 +2985,7 @@ exports[`long-column replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "Mission complete",
-    "hash": "405eab0ba8ad8587",
+    "hash": "b0b3b45a15b85dca",
     "name": "combat",
     "pilot": "ferry",
     "saved": 6,
@@ -3003,7 +3003,7 @@ exports[`long-column replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Bomb blast",
-    "hash": "835b0ccb0e00f099",
+    "hash": "0b5bf454247a3224",
     "name": "combat",
     "pilot": "wander 59",
     "saved": 0,
@@ -4326,7 +4326,7 @@ exports[`squall replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "",
-    "hash": "6adb616b933a4bf3",
+    "hash": "946ecce79bcc69b1",
     "name": "stock",
     "pilot": "wander 23",
     "saved": 0,
@@ -4353,7 +4353,7 @@ exports[`squall replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "",
-    "hash": "c015050d237cb795",
+    "hash": "a94386a1e0d882a7",
     "name": "rescue",
     "pilot": "wander 23",
     "saved": 0,
@@ -4625,7 +4625,7 @@ exports[`steel-sky replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Midair collision",
-    "hash": "0cbd8bf1a19f79d1",
+    "hash": "723c8b8e0a18a6a2",
     "name": "stock",
     "pilot": "ferry",
     "saved": 0,
@@ -4634,7 +4634,7 @@ exports[`steel-sky replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "e86dda96e8414f50",
+    "hash": "dc1c391f9ad3b40f",
     "name": "stock",
     "pilot": "wander 23",
     "saved": 0,
@@ -4643,7 +4643,7 @@ exports[`steel-sky replays the recorded flights 1`] = `
   {
     "armor": 1,
     "end": "",
-    "hash": "8e431a3440e0b0a8",
+    "hash": "08d08fb71dd489b5",
     "name": "stock",
     "pilot": "wander 59",
     "saved": 0,
@@ -4652,7 +4652,7 @@ exports[`steel-sky replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Midair collision",
-    "hash": "0cbd8bf1a19f79d1",
+    "hash": "723c8b8e0a18a6a2",
     "name": "rescue",
     "pilot": "ferry",
     "saved": 0,
@@ -4661,7 +4661,7 @@ exports[`steel-sky replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Shot down",
-    "hash": "e86dda96e8414f50",
+    "hash": "dc1c391f9ad3b40f",
     "name": "rescue",
     "pilot": "wander 23",
     "saved": 0,
@@ -4670,7 +4670,7 @@ exports[`steel-sky replays the recorded flights 1`] = `
   {
     "armor": 1,
     "end": "",
-    "hash": "8e431a3440e0b0a8",
+    "hash": "08d08fb71dd489b5",
     "name": "rescue",
     "pilot": "wander 59",
     "saved": 0,
@@ -4679,7 +4679,7 @@ exports[`steel-sky replays the recorded flights 1`] = `
   {
     "armor": 0,
     "end": "Midair collision",
-    "hash": "e8c29b882042de24",
+    "hash": "096a3ef576fcb96b",
     "name": "combat",
     "pilot": "ferry",
     "saved": 0,
@@ -4697,7 +4697,7 @@ exports[`steel-sky replays the recorded flights 1`] = `
   {
     "armor": 3,
     "end": "",
-    "hash": "50bb38dfa06a5a7f",
+    "hash": "30ed131939cd2b3b",
     "name": "combat",
     "pilot": "wander 59",
     "saved": 0,

@@ -209,6 +209,12 @@ el('sound').onclick = () => {
   volume()
 }
 const keys = new Set<string>()
+// Short taps can start and end between two simulation ticks.
+const taps = new Set<string>()
+function press(k: string) {
+  keys.add(k)
+  if (k === 'b' || k === 'f') taps.add(k)
+}
 const fps = el('fps')
 let sampleStart: number | undefined,
   frames = 0
@@ -227,6 +233,7 @@ function updateFps(now: number) {
 function change(next: Mode) {
   mode = next
   keys.clear()
+  taps.clear()
   volume()
   const { kind } = next
   const flying = kind === 'fly',
@@ -257,6 +264,7 @@ function change(next: Mode) {
     control.hidden = !f.specs.armed
   })
   el('water').hidden = !f.mission.fire?.required
+  el('boost').hidden = !flying || !f.specs.boost
   el('front').hidden = f.mission.setting !== 'cave'
   el('pause').hidden = document.querySelector('section')!.hidden = !flying
   if (cockpit || kind === 'crash') return
@@ -479,7 +487,7 @@ window.onkeydown = e => {
   else if (shortcut && k === 'p' && mode.kind === 'pause') change({ kind: 'fly', run })
   else if (shortcut && k === 'r') retry(run)
   else if (shortcut && k === 'h' && mode.kind === 'fly') openHangar()
-  else if (mode.kind === 'fly') keys.add(k)
+  else if (mode.kind === 'fly') press(k)
 }
 window.onkeyup = e => {
   keys.delete(key(e))
@@ -487,7 +495,7 @@ window.onkeyup = e => {
 document.querySelectorAll<HTMLButtonElement>('[data-key]').forEach(b => {
   b.onpointerdown = e => {
     b.setPointerCapture(e.pointerId)
-    keys.add(b.dataset.key!)
+    press(b.dataset.key!)
   }
   b.onlostpointercapture = () => keys.delete(b.dataset.key!)
 })
@@ -504,9 +512,11 @@ function simulate(run: Run) {
       pressed('d') - pressed('a'),
       pressed('w') - pressed('s'),
       keys.has(' '),
-      keys.has('f'),
+      taps.has('f') || keys.has('f'),
       f.mission.setting === 'cave' && keys.has('v'),
+      taps.has('b') || keys.has('b'),
     )
+    taps.clear()
     if (f.armor < healthBefore) {
       recordDamage(run, f)
       save(run)
@@ -527,6 +537,13 @@ function updateInstruments() {
   el('tide').hidden = clock.hidden
   el('tide').textContent = clock.text
   el('tide').classList.toggle('urgent', clock.urgent)
+  const boost = el('boost')
+  boost.textContent = f.boost.ticks
+    ? 'BOOSTING'
+    : f.boost.cooldown
+      ? 'Boost · ' + Math.ceil(f.boost.cooldown / 60) + 's'
+      : 'Boost (B)'
+  boost.classList.toggle('recharging', !!f.boost.cooldown)
   el('guide').textContent = guide(f)
   if (f.mission.fire?.required) el('water').textContent = f.fire.fill === 60 ? 'Drop' : 'Water'
   const health = f.armor

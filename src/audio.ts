@@ -38,6 +38,7 @@ export function createSound(ctx: AudioContext) {
 
   // Pitch drop, noise cutoff, decay time and peak gain.
   const voices = {
+    boost: [120, 760, 1400, 0.94, 0.17],
     filled: [420, 940, 500, 0.42, 0.12],
     quenched: [960, 1250, 2200, 0.52, 0.13],
     splash: [180, 90, 1700, 0.5, 0.13],

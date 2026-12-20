@@ -127,6 +127,14 @@ export const equipment = [
     detail: 'Lights the cave ceiling and marks it on the chart',
     effects: {},
   },
+  {
+    id: 'boost',
+    category: 'Flight',
+    name: 'Emergency booster',
+    price: 350,
+    detail: 'B or Boost for a one-second burst in flight. Recharges in ten seconds.',
+    effects: {},
+  },
 ] as const satisfies readonly Part[]
 export type Upgrade = (typeof equipment)[number]['id']
 const byId = new Map<Upgrade, Part>(equipment.map(item => [item.id, item]))
@@ -158,6 +166,7 @@ export function loadout(active: Upgrade[] = []) {
     descent += e.descent ?? 0
   }
   return {
+    boost: active.includes('boost'),
     roof: active.includes('roof'),
     armed: false,
     capacity: Math.max(1, capacity),

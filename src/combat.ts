@@ -7,6 +7,7 @@ import type { Flight } from './game'
 export type RescueCue = 'board' | 'exit' | 'safe'
 export type Cue =
   | RescueCue
+  | 'boost'
   | 'filled'
   | 'quenched'
   | 'splash'

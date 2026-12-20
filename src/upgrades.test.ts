@@ -176,3 +176,30 @@ test('the standard cabin light upgrades to a floodlight and can be restored', ()
   equip(p, 'light')
   expect(loadout(p.active).lightRange).toBe(10)
 })
+
+test('boost adds one second of speed, then needs ten seconds and a fresh press', () => {
+  const f = initial('rising-tide', loadout(['boost']))
+  const press = (down = true) => step(f, 0, 0, false, false, false, down)
+  press()
+  expect(f.boost.ticks).toBe(0)
+  press(false)
+  f.y = 12
+  for (let i = 0; i < 60; i++) press()
+  expect(f.x).toBeCloseTo(7)
+  expect(f.boost.cooldown).toBe(600)
+  for (let i = 0; i < 601; i++) press()
+  expect(f.x).toBeCloseTo(7)
+  expect(f.boost.cooldown).toBe(0)
+  press(false)
+  press()
+  expect(f.cues).toContain('boost')
+  expect(f.vx).toBe(7)
+})
+test('boost is optional and follows left input', () => {
+  for (const fitted of [false, true]) {
+    const f = initial('high-pass', loadout(fitted ? ['boost'] : []))
+    f.y = 5
+    step(f, -1, 0, false, false, false, true)
+    expect(f.vx < -6).toBe(fitted)
+  }
+})

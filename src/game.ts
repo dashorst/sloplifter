@@ -34,6 +34,7 @@ export function initial(
     }
   })
   return {
+    boost: { ticks: 0, cooldown: 0, speed: 0, direction: 1, held: false },
     fire: fireState(mission),
     random,
     nextShake: quakes ? Math.round(300 + random() * 240) : 0,
@@ -75,6 +76,7 @@ export function step(
   forward = false,
   down = false,
   front = false,
+  boost = false,
 ) {
   f.cues.length = 0
   if (f.end) return
@@ -89,7 +91,7 @@ export function step(
     }
     if (f.ticksLeft === 600) f.cues.push('alert')
   }
-  advance(f, x, y, forward, down, front)
+  advance(f, x, y, forward, down, front, boost)
   quake(f, dt)
   if (f.end && f.end !== clock?.failure && f.end !== 'No survivors') {
     f.armor = 0
@@ -98,7 +100,15 @@ export function step(
   advanceTide(f)
   if (!f.end && f.saved === f.people.length) f.end = 'Mission complete'
 }
-function advance(f: Flight, x: number, y: number, forward: boolean, down: boolean, front: boolean) {
+function advance(
+  f: Flight,
+  x: number,
+  y: number,
+  forward: boolean,
+  down: boolean,
+  front: boolean,
+  pressed: boolean,
+) {
   const { response, speed } = f.specs
   if (x) f.heading = x
   const aim = front ? 0 : f.heading
@@ -106,6 +116,17 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   f.facing += Math.max(-turn, Math.min(turn, aim - f.facing))
   // The rotor disc takes time to tilt and unload, even after key release.
   const grounded = f.y === surface(f, f.x) && f.vy === 0
+  const motor = f.boost
+  // Remove last tick's temporary thrust before integrating normal drag.
+  f.vx -= motor.speed
+  motor.speed = 0
+  if (pressed && !motor.held && f.specs.boost && !grounded && !motor.cooldown && !motor.ticks) {
+    motor.ticks = 60
+    motor.direction = f.heading
+    f.cues.push('boost')
+  }
+  motor.held = pressed
+  if (motor.cooldown) motor.cooldown--
   f.cyclic += (x - f.cyclic) * 0.075 * response
   f.collective += (y - f.collective) * 0.09 * response
   const drag = 0.004 + 0.013 * Math.abs(f.cyclic)
@@ -117,6 +138,11 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   }
   if (f.mission.wind && f.x > quayEdge + 5 && f.x < f.mission.pickup.x - 10) {
     f.vx += f.mission.wind * Math.sin(f.ticksLeft / 90) * dt
+  }
+  if (motor.ticks) {
+    motor.speed = 7 * motor.direction
+    f.vx += motor.speed
+    if (!--motor.ticks) motor.cooldown = 600
   }
   const pitch = grounded ? 0 : (-0.04 * f.vx) / speed - 0.15 * f.cyclic
   f.bank += (pitch - f.bank) * 0.05 * response
@@ -170,6 +196,8 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
         }
       }
     }
+    if (motor.ticks) motor.cooldown = 600
+    motor.ticks = motor.speed = 0
     f.y = ground
     f.vy = 0
     f.collective = 0

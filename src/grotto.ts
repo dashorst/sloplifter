@@ -8,6 +8,9 @@ import { gallery, ridge } from './cave'
 // The limestone gallery is split by a chasm. A tunnel without one is a crystal passage.
 export function grotto(route: number[][], chasm?: { left: number; right: number }) {
   const end = route[route.length - 1][0]
+  // The camera looks down to about y -43 over the shaft's ledge. The rock reaches past that,
+  // so the alpine backdrop never shows inside the mountain.
+  const bedrock = -60
   const group = new T.Group()
   function slab(points: number[][], color: number, z: number) {
     const shape = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)))
@@ -41,8 +44,8 @@ export function grotto(route: number[][], chasm?: { left: number; right: number 
       [26, 14],
       [30, 24],
       [110, 24],
-      [110, -38],
-      [14, -38],
+      [110, bedrock],
+      [14, bedrock],
     ],
     0x183e53,
     -8,
@@ -116,7 +119,7 @@ export function grotto(route: number[][], chasm?: { left: number; right: number 
   for (const edge of [1, 2]) {
     const sign = edge === 1 ? -1 : 1
     const line = route.filter(p => edge === 1 || p[0] >= 15).map(p => [p[0], p[edge]])
-    if (edge === 1) slab([...line, [end, -38], [5, -38]], 0x0b1a2e, -2)
+    if (edge === 1) slab([...line, [end, bedrock], [5, bedrock]], 0x0b1a2e, -2)
     else slab([...line, [end, 26], ...ridge.slice(1).reverse()], 0x14283c, -2)
     for (let i = 1; i < line.length; i++) {
       const [x, y] = line[i - 1],
@@ -129,8 +132,8 @@ export function grotto(route: number[][], chasm?: { left: number; right: number 
           [
             [x, y],
             [u, v],
-            [u, -38],
-            [x, -38],
+            [u, bedrock],
+            [x, bedrock],
           ],
           0x241d35,
           -1.6,
@@ -223,10 +226,10 @@ export function grotto(route: number[][], chasm?: { left: number; right: number 
   )
   slab(
     [
-      [end, -9],
-      [end, 25],
-      [160, 25],
-      [160, -9],
+      [end, bedrock],
+      [end, 26],
+      [end + 100, 26],
+      [end + 100, bedrock],
     ],
     0x0b1a2e,
     -1,

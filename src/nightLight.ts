@@ -1,4 +1,3 @@
-import { gallery, shaft } from './cave'
 import type { Flight } from './game'
 import type { Mission } from './missions'
 
@@ -18,23 +17,32 @@ export function darkness(m: Mission, x: number) {
 
 // Trace a fan against the same cross-section used by the flight simulation.
 export const rayCount = 49
-const edges: number[][] = [
-  [-100, 0, 5, 0],
-  [shaft.pad - 3.6, shaft.level, shaft.pad + 3.6, shaft.level],
-]
-for (let i = 1; i < gallery.length; i++) {
-  const [x, y, roof] = gallery[i - 1],
-    [u, v, top] = gallery[i]
-  edges.push([x, y, u, v])
-  if (x >= 15) edges.push([u, top, x, roof])
+function surfaces(m: Mission) {
+  const edges: number[][] = [
+    [-100, 0, 5, 0],
+    [m.pickup.x - 3.6, m.pickup.y, m.pickup.x + 3.6, m.pickup.y],
+  ]
+  if (m.setting !== 'cave') return edges
+  for (let i = 1; i < m.route.length; i++) {
+    const [x, y, roof] = m.route[i - 1],
+      [u, v, top] = m.route[i]
+    edges.push([x, y, u, v])
+    if (x >= 15) edges.push([u, top, x, roof])
+  }
+  return edges
 }
-
 export function nightLight() {
+  let previous: Mission | undefined,
+    edges: number[][] = []
   const distances = new Float32Array(rayCount)
   // A few samples across the illuminated patch approximate diffuse reflection.
   const bounce = new Float32Array(6 * 4)
   const source = { x: 0, y: 0, angle: 0, spread: 0, range: 0, distances, bounce }
   return (f: Flight) => {
+    if (previous !== f.mission) {
+      previous = f.mission
+      edges = surfaces(previous)
+    }
     const { facing, bank } = f
     const x = f.x + 1.5 * facing,
       y = f.y + 0.7

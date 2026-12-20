@@ -22,7 +22,16 @@ export const waterLevels = [
   'squall',
   'mayday',
 ] as const
-export const caveLevels = ['last-light', 'below-the-rim', 'high-pass'] as const
+export const caveLevels = [
+  'last-light',
+  'below-the-rim',
+  'organ-pipes',
+  'low-vault',
+  'staircase',
+  'echo-bend',
+  'black-vein',
+  'high-pass',
+] as const
 export const chapters = [
   { name: 'Water Rescue', levels: waterLevels },
   { name: 'Cave Rescue', levels: caveLevels },
@@ -143,6 +152,40 @@ function crossing(
       home: 'BASE',
       timer: countdown(offshore ? 'STORM' : 'TIDE'),
     },
+  }
+}
+
+function cavern(
+  id: (typeof caveLevels)[number],
+  name: string,
+  story: string,
+  passengers: number,
+  dark: number,
+  stations: number[][],
+): Mission {
+  const x = stations[stations.length - 1][0] + 14
+  const route = [
+    ...passage.slice(0, 6),
+    ...stations,
+    [x - 7, -0.8, 13],
+    [x, -1, 13],
+    [x + 5, -1, 13],
+    [x + 9, 1, 8],
+    [x + 12, 4, 4],
+  ]
+  return {
+    id,
+    name,
+    story,
+    objective: 'Return all ' + passengers + ' to the lookout.',
+    passengers,
+    setting: 'cave',
+    route,
+    dark,
+    pickup: { x, y: 0 },
+    reach: x,
+    lighting: 'day',
+    hud: { ...alpine, timer: () => '' },
   }
 }
 
@@ -292,6 +335,80 @@ export const missions: Record<MissionId, Mission> = {
     dark: ridge[0][0],
     hud: { ...alpine, destination: 'SHAFT', timer: () => '', shaft: true },
   },
+  'organ-pipes': cavern(
+    'organ-pipes',
+    'Organ Pipes',
+    'Two climbers are stranded beyond the limestone columns. Climb above the ridge, then descend under the far arch.',
+    2,
+    48,
+    [
+      [31, 4, 15],
+      [38, 6, 16],
+      [47, 3, 14],
+      [57, 1, 9],
+      [64, 1, 10],
+    ],
+  ),
+  'low-vault': cavern(
+    'low-vault',
+    'Low Vault',
+    'Three geologists are trapped beyond a low vault. Stay low through the first passage and climb as the roof opens.',
+    3,
+    40,
+    [
+      [30, 1, 9],
+      [39, 1, 8.5],
+      [49, 3, 14],
+      [58, 6, 16],
+      [68, 4, 15],
+    ],
+  ),
+  staircase: cavern(
+    'staircase',
+    'The Staircase',
+    'A survey team has lost its ropes. Follow the stepped floor up to the high chamber and down the other side.',
+    3,
+    34,
+    [
+      [32, 3, 13],
+      [42, 5, 15],
+      [53, 7.5, 17],
+      [61, 7.5, 17],
+      [73, 3, 13],
+      [83, 1, 10],
+    ],
+  ),
+  'echo-bend': cavern(
+    'echo-bend',
+    'Echo Bend',
+    'Two cavers are waiting beyond a hanging rock shelf. Cross the first ridge, duck under the shelf and climb again.',
+    2,
+    30,
+    [
+      [33, 5.5, 15],
+      [41, 5, 15],
+      [53, 1, 10],
+      [60, 1, 9],
+      [72, 4, 14],
+      [81, 6, 16],
+    ],
+  ),
+  'black-vein': cavern(
+    'black-vein',
+    'Black Vein',
+    'Three miners are beyond a pair of low arches. Daylight ends at the mouth of the mine.',
+    3,
+    22,
+    [
+      [30, 1, 9],
+      [38, 1, 9],
+      [50, 5, 15],
+      [59, 7, 17],
+      [71, 4, 14],
+      [82, 1, 9],
+      [89, 1, 9],
+    ],
+  ),
   'high-pass': {
     id: 'high-pass',
     name: 'High Pass',
@@ -302,6 +419,7 @@ export const missions: Record<MissionId, Mission> = {
     objective: 'Get all three out before the collapse and return them to the lookout.',
     setting: 'cave',
     route: passage,
+    dark: 32,
     pickup: { x: cavePickup, y: 0 },
     reach: cavePickup,
     passengers: 3,

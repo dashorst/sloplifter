@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest'
-import { waterLevels, militaryLevels, missions, missionIds, type MissionId } from './missions'
+import {
+  caveLevels,
+  waterLevels,
+  militaryLevels,
+  missions,
+  missionIds,
+  type MissionId,
+} from './missions'
 import { initial, step, type Flight } from './game'
 import { loadout } from './upgrades'
 import { allPickedUp } from './rescue'
@@ -261,5 +268,10 @@ test.each(militaryLevels)(
 
 test.each(waterLevels.slice(2))('%s can be flown with an upgraded rescue cabin', id => {
   const { sim } = replay(id, ['seats', 'seat3', 'seat4'], ferry(), 15000)
+  expect(sim.saved, JSON.stringify(sim)).toBe(missions[id].passengers)
+})
+
+test.each(caveLevels.slice(2, -1))('%s has a navigable round trip', id => {
+  const { sim } = replay(id, ['seats', 'seat3'], ferry(), 15000)
   expect(sim.saved, JSON.stringify(sim)).toBe(missions[id].passengers)
 })

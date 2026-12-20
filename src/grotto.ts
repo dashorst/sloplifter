@@ -7,7 +7,7 @@ import { gallery, passage, ridge, shaft } from './cave'
 
 export function grotto(route = passage) {
   const end = route[route.length - 1][0]
-  const dusk = route !== passage
+  const dusk = route === gallery
   const group = new T.Group()
   function slab(points: number[][], color: number, z: number) {
     const shape = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)))

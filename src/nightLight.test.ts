@@ -57,7 +57,16 @@ test('Last Light is daylit up to the chasm and lamp-lit beyond it', () => {
 test('Below the Rim is dark everywhere and daylight missions nowhere', () => {
   for (const x of [-5, 0, 15, 40, 60]) {
     expect(darkness(missions['below-the-rim'], x)).toBe(1)
-    expect(darkness(missions['high-pass'], x)).toBe(0)
+    if (x <= 25) expect(darkness(missions['high-pass'], x)).toBe(0)
     expect(darkness(missions.daisy, x)).toBe(0)
   }
+})
+
+test('High Pass fades into darkness and the beam follows its own ridges', () => {
+  const f = initial('high-pass')
+  expect(darkness(f.mission, 90)).toBeGreaterThan(0.8)
+  f.x = 34
+  f.y = 9
+  f.facing = 0
+  expect(nightLight()(f).distances[center]).toBeCloseTo(9.7 - 6.5)
 })

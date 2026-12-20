@@ -2,7 +2,7 @@ import { harbor, gulls } from './harbor'
 import { quayEdge, shoreline } from './coast'
 import { wreckage } from './wreck'
 import { intensity } from './quake'
-import { gallery, passage } from './cave'
+
 import { instruments } from './instruments'
 import { hangar } from './hangar'
 import { onHomePad } from './refit'
@@ -84,11 +84,10 @@ base.add(airbase, city, shops, beacon)
 world.add(birds.flock)
 
 const lookout = island(true, false, true),
-  tunnel = grotto(passage),
   shelter = island(false, true)
-const twilight = grotto(gallery),
-  drawDusk = lastLight(world)
-world.add(tunnel, twilight, shelter, lookout)
+const tunnels = new Map<number[][], ReturnType<typeof grotto>>()
+const drawDusk = lastLight(world)
+world.add(shelter, lookout)
 const buoys = Array.from({ length: 4 }, () => buoy())
 world.add(...buoys)
 const people = Array.from(
@@ -574,8 +573,12 @@ function frame(now: number) {
   rig.visible = m.offshore === 'rig'
   ship.visible = m.offshore === 'ship'
   rig.position.x = ship.position.x = m.pickup.x
-  tunnel.visible = m.setting === 'cave' && m.route === passage
-  twilight.visible = m.setting === 'cave' && m.route === gallery
+  if (m.setting === 'cave' && !tunnels.has(m.route)) {
+    const tunnel = grotto(m.route)
+    world.add(tunnel)
+    tunnels.set(m.route, tunnel)
+  }
+  for (const [route, tunnel] of tunnels) tunnel.visible = m.setting === 'cave' && route === m.route
   shelter.visible = cave
   shelter.position.set(m.pickup.x, m.pickup.y, 0)
   drawDusk(f)

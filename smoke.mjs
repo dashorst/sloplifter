@@ -288,7 +288,7 @@ for (const engine of engines) {
     await run.getByRole('heading', { name: 'Start over?' }).waitFor({ timeout: 2000 })
     await run.screenshot({ path: shots + engine.name() + 'confirm.png' })
     await run.getByRole('button', { name: 'Keep my run' }).click()
-    await run.getByText(/SAVED RUN \/ 11 HIGH PASS/).waitFor({ timeout: 2000 })
+    await run.getByText(/SAVED RUN \/ 16 HIGH PASS/).waitFor({ timeout: 2000 })
     await run.getByRole('button', { name: 'New game', exact: true }).click()
     await run.getByRole('button', { name: 'Erase and start →' }).click()
     await run.getByRole('heading', { name: 'Driving Miss Daisy' }).waitFor({ timeout: 2000 })

@@ -154,6 +154,160 @@ exports[`below-the-rim shows the recorded HUD 1`] = `
 ]
 `;
 
+exports[`black-vein replays the recorded flights 1`] = `
+[
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "c7161ec01120ad00",
+    "name": "stock",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 12000,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "ed4609c6445d188e",
+    "name": "stock",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "dfc65cf0fddfacba",
+    "name": "stock",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "788c24cfd6bacc2f",
+    "name": "rescue",
+    "pilot": "ferry",
+    "saved": 3,
+    "ticks": 4524,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "79d2d34ff6de033d",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "5afe84559f788e23",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 2177,
+  },
+  {
+    "armor": 4,
+    "end": "",
+    "hash": "bc2eb206265c3e30",
+    "name": "combat",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 12000,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "6a2a610b92652127",
+    "name": "combat",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 2533,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "1fd9c64b9c6b999f",
+    "name": "combat",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 2176,
+  },
+]
+`;
+
+exports[`black-vein shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "676ccb9aae4e581c",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "296a57ff301cee59",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "121c402dd52fd5fb",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "7e224709315640d3",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "3 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "81df790e40931dc4",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "f28c4583c9ce73e7",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "2ac03b5ceb205bae",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "399ef65dbf8fc0bb",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "Impact · main rotor / 0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "356a6d9e2ec806d4",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "0 of 3 rescued",
+  },
+]
+`;
+
 exports[`breakwater replays the recorded flights 1`] = `
 [
   {
@@ -920,6 +1074,160 @@ exports[`double-pass shows the recorded HUD 1`] = `
     "name": "combat",
     "pilot": "wander 59",
     "summary": "Impact · tail rotor / 0 of 5 rescued",
+  },
+]
+`;
+
+exports[`echo-bend replays the recorded flights 1`] = `
+[
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "9c6041d375b9c071",
+    "name": "stock",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 8682,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "ccec8d0edafd6ad8",
+    "name": "stock",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 2547,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "8d1478ead1124c1c",
+    "name": "stock",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 935,
+  },
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "bcecc5ca6ed5b9e2",
+    "name": "rescue",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 4422,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "e5c81b8fccd11c37",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "8d1478ead1124c1c",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 935,
+  },
+  {
+    "armor": 4,
+    "end": "Mission complete",
+    "hash": "b22bbaeb016f66c3",
+    "name": "combat",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 8403,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · tail rotor",
+    "hash": "042701f4a7d4f074",
+    "name": "combat",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 2535,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "4d59f256010a5c18",
+    "name": "combat",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 927,
+  },
+]
+`;
+
+exports[`echo-bend shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "953150c2c9e956d4",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "2 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "0717f1170ffb2a43",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "Impact · main rotor / 0 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "9d280f9603925fc6",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "Impact · main rotor / 0 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "f3b9bea488b7ae36",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "2 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "4e913d254d3a510f",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "9d280f9603925fc6",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "Impact · main rotor / 0 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "7673fe96edf10dbe",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "2 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "4b85489caef1c028",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "Impact · tail rotor / 0 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "756e139e1fc798a0",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "Impact · main rotor / 0 of 2 rescued",
   },
 ]
 `;
@@ -1848,6 +2156,160 @@ exports[`long-column shows the recorded HUD 1`] = `
 ]
 `;
 
+exports[`low-vault replays the recorded flights 1`] = `
+[
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "270b71b53d03b8bf",
+    "name": "stock",
+    "pilot": "ferry",
+    "saved": 3,
+    "ticks": 11499,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "03a3014d5283d1a1",
+    "name": "stock",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "6905679f29bc049b",
+    "name": "stock",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 1628,
+  },
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "fcddb80958e84563",
+    "name": "rescue",
+    "pilot": "ferry",
+    "saved": 3,
+    "ticks": 3966,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "714adc0cd89cdaaa",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "6905679f29bc049b",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 1628,
+  },
+  {
+    "armor": 4,
+    "end": "Mission complete",
+    "hash": "bb86b7ce161c4294",
+    "name": "combat",
+    "pilot": "ferry",
+    "saved": 3,
+    "ticks": 11272,
+  },
+  {
+    "armor": 4,
+    "end": "",
+    "hash": "11f405704a2be678",
+    "name": "combat",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 1,
+    "end": "",
+    "hash": "b82bdf7699127440",
+    "name": "combat",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 3000,
+  },
+]
+`;
+
+exports[`low-vault shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "b94d834ab242016c",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "3 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "76607f7c7f468266",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "cf732b00ce730504",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "7731cd4596835f4f",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "3 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "72131468191444b8",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "cf732b00ce730504",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "4c64b38de4b0fe35",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "3 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "4c09f8deaf75f1c4",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "a5a558ef165fa207",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "",
+  },
+]
+`;
+
 exports[`mayday replays the recorded flights 1`] = `
 [
   {
@@ -2152,6 +2614,160 @@ exports[`night-watch shows the recorded HUD 1`] = `
     "name": "combat",
     "pilot": "wander 59",
     "summary": "",
+  },
+]
+`;
+
+exports[`organ-pipes replays the recorded flights 1`] = `
+[
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "67bf80f08ca6a2ac",
+    "name": "stock",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 7476,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "50c49831afe36091",
+    "name": "stock",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 2831,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "0718cebbef804633",
+    "name": "stock",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 929,
+  },
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "4f45dd12d5432454",
+    "name": "rescue",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 3830,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "d315cb5f9d2612e1",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "0718cebbef804633",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 929,
+  },
+  {
+    "armor": 4,
+    "end": "Mission complete",
+    "hash": "a8d220647b0155fc",
+    "name": "combat",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 7335,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "34fdf59488db2484",
+    "name": "combat",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 2820,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "875470c2b133a3b2",
+    "name": "combat",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 919,
+  },
+]
+`;
+
+exports[`organ-pipes shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "45055ec5819386c7",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "2 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "8211a1710d8971e9",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "Impact · main rotor / 0 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "47a86e1ff2b00db1",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "Impact · main rotor / 0 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "743007db7323cdd7",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "2 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "94cc29045bd9fdec",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "47a86e1ff2b00db1",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "Impact · main rotor / 0 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "96a82302c80bd00a",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "2 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "c2f01d756be06c39",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "Impact · main rotor / 0 of 2 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "803c0949eed2103f",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "Impact · main rotor / 0 of 2 rescued",
   },
 ]
 `;
@@ -2614,6 +3230,160 @@ exports[`squall shows the recorded HUD 1`] = `
     "name": "combat",
     "pilot": "wander 59",
     "summary": "",
+  },
+]
+`;
+
+exports[`staircase replays the recorded flights 1`] = `
+[
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "d9556606a63dd364",
+    "name": "stock",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 12000,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "94a2e58cba1b3824",
+    "name": "stock",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 2551,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "cfbe89b1e0464f3d",
+    "name": "stock",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 2112,
+  },
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "6a1797076e505019",
+    "name": "rescue",
+    "pilot": "ferry",
+    "saved": 3,
+    "ticks": 4275,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "b20b81b657136040",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 2556,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "cfbe89b1e0464f3d",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 2112,
+  },
+  {
+    "armor": 4,
+    "end": "",
+    "hash": "909f44b01d51be5e",
+    "name": "combat",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 12000,
+  },
+  {
+    "armor": 4,
+    "end": "",
+    "hash": "23fc0f223f1f6d78",
+    "name": "combat",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Cave roof · main rotor",
+    "hash": "5441af72baf1baf2",
+    "name": "combat",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 943,
+  },
+]
+`;
+
+exports[`staircase shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "7e57efed092a1c49",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "e2777a7b0af65a5f",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "Impact · main rotor / 0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "5e57e20c1c080580",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "18311a4de83315d9",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "3 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "c49d171ab580880c",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "Impact · main rotor / 0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "5e57e20c1c080580",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "0 of 3 rescued",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "0a810a9d697f4ecd",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "6f0200c84864634a",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  ALPINE RESCUE",
+    "hash": "ef5482093412d515",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "Impact · main rotor / 0 of 3 rescued",
   },
 ]
 `;

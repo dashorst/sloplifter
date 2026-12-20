@@ -51,7 +51,12 @@ costs none, so you can retry. Losing the last helicopter ends the run.
 
 1. **Last Light** — Cross the chasm and return three tourists to the lookout before daylight fades in two minutes. Past the chasm the cave is pitch dark and only your light shows the way. The floodlight reaches further.
 2. **Below the Rim** — Return at night and descend through the broken bridge to a lower shelf. Bring two more tourists home. Hold V or Face to turn toward the viewer and aim the light down. The standard light reaches 100 metres. The 150-credit floodlight reaches 150 metres.
-3. **High Pass** — Bring three hikers back to the lookout before the cave seals after three minutes.
+3. **Organ Pipes** — Climb the limestone ridge, then duck under the far arch.
+4. **Low Vault** — Enter low and climb toward the survey team.
+5. **The Staircase** — Cross a high chamber with stepped approaches.
+6. **Echo Bend** — Descend between two ridges under a hanging shelf.
+7. **Black Vein** — Follow the light through two low arches.
+8. **High Pass** — Bring three hikers back to the lookout before the cave seals after three minutes.
 
 ### Military Service
 

@@ -100,6 +100,9 @@ export function routeMap(canvas: HTMLCanvasElement) {
       ctx.fillRect(x(m.pickup.x + cottage) - 9, y(3), 18, 30)
     }
     if (m.fire) {
+      ctx.fillStyle = '#459562'
+      for (const tree of m.fire.trees)
+        ctx.fillRect(x(tree.x) - 3, y(tree.height), 6, y(0) - y(tree.height))
       ctx.fillStyle = '#56d8ff'
       ctx.fillRect(x(lake - lakeRadius), y(0), x(lakeRadius) - x(-lakeRadius), 12)
       ctx.fillStyle = '#ff643c'

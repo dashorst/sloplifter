@@ -263,6 +263,7 @@ function change(next: Mode) {
   document.querySelectorAll<HTMLElement>('[data-weapon]').forEach(control => {
     control.hidden = !f.specs.armed
   })
+  el('tank').hidden = !cockpit || !f.mission.fire?.required
   el('water').hidden = !f.mission.fire?.required
   el('boost').hidden = !flying || !f.specs.boost
   el('front').hidden = f.mission.setting !== 'cave'
@@ -545,7 +546,13 @@ function updateInstruments() {
       : 'Boost (B)'
   boost.classList.toggle('recharging', !!f.boost.cooldown)
   el('guide').textContent = guide(f)
-  if (f.mission.fire?.required) el('water').textContent = f.fire.fill === 60 ? 'Drop' : 'Water'
+  if (f.mission.fire?.required) {
+    el('water').textContent = f.fire.fill === 60 ? 'Drop' : 'Water'
+    const left = f.fire.fronts.filter(front => !front.out).length
+    el('tank').textContent = left
+      ? 'WATER ' + Math.round((100 * f.fire.fill) / 60) + '% · FIRES ' + left
+      : 'PATH CLEAR'
+  }
   const health = f.armor
   if (
     el('health').getAttribute('aria-valuenow') !== String(health) ||

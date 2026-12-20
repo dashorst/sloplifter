@@ -809,3 +809,18 @@ main:has(#scores:not([hidden])) {
   background: #102837db;
   color: #ffdf97;
 }
+#tank {
+  position: absolute;
+  top: max(14%, 68px);
+  left: 4%;
+  padding: 9px;
+  color: #a7f1ff;
+  background: #102837e8;
+  border-radius: 6px;
+  font: bold 13px monospace;
+}
+#water {
+  background: #146372;
+  font-size: 14px;
+  padding: 0;
+}

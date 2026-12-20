@@ -40,13 +40,13 @@ export function wildfireScene(world: T.Scene) {
   return (f: Flight, time: number) => {
     scene.visible = !!f.mission.fire
     if (!scene.visible) return
-    waves.forEach((wave, i) =>
+    waves.forEach((wave, i) => {
       wave.position.set(
         lake - 7 + i * 1.07 + 0.38 * Math.sin(time * 2 + i),
         -0.18 - ((i * 7) % 11) * 0.15,
         2.1,
-      ),
-    )
+      )
+    })
     const height = flameHeight(f)
     fires.forEach(({ flames, smoke }, index) => {
       const front = f.fire.fronts[index]

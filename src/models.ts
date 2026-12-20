@@ -120,7 +120,8 @@ export function island(home: boolean, shelter = false, alpine = false, forest = 
   const g = new T.Group(),
     s = home ? -1 : 1
   const tower = lookoutX
-  if (!home || alpine) add(g, 0x25394a, 0, -1.85, -1, 14, 3.3, 6, new T.DodecahedronGeometry(0.5))
+  if (!forest && (!home || alpine))
+    add(g, 0x25394a, 0, -1.85, -1, 14, 3.3, 6, new T.DodecahedronGeometry(0.5))
   add(g, 0x344653, 0, -0.55, -1, 10, 1, 4)
   const face = home && !alpine ? 1.72 : 1.5
   add(g, 0xeab35a, 0, -0.1, 0, 7.2, 0.2, 2 * face)

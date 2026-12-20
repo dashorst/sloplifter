@@ -75,9 +75,23 @@ test('the optional roof lamp finds the ceiling without changing the forward lamp
   const f = initial('high-pass', loadout(['roof']))
   f.x = 34
   f.y = 8
+  f.facing = 0
   const upper = nightLight(true)(f)
   expect(f.specs.roof).toBe(true)
   expect(upper.distances[center] + upper.y).toBeCloseTo(14)
   expect(nightLight()(f).range).toBe(10)
   expect(loadout().roof).toBe(false)
+})
+
+test('the roof lamp leans forward and up along the nose', () => {
+  const f = initial('high-pass', loadout(['roof']))
+  f.x = 34
+  f.y = 8
+  for (const facing of [1, -1]) {
+    f.facing = facing
+    const { angle } = nightLight(true)(f)
+    expect(Math.sign(Math.cos(angle))).toBe(facing)
+    expect(Math.sin(angle)).toBeGreaterThan(0.6)
+    expect(Math.sin(angle)).toBeLessThan(0.9)
+  }
 })

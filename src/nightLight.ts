@@ -17,6 +17,7 @@ export function darkness(m: Mission, x: number) {
 
 // Trace a fan against the same cross-section used by the flight simulation.
 export const rayCount = 49
+export const roofTilt = 0.7
 function surfaces(m: Mission) {
   const edges: number[][] = [
     [-100, 0, 5, 0],
@@ -44,9 +45,13 @@ export function nightLight(upward = false) {
       edges = surfaces(previous)
     }
     const { facing, bank } = f
-    const x = upward ? f.x : f.x + 1.5 * facing,
+    const x = f.x + (upward ? 0.4 : 1.5) * facing,
       y = f.y + (upward ? 2.65 : 0.7)
-    const angle = upward ? Math.PI / 2 : Math.atan2(-1 + 0.48 * Math.abs(facing), facing) + bank
+    // The roof lamp leans forward with the nose instead of pointing straight up.
+    const angle =
+      (upward
+        ? Math.PI / 2 - roofTilt * facing
+        : Math.atan2(-1 + 0.48 * Math.abs(facing), facing)) + bank
     const spread = upward ? 0.62 : f.specs.light ? 0.55 : 0.39
     const range = f.armor ? (upward ? 14 : f.specs.lightRange) : 0
     Object.assign(source, { x, y, angle, spread, range })

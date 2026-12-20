@@ -115,7 +115,8 @@ Return passengers to the airbase. You can evade enemies or destroy them with gun
 ### Equipment and rewards
 
 The 200-credit roof light automatically illuminates overhead rock in dark
-caves. Its upward beam also records the ceiling on the route chart.
+caves. Its beam points forward and up, about 40° from vertical, and also records the
+ceiling on the route chart.
 
 The 350-credit emergency booster adds 70 m/s in the selected horizontal
 direction for one second. Press B or tap Boost while airborne. It recharges

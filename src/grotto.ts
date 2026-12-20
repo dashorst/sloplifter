@@ -343,6 +343,7 @@ export function nightGallery(world: T.Scene) {
     edge: { value: 0 },
     lip: { value: lip.map(([x, , roof]) => new T.Vector2(x, roof)) },
     topLamp: { value: new T.Vector3() },
+    topAxis: { value: new T.Vector2(0, 1) },
     topLimits: { value: new Float32Array(rayCount) },
     limits: { value: new Float32Array(rayCount) },
     hits: { value: new Float32Array(24) },
@@ -363,6 +364,7 @@ export function nightGallery(world: T.Scene) {
    uniform vec2 origin,axis;
    uniform float spread,range,night,edge;
    uniform vec3 topLamp;
+   uniform vec2 topAxis;
    uniform float topLimits[${rayCount}];
    uniform float limits[${rayCount}];
    uniform vec4 hits[6];
@@ -391,11 +393,12 @@ export function nightGallery(world: T.Scene) {
       *(1.-smoothstep(.48,1.,dist/max(range,.001)));
     if(topLamp.z>0.){
       vec2 roof=point-topLamp.xy;
-      float a=atan(-roof.x,max(.0001,roof.y))/.62;
+      float ahead=dot(roof,topAxis);
+      float a=atan(dot(roof,vec2(-topAxis.y,topAxis.x)),max(.0001,ahead))/.62;
       float pos=clamp(a*.5+.5,0.,1.)*${rayCount - 1}.;
       int k=int(pos);
       float limit=mix(topLimits[k],topLimits[min(k+1,${rayCount - 1})],fract(pos));
-      float light=step(0.,roof.y)*(1.-smoothstep(.42,1.,abs(a)))
+      float light=step(0.,ahead)*(1.-smoothstep(.42,1.,abs(a)))
         *(1.-smoothstep(limit-.12,limit+.25,length(roof)))
         *(1.-smoothstep(8.,topLamp.z,length(roof)));
       direct=max(direct,light);
@@ -430,8 +433,11 @@ export function nightGallery(world: T.Scene) {
     if (dark === undefined) return
     const beam = trace(f)
     const upper = f.specs.roof ? roofTrace(f) : undefined
-    uniforms.topLamp.value.set(f.x, f.y + 2.65, upper?.range ?? 0)
-    if (upper) uniforms.topLimits.value = upper.distances
+    uniforms.topLamp.value.set(upper?.x ?? 0, upper?.y ?? 0, upper?.range ?? 0)
+    if (upper) {
+      uniforms.topLimits.value = upper.distances
+      uniforms.topAxis.value.set(Math.cos(upper.angle), Math.sin(upper.angle))
+    }
     uniforms.night.value = lighting === 'night' ? 1 : 0
     uniforms.edge.value = dark
     uniforms.origin.value.set(beam.x, beam.y)

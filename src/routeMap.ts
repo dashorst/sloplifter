@@ -39,7 +39,7 @@ export function routeMap(canvas: HTMLCanvasElement) {
   const marks = surveyed.getContext('2d')!
   let current: Flight | undefined
   let lowest = 0
-  return (f: Flight, center: number, width: number, beam?: NightBeam) => {
+  return (f: Flight, center: number, width: number, beams?: NightBeam[]) => {
     const { left, right } = explore(f, center, width)
     if (f !== current) {
       current = f
@@ -110,18 +110,20 @@ export function routeMap(canvas: HTMLCanvasElement) {
     for (const pad of m.military ? [0] : [0, m.pickup.x])
       ctx.fillRect(x(pad - 3.6), y(terrainHeight(f, pad)) - 5, x(3.6) - x(-3.6), 6)
     ctx.restore()
-    if (beam) {
-      // Remember only surfaces actually struck by the lamp, never the hidden tunnel profile.
-      const { angle, spread, range, distances } = beam
-      for (let i = 1; i < distances.length - 1; i++) {
-        const d = distances[i]
-        if (d >= range - 0.05) continue
-        const a = angle + spread * ((2 * i) / (distances.length - 1) - 1)
-        const px = beam.x + d * Math.cos(a),
-          py = beam.y + d * Math.sin(a)
-        if (px < edge) continue
-        marks.fillStyle = Math.abs(py - m.pickup.y) < 0.01 ? '#ffdc70' : '#83d6be'
-        marks.fillRect(x(px) - 1.5, y(py) - 1.5, 3, 3)
+    if (beams) {
+      for (const beam of beams) {
+        // Remember only surfaces actually struck by the lamp, never the hidden tunnel profile.
+        const { angle, spread, range, distances } = beam
+        for (let i = 1; i < distances.length - 1; i++) {
+          const d = distances[i]
+          if (d >= range - 0.05) continue
+          const a = angle + spread * ((2 * i) / (distances.length - 1) - 1)
+          const px = beam.x + d * Math.cos(a),
+            py = beam.y + d * Math.sin(a)
+          if (px < edge) continue
+          marks.fillStyle = Math.abs(py - m.pickup.y) < 0.01 ? '#ffdc70' : '#83d6be'
+          marks.fillRect(x(px) - 1.5, y(py) - 1.5, 3, 3)
+        }
       }
       ctx.drawImage(surveyed, 0, 0)
     }

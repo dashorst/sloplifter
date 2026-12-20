@@ -119,6 +119,14 @@ export const equipment = [
     detail: '25% shorter cannon and bomb cooldowns',
     effects: { cooldown: 0.75 },
   },
+  {
+    id: 'roof',
+    category: 'Equipment',
+    name: 'Roof light',
+    price: 200,
+    detail: 'Lights the cave ceiling and marks it on the chart',
+    effects: {},
+  },
 ] as const satisfies readonly Part[]
 export type Upgrade = (typeof equipment)[number]['id']
 const byId = new Map<Upgrade, Part>(equipment.map(item => [item.id, item]))
@@ -150,6 +158,7 @@ export function loadout(active: Upgrade[] = []) {
     descent += e.descent ?? 0
   }
   return {
+    roof: active.includes('roof'),
     armed: false,
     capacity: Math.max(1, capacity),
     maxHealth,

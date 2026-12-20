@@ -114,6 +114,9 @@ Return passengers to the airbase. You can evade enemies or destroy them with gun
 
 ### Equipment and rewards
 
+The 200-credit roof light automatically illuminates overhead rock in dark
+caves. Its upward beam also records the ceiling on the route chart.
+
 The civilian helicopter is unarmed and starts with one passenger seat. Seats two, three and four cost 400, 800 and 800 credits respectively. Armor uses one seat but always leaves room for one passenger.
 
 Each mission pays only the increase over your best previous reward. Repairs

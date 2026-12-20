@@ -70,3 +70,14 @@ test('High Pass fades into darkness and the beam follows its own ridges', () => 
   f.facing = 0
   expect(nightLight()(f).distances[center]).toBeCloseTo(9.7 - 6.5)
 })
+
+test('the optional roof lamp finds the ceiling without changing the forward lamp', () => {
+  const f = initial('high-pass', loadout(['roof']))
+  f.x = 34
+  f.y = 8
+  const upper = nightLight(true)(f)
+  expect(f.specs.roof).toBe(true)
+  expect(upper.distances[center] + upper.y).toBeCloseTo(14)
+  expect(nightLight()(f).range).toBe(10)
+  expect(loadout().roof).toBe(false)
+})

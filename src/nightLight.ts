@@ -31,7 +31,7 @@ function surfaces(m: Mission) {
   }
   return edges
 }
-export function nightLight() {
+export function nightLight(upward = false) {
   let previous: Mission | undefined,
     edges: number[][] = []
   const distances = new Float32Array(rayCount)
@@ -44,11 +44,11 @@ export function nightLight() {
       edges = surfaces(previous)
     }
     const { facing, bank } = f
-    const x = f.x + 1.5 * facing,
-      y = f.y + 0.7
-    const angle = Math.atan2(-1 + 0.48 * Math.abs(facing), facing) + bank
-    const spread = f.specs.light ? 0.55 : 0.39
-    const range = f.armor ? f.specs.lightRange : 0
+    const x = upward ? f.x : f.x + 1.5 * facing,
+      y = f.y + (upward ? 2.65 : 0.7)
+    const angle = upward ? Math.PI / 2 : Math.atan2(-1 + 0.48 * Math.abs(facing), facing) + bank
+    const spread = upward ? 0.62 : f.specs.light ? 0.55 : 0.39
+    const range = f.armor ? (upward ? 14 : f.specs.lightRange) : 0
     Object.assign(source, { x, y, angle, spread, range })
     bounce.fill(0)
     for (let i = 0; i < rayCount; i++) {

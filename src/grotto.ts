@@ -331,6 +331,7 @@ export function lastLight(world: T.Scene) {
 // In the night gallery the mask sits in front of the scenery and behind the aircraft.
 export function nightGallery(world: T.Scene) {
   const trace = nightLight()
+  const roofTrace = nightLight(true)
   // Match the snow-covered face above the mouth, where the sky remains visible.
   const lip = gallery.filter(([x]) => x >= entrance && x < ridge[ridge.length - 1][0])
   const uniforms = {
@@ -341,6 +342,8 @@ export function nightGallery(world: T.Scene) {
     night: { value: 0 },
     edge: { value: 0 },
     lip: { value: lip.map(([x, , roof]) => new T.Vector2(x, roof)) },
+    topLamp: { value: new T.Vector3() },
+    topLimits: { value: new Float32Array(rayCount) },
     limits: { value: new Float32Array(rayCount) },
     hits: { value: new Float32Array(24) },
   }
@@ -359,6 +362,8 @@ export function nightGallery(world: T.Scene) {
    varying vec2 point;
    uniform vec2 origin,axis;
    uniform float spread,range,night,edge;
+   uniform vec3 topLamp;
+   uniform float topLimits[${rayCount}];
    uniform float limits[${rayCount}];
    uniform vec4 hits[6];
    uniform vec2 lip[${lip.length}];
@@ -384,6 +389,17 @@ export function nightGallery(world: T.Scene) {
     float direct=step(0.,forward)*(1.-smoothstep(.38,1.,abs(angle)))
       *(1.-smoothstep(stop-.04,stop+.18,dist))
       *(1.-smoothstep(.48,1.,dist/max(range,.001)));
+    if(topLamp.z>0.){
+      vec2 roof=point-topLamp.xy;
+      float a=atan(-roof.x,max(.0001,roof.y))/.62;
+      float pos=clamp(a*.5+.5,0.,1.)*${rayCount - 1}.;
+      int k=int(pos);
+      float limit=mix(topLimits[k],topLimits[min(k+1,${rayCount - 1})],fract(pos));
+      float light=step(0.,roof.y)*(1.-smoothstep(.42,1.,abs(a)))
+        *(1.-smoothstep(limit-.12,limit+.25,length(roof)))
+        *(1.-smoothstep(8.,topLamp.z,length(roof)));
+      direct=max(direct,light);
+    }
     float indirect=0.;
     for(int j=0;j<6;j++){
      vec2 offset=point-hits[j].xy;
@@ -413,6 +429,9 @@ export function nightGallery(world: T.Scene) {
     mask.visible = dark !== undefined
     if (dark === undefined) return
     const beam = trace(f)
+    const upper = f.specs.roof ? roofTrace(f) : undefined
+    uniforms.topLamp.value.set(f.x, f.y + 2.65, upper?.range ?? 0)
+    if (upper) uniforms.topLimits.value = upper.distances
     uniforms.night.value = lighting === 'night' ? 1 : 0
     uniforms.edge.value = dark
     uniforms.origin.value.set(beam.x, beam.y)
@@ -421,6 +440,6 @@ export function nightGallery(world: T.Scene) {
     uniforms.spread.value = beam.spread
     uniforms.limits.value = beam.distances
     uniforms.hits.value = beam.bounce
-    return beam
+    return upper ? [beam, upper] : [beam]
   }
 }

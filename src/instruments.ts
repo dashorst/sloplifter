@@ -48,7 +48,7 @@ export function instruments(panel: HTMLElement) {
   const vertical = dial(panel, 'DESCENT', 7)
   const altitude = panel.querySelector<HTMLOutputElement>('#altitude')!
   const chart = routeMap(panel.querySelector('canvas')!)
-  return (f: Flight, center: number, width: number, beam?: NightBeam) => {
+  return (f: Flight, center: number, width: number, beam?: NightBeam[]) => {
     const meters = Math.max(0, (f.y - terrainHeight(f, f.x)) * 10).toFixed(1)
     if (altitude.value !== meters) altitude.value = meters
     chart(f, center, width, beam)

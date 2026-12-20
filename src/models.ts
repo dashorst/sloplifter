@@ -142,9 +142,9 @@ export function storefront() {
   }
   return shop
 }
-export function person(daisy = false) {
+export function person(daisy = false, trooper = false) {
   const p = new T.Group()
-  const coat = daisy ? 0x982e82 : red
+  const coat = daisy ? 0x982e82 : trooper ? 0x879b42 : red
   const limbs = new T.Group()
   p.add(limbs)
   for (const side of [-1, 1]) {
@@ -158,7 +158,12 @@ export function person(daisy = false) {
   }
   add(p, coat, 0, 0.65, 0, 0.46, 0.55, 0.35)
   add(p, 0xffcb89, 0, 1, 0, 0.39, 0.39, 0.4, round)
-  if (daisy) {
+  if (trooper) {
+    add(p, 0x37432a, 0, 1.16, 0, 0.53, 0.36, 0.5, round)
+    add(p, 0x4e5e30, 0, 1.12, 0, 0.56, 0.085, 0.52)
+    add(p, 0xf6d657, 0, 0.82, 0.19, 0.42, 0.095, 0.05)
+    add(p, 0x354229, 0, 0.5, 0, 0.49, 0.1, 0.38)
+  } else if (daisy) {
     add(p, white, 0, 1.18, 0, 0.76, 0.08, 0.56)
     add(p, coat, 0, 1.28, 0, 0.41, 0.19, 0.4)
     add(p, gold, 0.17, 1.28, 0.21, 0.13, 0.13, 0.12, round)
@@ -229,14 +234,6 @@ export function tank() {
   body.add(gun)
   return { body, gun, aim }
 }
-export function causeway() {
-  const g = new T.Group()
-  add(g, 0x354654, 0, -0.28, 0, 10, 0.56, 1)
-  for (const x of [-4, 0, 4]) add(g, ink, x, -1.7, 0, 0.7, 3, 1)
-  for (let x = -4; x <= 4; x++) add(g, gold, x, -0.24, 0.52, 0.33, 0.32, 0.05).rotation.z = 0.34
-  return g
-}
-
 export function interceptor() {
   const jet = new T.Group()
   add(jet, ink, 0, 0, 0, 4.7, 0.84, 1, round)
@@ -251,4 +248,39 @@ export function interceptor() {
   }
   jet.rotation.x = 0.35
   return jet
+}
+
+// Distant trees are scenery. The darker pines in the flight plane use the collision profile.
+export function woodland(reach: number, treeCount: number) {
+  const land = new T.Group()
+  const width = reach + 70
+  add(land, 0x49382f, width / 2, -5, -1, width, 10, 5)
+  add(land, 0x766143, width / 2, -0.65, -0.95, width, 1.3, 5)
+  add(land, 0x85913e, width / 2, -0.13, -0.9, width, 0.26, 5)
+  const pine = new T.ConeGeometry(0.5, 1, 7)
+  const count = Math.ceil(width * 1.6)
+  const distant = new T.InstancedMesh(
+    pine,
+    new T.MeshStandardMaterial({ flatShading: true }),
+    count,
+  )
+  const matrix = new T.Matrix4()
+  for (let i = 0; i < count; i++) {
+    const x = i * 0.625
+    const h = 1.6 + Math.sin(x * 0.4) + ((i * 37) % 17) * 0.15
+    matrix.makeScale(2.6, h, 2.6).setPosition(x, h / 2, -9 - (i % 3) * 3)
+    distant.setMatrixAt(i, matrix)
+    distant.setColorAt(i, new T.Color([0x608378, 0x729289, 0x89a29a][i % 3]))
+  }
+  land.add(distant)
+  const trees = Array.from({ length: treeCount }, () => {
+    const tree = new T.Group()
+    add(tree, 0x513527, 0, 0.23, 0, 0.32, 0.46, 0.35)
+    add(tree, 0x143e30, 0, 0.52, 0, 2.3, 0.78, 2, pine)
+    add(tree, 0x256043, 0, 0.67, 0, 1.85, 0.58, 1.7, pine)
+    add(tree, 0x418348, 0, 0.81, 0, 1.33, 0.38, 1.25, pine)
+    land.add(tree)
+    return tree
+  })
+  return { land, trees }
 }

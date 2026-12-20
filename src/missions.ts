@@ -1,3 +1,4 @@
+import { field } from './field'
 import { cavePickup, gallery, galleryPickup, passage, ridge, shaft } from './cave'
 import { tideTicks } from './tide'
 
@@ -35,7 +36,7 @@ type Common = {
   // Past this x only the cabin light shows the cave, and the map charts only what it struck.
   dark?: number
   clock?: Clock
-  military?: { patrols: number[]; jets?: number; saucers?: number[] }
+  military?: ReturnType<typeof field>['military']
   client?: { arrived: string; missed: string }
   hud: {
     banner: string
@@ -69,8 +70,8 @@ const service = {
   shops: false,
   hud: {
     banner: 'MILITARY SERVICE',
-    destination: 'CAMP',
-    over: 'CAMP',
+    destination: 'TROOPS',
+    over: 'TROOPS',
     home: 'BASE',
     timer: () => '',
   },
@@ -183,38 +184,27 @@ export const missions: Record<MissionId, Mission> = {
     id: 'breakwater',
     name: 'Breakwater',
     lighting: 'day',
-    story: 'A tank patrol has cut the causeway. Two engineers are stranded at the island camp.',
-    objective: 'Fly both engineers back to base. The tank fires along the red dotted line.',
-    passengers: 2,
-    pickup: { x: 54, y: 0 },
-    reach: 54,
-    military: { patrols: [31] },
+    story: 'A tank has cut off a scout team in the foothills.',
+    objective: 'Extract both scouts. Land on open ground nearby and fly them back to base.',
+    ...field([45, 45], [31], [21]),
   },
   'ferry-road': {
     ...service,
     id: 'ferry-road',
     name: 'Ferry Road',
     lighting: 'day',
-    story:
-      'The last ferry sank at its mooring. Four civilians are waiting on the far side of the armored patrol.',
-    objective: 'Bring all four civilians back to base.',
-    passengers: 4,
-    pickup: { x: 60, y: 0 },
-    reach: 60,
-    military: { patrols: [34] },
+    story: 'Two patrols are separated by a wooded ridge. A tank controls the road between them.',
+    objective: 'Find both patrols and bring four troopers home.',
+    ...field([31, 31, 60, 60], [46], [40]),
   },
   'long-column': {
     ...service,
     id: 'long-column',
     name: 'Long Column',
     lighting: 'day',
-    story:
-      'Six civilians have reached the camp on foot. A second tank has moved onto the outer bridge.',
-    objective: 'Evacuate all six civilians across both bridges.',
-    passengers: 6,
-    pickup: { x: 72, y: 0 },
-    reach: 72,
-    military: { patrols: [26, 51] },
+    story: 'Enemy armor has split a retreating column into two groups on either side of the pines.',
+    objective: 'Bring six troopers back to base.',
+    ...field([39, 39, 39, 72, 72, 72], [25, 57], [49]),
   },
   crossfire: {
     ...service,
@@ -222,12 +212,9 @@ export const missions: Record<MissionId, Mission> = {
     name: 'Crossfire',
     lighting: 'day',
     story:
-      'Four medics are pinned down beyond two armored patrols. An interceptor scrambles whenever you carry passengers over the inner strait.',
-    objective: 'Bring the medics to base. Change altitude when the jet lines up its run.',
-    passengers: 4,
-    pickup: { x: 72, y: 0 },
-    reach: 72,
-    military: { patrols: [26, 51], jets: 1 },
+      'Two medical teams are pinned down in the forest. A jet intercepts helicopters carrying troops.',
+    objective: 'Extract all four medics and evade the jet on the way home.',
+    ...field([39, 39, 72, 72], [25, 57], [49], 1),
   },
   'double-pass': {
     ...service,
@@ -235,12 +222,9 @@ export const missions: Record<MissionId, Mission> = {
     name: 'Double Pass',
     lighting: 'day',
     story:
-      'Five dockworkers are trapped beyond three tank patrols. Two jets are covering separate stretches of the strait.',
-    objective: 'Fly all five workers home through both interception zones.',
-    passengers: 5,
-    pickup: { x: 86, y: 0 },
-    reach: 86,
-    military: { patrols: [24, 46, 68], jets: 2 },
+      'Five troopers are spread across three gaps in the forest. Two jets are flying cover for the armored patrols.',
+    objective: 'Pick up all three teams and return them to base.',
+    ...field([37, 37, 67, 67, 97], [22, 52, 82], [45, 75], 2),
   },
   'steel-sky': {
     ...service,
@@ -248,12 +232,9 @@ export const missions: Record<MissionId, Mission> = {
     name: 'Steel Sky',
     lighting: 'day',
     story:
-      'Four tanks guard the crossing. Three jets have orders to intercept the evacuation of the island hospital.',
-    objective: 'Return six hospital staff to base.',
-    passengers: 6,
-    pickup: { x: 104, y: 0 },
-    reach: 104,
-    military: { patrols: [24, 45, 66, 87], jets: 3 },
+      'Three teams have finished sabotaging an enemy convoy. Four tanks and three jets are hunting them.',
+    objective: 'Extract six troopers from behind enemy lines.',
+    ...field([38, 38, 71, 71, 104, 104], [24, 54, 86, 117], [47, 79], 3),
   },
   'first-contact': {
     ...service,
@@ -261,13 +242,10 @@ export const missions: Record<MissionId, Mission> = {
     name: 'First Contact',
     lighting: 'night',
     story:
-      'Two alien saucers have silenced the island radar. Tanks hold the bridges and three hostile jets still patrol the coast.',
+      'Two alien saucers are tracking our recon teams. Enemy armor and jets still control the valley.',
     objective:
-      'Evacuate six radar operators to base. Dodge the violet volleys or shoot down the saucers.',
-    passengers: 6,
-    pickup: { x: 104, y: 0 },
-    reach: 104,
-    military: { patrols: [24, 45, 66, 87], jets: 3, saucers: [38, 67] },
+      'Recover all six scouts under cover of darkness. Dodge the violet volleys or shoot down the saucers.',
+    ...field([38, 38, 71, 71, 104, 104], [24, 54, 86, 117], [47, 79], 3, [26, 56]),
   },
 }
 export const timeLeft = ({ ticksLeft, mission }: { ticksLeft: number; mission: Mission }) =>

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { interceptor, tank, causeway, saucer } from './models'
+import { interceptor, tank, woodland, saucer } from './models'
 import { missions } from './missions'
 import type { Flight } from './game'
 import { terrainHeight } from './tide'
@@ -29,8 +29,11 @@ export function battlefield(world: T.Scene) {
   for (const u of aliens) group.add(u.body)
   const patrols = Array.from({ length: tankCount }, () => tank())
   for (const t of patrols) group.add(t.body)
-  const bridges = Array.from({ length: tankCount }, () => causeway())
-  group.add(...bridges)
+  const { land, trees } = woodland(
+    Math.max(...Object.values(missions).map(m => m.reach)),
+    Math.max(...levels.map(m => m?.trees.length ?? 0)),
+  )
+  group.add(land)
   const ball = new T.SphereGeometry(1, 8, 6)
   const sparks = Array.from({ length: 60 }, () => {
     const mesh = new T.Mesh(ball, new T.MeshBasicMaterial())
@@ -56,12 +59,18 @@ export function battlefield(world: T.Scene) {
       jet.position.set(j.x, j.y, 0)
       lane.position.set(j.x, j.y, -1)
     })
-    bridges.forEach((b, i) => {
-      b.visible = i < f.tanks.length
-      patrols[i].body.visible = false
-    })
+    const field = f.mission.military
+    land.visible = !!field
+    if (field)
+      trees.forEach((tree, i) => {
+        const pine = field.trees[i]
+        tree.visible = !!pine
+        if (!pine) return
+        tree.position.x = pine.x
+        tree.scale.y = pine.height
+      })
+    for (const patrol of patrols) patrol.body.visible = false
     f.tanks.forEach((t, i) => {
-      bridges[i].position.x = t.center
       const { body, gun, aim } = patrols[i]
       body.visible = t.alive
       body.position.x = t.x

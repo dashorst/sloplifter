@@ -1,13 +1,14 @@
 import { expect, test } from 'vitest'
 import { combat } from './combat'
-import { initial, dt } from './game'
+import { initial, dt, step } from './game'
 import { militaryLevels, militaryLevel } from './missions'
 import { guide } from './hud'
-import { seaLevel } from './tide'
+import { loadout } from './upgrades'
+import { surface } from './tide'
 
-test('the military coast stays dry and the interceptor waits for a passenger', () => {
+test('the valley has continuous ground and the interceptor waits for a passenger', () => {
   const f = { ...initial('crossfire'), x: 40, y: 8 }
-  expect(seaLevel(f)).toBeLessThan(f.mission.pickup.y)
+  expect(surface(f, 18)).toBe(0)
   combat(f, false, false, dt)
   expect(f.jets[0].active).toBe(false)
   f.aboard = 1
@@ -16,7 +17,7 @@ test('the military coast stays dry and the interceptor waits for a passenger', (
 })
 
 test('a saucer holds its warning angle and fires three rounds after a second', () => {
-  const f = { ...initial('first-contact'), x: 30, y: 10 }
+  const f = { ...initial('first-contact'), x: 18, y: 10 }
   combat(f, false, false, dt)
   expect(guide(f)).toBe('⚠ ALIEN LOCK')
   f.y = 5
@@ -30,7 +31,7 @@ test('a saucer holds its warning angle and fires three rounds after a second', (
 })
 
 test('a gun hit cancels a charging saucer and leaves the other on station', () => {
-  const f = { ...initial('first-contact'), x: 30, y: 10 }
+  const f = { ...initial('first-contact'), x: 18, y: 10 }
   for (let i = 0; i < 70; i++) combat(f, i === 0, false, dt)
   expect(f.saucers.map(u => u.alive)).toEqual([false, true])
   expect(f.shots.some(s => s.plasma)).toBe(false)
@@ -70,4 +71,42 @@ test('interceptors launch independently as the loaded helicopter crosses each se
   f.shots.push({ x: target.x, y: target.y, vx: 0, vy: 0, enemy: false })
   combat(f, false, false, dt)
   expect(f.jets.map(j => j.destroyed)).toEqual([false, true, false])
+})
+
+test('troopers patrol, gather outside the skids and scatter on liftoff', () => {
+  const f = initial('breakwater', loadout(['seats']))
+  const start = f.people[0].x
+  for (let i = 0; i < 60; i++) step(f, 0, 0)
+  expect(f.people[0].x).not.toBe(start)
+  f.x = 51
+  f.y = 2
+  for (let i = 0; i < 75; i++) step(f, 0, 0)
+  expect(f.people.every(p => p.gathering && f.x - p.x >= 2)).toBe(true)
+  f.y = 0
+  for (let i = 0; i < 12; i++) step(f, 0, 0)
+  step(f, 0, 1)
+  expect(f.people.every(p => p.scatter > 0)).toBe(true)
+  for (let i = 0; i < 45; i++) step(f, 0, 1)
+  expect(Math.abs(f.people[1].x - f.people[0].x)).toBeGreaterThan(5)
+})
+
+test('a landing away from any pad picks up the far squad first', () => {
+  const f = initial('ferry-road', loadout(['seats']))
+  f.x = 66
+  f.y = 0.01
+  f.vy = -0.2
+  for (let i = 0; i < 180; i++) step(f, 0, 0)
+  expect(f.end).toBe('')
+  expect(f.aboard).toBe(2)
+  expect(f.people.map(p => p.origin)).toEqual([60, 60, 31, 31])
+})
+
+test('the forest is solid but a cleared tank position is landable', () => {
+  const f = { ...initial('breakwater'), x: 21, y: 1 }
+  step(f, 0, 0)
+  expect(f.end).toMatch(/^Tree/)
+  const clear = { ...initial('breakwater'), x: 31, y: 0 }
+  clear.tanks[0].alive = false
+  step(clear, 0, 0)
+  expect(clear.end).toBe('')
 })

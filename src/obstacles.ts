@@ -14,6 +14,13 @@ export const trees = Array.from({ length: 6 }, (_, i) => ({
 function obstacle(x: number, y: number, { mission }: Flight) {
   const cave = mission.setting === 'cave',
     pickup = mission.pickup.x
+  if (mission.military) {
+    for (const tree of mission.military.trees) {
+      const dx = Math.abs(x - tree.x)
+      if (y <= tree.height && (dx < 0.16 || dx < 1.15 * (1 - y / tree.height))) return 'Tree'
+    }
+    return
+  }
   const dx = Math.abs(x - (cave ? lookoutX : lighthouse))
   if (
     (cave || mission.lighthouse) &&
@@ -48,7 +55,8 @@ export function collision(f: Flight) {
   function check(x: number, y: number, part: string) {
     const px = f.x + c * x - s * y,
       py = f.y + s * x + c * y
-    if (!cave && px <= quayEdge && f.x > quayEdge && py < 3) return 'Seawall · ' + part
+    if (!cave && px <= quayEdge && f.x > quayEdge && py < 3)
+      return (m.military ? 'Embankment · ' : 'Seawall · ') + part
     if (f.sealed && px >= 15) return 'Rock wall · ' + part
     const hit =
       m.setting === 'cave' && px > 0
@@ -75,5 +83,6 @@ export function collision(f: Flight) {
     const boom = check(side * (-2.61 + 1.55 * u), 1.39 - 0.25 * u, 'tail boom')
     if (boom) return boom
   }
-  if (f.y <= 0 && f.tanks.some(t => Math.abs(f.x - t.center) <= 6.5)) return 'Bridge · skids'
+  if (!m.military && f.y <= 0 && f.tanks.some(t => Math.abs(f.x - t.center) <= 6.5))
+    return 'Bridge · skids'
 }

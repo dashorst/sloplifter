@@ -1,3 +1,4 @@
+import { runToChopper } from './field'
 import { missions, type MissionId } from './missions'
 import { quayEdge, shoreline } from './coast'
 import { hazards, quake } from './quake'
@@ -12,8 +13,19 @@ export function initial(id: MissionId = 'rising-tide', specs = loadout(), random
   const quakes = mission.clock?.kind === 'collapse'
   const pickup = mission.pickup.x
   const people = Array.from({ length: mission.passengers }, (_, i) => {
-    const origin = pickup + 2 + i * (cave ? 0.55 : 0.68)
-    return { x: origin, origin, stride: 0, walking: false, safe: false }
+    const origin = mission.military?.positions[i] ?? pickup + 2 + i * (cave ? 0.55 : 0.68)
+    return {
+      id: i,
+      time: 0,
+      escape: 0,
+      scatter: 0,
+      gathering: false,
+      x: mission.military ? origin + 3 * Math.sin(i * 2.4) : origin,
+      origin,
+      stride: 0,
+      walking: false,
+      safe: false,
+    }
   })
   return {
     random,
@@ -113,7 +125,10 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
     f.end = impact
     return
   }
-  const pad = [0, f.mission.pickup.x].findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
+  const pad =
+    f.mission.military && f.x > quayEdge
+      ? 1
+      : [0, f.mission.pickup.x].findIndex(p => f.x >= p - 3.6 && f.x <= p + 3.6)
   const ground = surface(f, f.x)
   if (f.y <= ground && pad >= 0) {
     if (!grounded) {
@@ -167,7 +182,9 @@ function transfer(f: Flight, pad: number) {
     f.timer = 0
   }
   const next = f.exited + f.aboard
+  if (f.mission.military) runToChopper(f, pad === 1, door)
   f.people.forEach((person, i) => {
+    if (f.mission.military && i >= f.exited) return
     person.walking = false
     if (i >= f.exited && i < next) return
     const approaching = pad === 1 && f.aboard < f.specs.capacity && i >= next

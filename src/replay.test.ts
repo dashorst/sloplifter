@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { militaryLevels, missionIds, type MissionId } from './missions'
+import { militaryLevels, missions, missionIds, type MissionId } from './missions'
 import { initial, step, type Flight } from './game'
 import { loadout } from './upgrades'
 import { allPickedUp } from './rescue'
@@ -114,7 +114,19 @@ function ferry(altitude = 12): Pilot {
     const grounded = f.y === surface(f, f.x) && f.vy === 0
     if (leg === 'board' && (f.aboard === f.specs.capacity || allPickedUp(f))) leg = 'back'
     if (leg === 'unload' && !f.aboard) leg = 'out'
-    const target = leg === 'out' || leg === 'board' ? f.mission.pickup.x - 1.2 : 0
+    if (
+      leg === 'board' &&
+      f.mission.military &&
+      f.aboard &&
+      f.people[f.exited + f.aboard]?.origin !== f.people[f.exited + f.aboard - 1].origin
+    )
+      leg = 'back'
+    const target =
+      leg === 'out' || leg === 'board'
+        ? f.mission.military
+          ? (f.people[f.exited + f.aboard]?.origin ?? 0)
+          : f.mission.pickup.x - 1.2
+        : 0
     const dx = target - f.x
     const near = Math.abs(dx) < 0.6 && Math.abs(f.vx) < 0.3
     if (grounded && near) {
@@ -228,16 +240,21 @@ test.each(militaryLevels)(
       [],
       (f, tick) => {
         const input = high(f, tick)
-        input[3] = f.saucers.some(
-          u =>
-            u.alive &&
-            f.y > u.y + 2 &&
-            Math.abs(u.x - f.x - f.vx * Math.sqrt((f.y + 0.2 - u.y) / 9)) < 0.25,
-        )
+        input[3] =
+          f.tanks.some(
+            t => t.alive && f.y > 5 && Math.abs(t.x - f.x - f.vx * Math.sqrt((f.y - 0.8) / 9)) < 1,
+          ) ||
+          f.saucers.some(
+            u =>
+              u.alive &&
+              f.y > u.y + 2 &&
+              Math.abs(u.x - f.x - f.vx * Math.sqrt((f.y + 0.2 - u.y) / 9)) < 0.25,
+          )
         return input
       },
       48000,
     )
     expect(sim.end, JSON.stringify(sim)).toBe('Mission complete')
+    expect(sim.saved).toBe(missions[mission].passengers)
   },
 )

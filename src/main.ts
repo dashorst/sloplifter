@@ -90,6 +90,8 @@ const people = Array.from(
   { length: Math.max(...missionIds.map(id => missions[id].passengers)) },
   () => person(),
 )
+const troopers = people.map(() => person(false, true))
+world.add(...troopers.map(p => p.body))
 const daisy = person(true)
 world.add(daisy.body)
 const wreck = wreckage(world, heli)
@@ -550,7 +552,7 @@ function frame(now: number) {
   drawRocks(f)
   drawBattle(f, !intro)
   const level = seaLevel(f)
-  drawSurf(!intro && !cave, level, spin / 23)
+  drawSurf(!intro && !cave && !m.military, level, spin / 23)
   base.position.y = quayHeight
   base.visible = !cave && !intro
   city.visible = !m.military
@@ -560,7 +562,7 @@ function frame(now: number) {
   birds.flock.visible = !cave
   lookout.visible = cave
   house.position.x = m.pickup.x
-  house.visible = !intro && !cave
+  house.visible = !intro && !cave && !m.military
   tunnel.visible = m.setting === 'cave' && m.route === passage
   twilight.visible = m.setting === 'cave' && m.route === gallery
   shelter.visible = cave
@@ -577,7 +579,8 @@ function frame(now: number) {
   daisy.body.visible = false
   people.forEach((model, i) => {
     model.body.visible = false
-    const p = m.client ? daisy : model
+    troopers[i].body.visible = false
+    const p = m.client ? daisy : m.military ? troopers[i] : model
     const waiting = i >= f.exited + f.aboard
     const person = f.people[i]
     if (!person) return

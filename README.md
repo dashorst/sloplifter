@@ -46,15 +46,20 @@ costs none, so you can retry. Losing the last helicopter ends the run.
 
 Completing High Pass unlocks this seven-level chapter.
 
-| Level | Mission       | Civilians | Tanks | Jets | Saucers |
-| ----- | ------------- | --------: | ----: | ---: | ------: |
-| 1     | Breakwater    |         2 |     1 |    0 |       0 |
-| 2     | Ferry Road    |         4 |     1 |    0 |       0 |
-| 3     | Long Column   |         6 |     2 |    0 |       0 |
-| 4     | Crossfire     |         4 |     2 |    1 |       0 |
-| 5     | Double Pass   |         5 |     3 |    2 |       0 |
-| 6     | Steel Sky     |         6 |     4 |    3 |       0 |
-| 7     | First Contact |         6 |     4 |    3 |       2 |
+| Level | Mission       | Troopers | Tanks | Jets | Saucers |
+| ----- | ------------- | -------: | ----: | ---: | ------: |
+| 1     | Breakwater    |        2 |     1 |    0 |       0 |
+| 2     | Ferry Road    |        4 |     1 |    0 |       0 |
+| 3     | Long Column   |        6 |     2 |    0 |       0 |
+| 4     | Crossfire     |        4 |     2 |    1 |       0 |
+| 5     | Double Pass   |        5 |     3 |    2 |       0 |
+| 6     | Steel Sky     |        6 |     4 |    3 |       0 |
+| 7     | First Contact |        6 |     4 |    3 |       2 |
+
+Troopers patrol in groups behind enemy lines. Fly low and slow near a group
+to call them over. Land anywhere clear of trees, troops and tanks to board.
+Take off and the remaining troops scatter. You can visit groups in any order.
+Only the airbase needs a marked pad. The map shows troops and armor in explored terrain.
 
 Each jet covers a separate stretch of the return flight and attacks when you
 have passengers aboard. Change altitude to clear its marked lane. At night
@@ -99,11 +104,11 @@ The smoke test skips WebKit when it is not installed. Set `CHROMIUM_PATH` to use
 another Chromium build and `SMOKE_SHOTS` to choose the screenshot folder.
 Real Safari and iOS touch testing remain open.
 
-### Bridge patrols
+### Armored patrols
 
 Hold Space to fire along the helicopter’s pitch. Press F while airborne to
 drop a bomb. It carries your velocity at release, so lead the target or hover
 for a vertical drop. Touchscreens have Fire and Bomb buttons. Keep the blast
-clear of waiting islanders. A red dotted line shows the locked trajectory.
+clear of waiting troops. A red dotted line shows the locked trajectory.
 Move off it before the tank fires. The health gauge shows remaining armor.
 You can also fly past the patrols without engaging them.

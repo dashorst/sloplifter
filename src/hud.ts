@@ -1,3 +1,4 @@
+import { nearestSquad, rallyRange } from './field'
 import { shaft } from './cave'
 import { fleetSize, runScore, type Run, type Settlement, type Standing } from './campaign'
 import { missions, numberOf } from './missions'
@@ -21,7 +22,8 @@ export function timer(f: Flight) {
 export function guide(f: Flight) {
   const { hud, pickup } = f.mission
   const home = baseHeight(f.mission)
-  const target = f.aboard === f.specs.capacity || allPickedUp(f) ? 0 : pickup.x,
+  const squad = f.mission.military ? nearestSquad(f) : undefined
+  const target = f.aboard === f.specs.capacity || allPickedUp(f) ? 0 : (squad ?? pickup.x),
     delta = target - f.x
   const direction = target ? hud.destination + ' → ' : '← ' + hud.home + ' '
   let text = direction + Math.round(Math.abs(delta) * 10) + ' m'
@@ -29,12 +31,20 @@ export function guide(f: Flight) {
     if (f.y > (target ? pickup.y : home)) text = 'OVER ' + (target ? hud.over : 'BASE')
     else text = target ? 'BOARDING' : f.aboard ? 'UNLOADING' : 'AT BASE'
   }
+  if (squad !== undefined && target) {
+    text =
+      Math.abs(delta) <= rallyRange && f.y < 3.5
+        ? f.y === 0
+          ? 'BOARDING'
+          : 'TROOPS NEAR'
+        : (delta < 0 ? '← TROOPS ' : 'TROOPS → ') + Math.round(Math.abs(delta) * 10) + ' m'
+  }
   if (f.y === home && Math.abs(f.x) <= 3.6 && f.aboard) text = 'UNLOADING'
   if (hud.shaft && target && delta < -3.6) text = '← SHAFT ' + Math.round(-delta * 10) + ' m'
   if (hud.shaft && f.x > shaft.left && f.y < 2 && !target) text = '↑ SHAFT'
   if (hud.shaft && target && Math.abs(delta) <= 3.6 && f.y > pickup.y)
     text = '↓ ' + Math.ceil((f.y - pickup.y) * 10) + ' m'
-  if (f.lossTimer) text = 'CIVILIAN LOST'
+  if (f.lossTimer) text = f.mission.military ? 'TROOPER LOST' : 'CIVILIAN LOST'
   else if (f.blastWarning) text = f.flash ? 'BLAST HIT' : 'BLAST WAVE'
   else if (f.flash) text = 'HIT'
   else if (f.jets.some(j => j.active && j.x < f.x)) text = '← JET'

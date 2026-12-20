@@ -68,7 +68,8 @@ export function routeMap(canvas: HTMLCanvasElement) {
     for (let i = Math.max(0, Math.ceil(x(left))); i < Math.min(w, x(right)); i++) {
       const pos = (i * span) / w - 14
       const level = y(terrainHeight(f, pos))
-      const sea = m.setting !== 'cave' && pos > quayEdge && pos < shoreline(m.pickup.x)
+      const sea =
+        !m.military && m.setting !== 'cave' && pos > quayEdge && pos < shoreline(m.pickup.x)
       ctx.fillStyle = sea ? '#216995' : '#407775'
       ctx.fillRect(i, level, 1, h)
       ctx.fillStyle = sea ? '#62ceff' : '#83d6be'
@@ -81,12 +82,20 @@ export function routeMap(canvas: HTMLCanvasElement) {
       for (const [pos, , roof] of m.route) if (pos >= 15) ctx.lineTo(x(pos), y(roof))
       ctx.lineTo(x(m.route[m.route.length - 1][0]), 0)
       ctx.fill()
+    } else if (m.military) {
+      ctx.fillStyle = '#459562'
+      for (const tree of m.military.trees)
+        ctx.fillRect(x(tree.x) - 3, y(tree.height), 6, y(0) - y(tree.height))
+      ctx.fillStyle = '#ffe995'
+      for (const p of f.people.slice(f.exited + f.aboard)) ctx.fillRect(x(p.x) - 3, y(1) - 4, 6, 9)
+      ctx.fillStyle = '#ff594b'
+      for (const t of f.tanks) if (t.alive) ctx.fillRect(x(t.x) - 7, y(1.5), 14, 9)
     } else {
       if (m.lighthouse) ctx.fillRect(x(lighthouse) - 5, y(10), 10, 70)
       ctx.fillRect(x(m.pickup.x + cottage) - 9, y(3), 18, 30)
     }
     ctx.fillStyle = '#ffdc70'
-    for (const pad of [0, m.pickup.x])
+    for (const pad of m.military ? [0] : [0, m.pickup.x])
       ctx.fillRect(x(pad - 3.6), y(terrainHeight(f, pad)) - 5, x(3.6) - x(-3.6), 6)
     ctx.restore()
     if (beam) {

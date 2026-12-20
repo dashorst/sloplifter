@@ -1,3 +1,4 @@
+import { fireGuide } from './fire'
 import { nearestSquad, rallyRange } from './field'
 import { shaft } from './cave'
 import { fleetSize, runScore, type Run, type Settlement, type Standing } from './campaign'
@@ -44,6 +45,7 @@ export function guide(f: Flight) {
   if (hud.shaft && f.x > shaft.left && f.y < 2 && !target) text = '↑ SHAFT'
   if (hud.shaft && target && Math.abs(delta) <= 3.6 && f.y > pickup.y)
     text = '↓ ' + Math.ceil((f.y - pickup.y) * 10) + ' m'
+  if (f.mission.fire) text = fireGuide(f) ?? text
   if (f.lossTimer) text = f.mission.military ? 'TROOPER LOST' : 'CIVILIAN LOST'
   else if (f.blastWarning) text = f.flash ? 'BLAST HIT' : 'BLAST WAVE'
   else if (f.flash) text = 'HIT'

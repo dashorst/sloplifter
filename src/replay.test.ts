@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import {
+  fireLevels,
   caveLevels,
   waterLevels,
   militaryLevels,
@@ -9,6 +10,7 @@ import {
 } from './missions'
 import { initial, step, type Flight } from './game'
 import { loadout } from './upgrades'
+import { blocked, lake } from './fire'
 import { allPickedUp } from './rescue'
 import { seaLevel, surface, terrainHeight } from './tide'
 import { floorAt, rock } from './cave'
@@ -118,6 +120,21 @@ function ferry(altitude = 12): Pilot {
   }
   return f => {
     const cave = f.mission.setting === 'cave'
+    if (blocked(f)) {
+      const full = f.fire.fill === 60
+      const x = full ? f.fire.fronts.filter(p => !p.out).at(-1)!.x : lake
+      const dx = x - f.x
+      const goal = !full && Math.abs(dx) < 3 ? 2.5 : 11
+      const vx = f.y < 9 ? 0 : Math.max(-6, Math.min(6, dx * 0.56))
+      const vy = Math.max(-4, Math.min(4, (goal - f.y) * 1.2))
+      return [
+        f.vx < vx - 0.18 ? 1 : f.vx > vx + 0.18 ? -1 : 0,
+        f.vy < vy - 0.12 ? 1 : f.vy > vy + 0.12 ? -1 : 0,
+        false,
+        full && Math.abs(dx) < 1.5,
+        false,
+      ]
+    }
     const grounded = f.y === surface(f, f.x) && f.vy === 0
     if (leg === 'board' && (f.aboard === f.specs.capacity || allPickedUp(f))) leg = 'back'
     if (leg === 'unload' && !f.aboard) leg = 'out'
@@ -273,5 +290,10 @@ test.each(waterLevels.slice(2))('%s can be flown with an upgraded rescue cabin',
 
 test.each(caveLevels.slice(2, -1))('%s has a navigable round trip', id => {
   const { sim } = replay(id, ['seats', 'seat3'], ferry(), 15000)
+  expect(sim.saved, JSON.stringify(sim)).toBe(missions[id].passengers)
+})
+
+test.each(fireLevels)('%s permits containment and evacuation before the deadline', id => {
+  const { sim } = replay(id, ['seats', 'seat3', 'seat4'], ferry(), 20000)
   expect(sim.saved, JSON.stringify(sim)).toBe(missions[id].passengers)
 })

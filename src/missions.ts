@@ -1,4 +1,4 @@
-import { field } from './field'
+import { field, forest } from './field'
 import { cavePickup, gallery, galleryPickup, passage, ridge, shaft } from './cave'
 import { tideTicks } from './tide'
 
@@ -32,9 +32,20 @@ export const caveLevels = [
   'black-vein',
   'high-pass',
 ] as const
+export const fireLevels = [
+  'pine-hollow',
+  'ash-road',
+  'red-sky',
+  'bucket-run',
+  'firebreak',
+  'twin-fronts',
+  'ember-lake',
+  'inferno',
+] as const
 export const chapters = [
   { name: 'Water Rescue', levels: waterLevels },
   { name: 'Cave Rescue', levels: caveLevels },
+  { name: 'Fire Rescue', levels: fireLevels },
   { name: 'Military Service', levels: militaryLevels },
 ] as const
 export const missionIds = chapters.flatMap(c => [...c.levels])
@@ -67,6 +78,7 @@ type Common = {
   // Past this x only the cabin light shows the cave, and the map charts only what it struck.
   dark?: number
   clock?: Clock
+  fire?: { fronts: number; required: boolean; trees: { x: number; height: number }[] }
   offshore?: 'rig' | 'ship'
   wind?: number
   military?: ReturnType<typeof field>['military']
@@ -189,6 +201,53 @@ function cavern(
   }
 }
 
+function wildfire(
+  id: (typeof fireLevels)[number],
+  name: string,
+  story: string,
+  x: number,
+  passengers: number,
+  seconds: number,
+  drops: number,
+  night = false,
+): Mission {
+  const objective = drops
+    ? 'Hover low and slow over the lake below 40 m to fill. Press F or Water above each blaze. Put out ' +
+      drops +
+      (drops === 1 ? ' fire' : ' fires') +
+      ', refilling between drops, then rescue all ' +
+      passengers +
+      '.'
+    : 'Fly above the flames. Bring all ' +
+      passengers +
+      ' residents home before the fire reaches their cabin.'
+  return {
+    id,
+    name,
+    story,
+    objective,
+    setting: 'coast',
+    shops: false,
+    lighthouse: false,
+    pickup: { x, y: 0 },
+    reach: x,
+    passengers,
+    lighting: night ? 'night' : 'day',
+    clock: { kind: 'deadline', ticks: seconds * 60, failure: 'Forest overrun' },
+    fire: {
+      fronts: drops || 1,
+      required: drops > 0,
+      trees: forest([17, x - 12, ...(x > 85 ? [50] : [])]),
+    },
+    hud: {
+      banner: 'FIRE RESCUE',
+      destination: 'CABIN',
+      over: 'CABIN',
+      home: 'BASE',
+      timer: countdown('FIRE'),
+    },
+  }
+}
 export const missions: Record<MissionId, Mission> = {
   daisy: {
     id: 'daisy',
@@ -427,6 +486,81 @@ export const missions: Record<MissionId, Mission> = {
     clock: { kind: 'collapse', ticks: collapseTicks, failure: 'Cave sealed' },
     hud: { ...alpine, timer: countdown('COLLAPSE') },
   },
+  'pine-hollow': wildfire(
+    'pine-hollow',
+    'Pine Hollow',
+    'Lightning struck the pines near a lakeside home. Two residents are waiting by the cabin.',
+    62,
+    2,
+    105,
+    0,
+  ),
+  'ash-road': wildfire(
+    'ash-road',
+    'Ash Road',
+    'The forest road is blocked by burning timber. Three neighbours are cut off.',
+    78,
+    3,
+    155,
+    0,
+  ),
+  'red-sky': wildfire(
+    'red-sky',
+    'Red Sky',
+    'Four campers have taken shelter with a ranger after dark. The last road out is burning.',
+    92,
+    4,
+    210,
+    0,
+    true,
+  ),
+  'bucket-run': wildfire(
+    'bucket-run',
+    'Bucket Run',
+    'A fire blocks the footpath from the cabin. Your aircraft now carries a water tank.',
+    70,
+    2,
+    155,
+    1,
+  ),
+  firebreak: wildfire(
+    'firebreak',
+    'Firebreak',
+    'The flames have jumped the ridge. Three residents cannot reach the clearing.',
+    90,
+    3,
+    200,
+    1,
+  ),
+  'twin-fronts': wildfire(
+    'twin-fronts',
+    'Twin Fronts',
+    'Two separate fires have trapped a family in the valley. Each needs a full tank.',
+    96,
+    3,
+    225,
+    2,
+  ),
+  'ember-lake': wildfire(
+    'ember-lake',
+    'Ember Lake',
+    'Embers have ignited two stands of timber after sunset. Four people are sheltering beyond them.',
+    104,
+    4,
+    285,
+    2,
+    true,
+  ),
+  inferno: wildfire(
+    'inferno',
+    'Inferno',
+    'Three fire fronts are closing on the last inhabited cabin in the valley.',
+    118,
+    4,
+    315,
+    3,
+    true,
+  ),
   breakwater: {
     ...service,
     id: 'breakwater',

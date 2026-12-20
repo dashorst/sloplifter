@@ -1,3 +1,5 @@
+import { blocked } from './fire'
+import { wildfireScene } from './wildfire'
 import { harbor, gulls } from './harbor'
 import { quayEdge, shoreline } from './coast'
 import { wreckage } from './wreck'
@@ -61,6 +63,7 @@ const world = new T.Scene(),
   camera = new T.OrthographicCamera()
 const drawNight = nightGallery(world)
 const drawRocks = rockfalls(world)
+const drawFire = wildfireScene(world)
 const drawBattle = battlefield(world)
 const beam = searchlight(world)
 const smoke = damageSmoke(world)
@@ -71,10 +74,11 @@ world.add(sun, new T.HemisphereLight(0xfffaff, 0x9397bb, 1.85))
 const civilian = helicopter(),
   transport = helicopter(true),
   base = island(true),
+  cabin = island(false, false, false, true),
   house = island(false)
 const rig = offshoreDeck(true),
   ship = offshoreDeck(false)
-world.add(rig, ship)
+world.add(rig, ship, cabin)
 const city = harbor(),
   airbase = harbor(true),
   birds = gulls()
@@ -245,6 +249,7 @@ function change(next: Mode) {
   document.querySelectorAll<HTMLElement>('[data-weapon]').forEach(control => {
     control.hidden = !f.specs.armed
   })
+  el('water').hidden = !f.mission.fire?.required
   el('front').hidden = f.mission.setting !== 'cave'
   el('pause').hidden = document.querySelector('section')!.hidden = !flying
   if (cockpit || kind === 'crash') return
@@ -505,6 +510,7 @@ function updateInstruments() {
   el('tide').textContent = clock.text
   el('tide').classList.toggle('urgent', clock.urgent)
   el('guide').textContent = guide(f)
+  if (f.mission.fire?.required) el('water').textContent = f.fire.fill === 60 ? 'Drop' : 'Water'
   const health = f.armor
   if (
     el('health').getAttribute('aria-valuenow') !== String(health) ||
@@ -558,8 +564,9 @@ function frame(now: number) {
   smoke(f, mode.kind === 'fly' ? elapsed : 0)
   drawRocks(f)
   drawBattle(f, !intro)
+  drawFire(f, spin / 23)
   const level = seaLevel(f)
-  drawSurf(!intro && !cave && !m.military, level, spin / 23)
+  drawSurf(!intro && !cave && !m.military && !m.fire, level, spin / 23)
   base.position.y = quayHeight
   base.visible = !cave && !intro
   city.visible = !m.military
@@ -569,7 +576,9 @@ function frame(now: number) {
   birds.flock.visible = !cave
   lookout.visible = cave
   house.position.x = m.pickup.x
-  house.visible = !intro && !cave && !m.military && !m.offshore
+  cabin.visible = !!m.fire
+  cabin.position.x = m.pickup.x
+  house.visible = !intro && !cave && !m.military && !m.offshore && !m.fire
   rig.visible = m.offshore === 'rig'
   ship.visible = m.offshore === 'ship'
   rig.position.x = ship.position.x = m.pickup.x
@@ -587,7 +596,8 @@ function frame(now: number) {
     m.lighting === 'dusk' ? 2.4 - 1.6 * Math.min(1, Math.max(0, (f.x - 12) / 32)) : 2.4
   sun.intensity = m.lighting === 'night' ? 0.65 : daylight + (0.65 - daylight) * darkness(m, f.x)
   buoys.forEach((b, i) => {
-    b.visible = !intro && !cave && !m.military && quayEdge + 11 * (i + 1) < shoreline(m.pickup.x)
+    b.visible =
+      !intro && !cave && !m.military && !m.fire && quayEdge + 11 * (i + 1) < shoreline(m.pickup.x)
     b.position.set(quayEdge + 11 * (i + 1), level + 0.12 * Math.sin(i + spin * 0.1), 0)
   })
   daisy.body.visible = false
@@ -598,7 +608,7 @@ function frame(now: number) {
     const waiting = i >= f.exited + f.aboard
     const person = f.people[i]
     if (!person) return
-    p.body.visible = !intro && (i < f.exited || waiting)
+    p.body.visible = !intro && (i < f.exited || (waiting && !blocked(f)))
     p.body.position.set(person.x, 0, 1.8 + i * 0.04)
     p.pose(person.stride, person.walking, waiting)
     p.body.position.y += waiting ? m.pickup.y : baseHeight(m)

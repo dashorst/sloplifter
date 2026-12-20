@@ -14,12 +14,13 @@ export const trees = Array.from({ length: 6 }, (_, i) => ({
 function obstacle(x: number, y: number, { mission }: Flight) {
   const cave = mission.setting === 'cave',
     pickup = mission.pickup.x
-  if (mission.military) {
-    for (const tree of mission.military.trees) {
+  const woods = mission.military ?? mission.fire
+  if (woods) {
+    for (const tree of woods.trees) {
       const dx = Math.abs(x - tree.x)
       if (y <= tree.height && (dx < 0.16 || dx < 1.15 * (1 - y / tree.height))) return 'Tree'
     }
-    return
+    if (mission.military) return
   }
   const dx = Math.abs(x - (cave ? lookoutX : lighthouse))
   if (

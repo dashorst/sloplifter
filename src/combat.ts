@@ -6,7 +6,17 @@ import type { Flight } from './game'
 
 export type RescueCue = 'board' | 'exit' | 'safe'
 export type Cue =
-  RescueCue | 'rumble' | 'release' | 'alert' | 'gun' | 'cannon' | 'hit' | 'explosion'
+  | RescueCue
+  | 'filled'
+  | 'quenched'
+  | 'splash'
+  | 'rumble'
+  | 'release'
+  | 'alert'
+  | 'gun'
+  | 'cannon'
+  | 'hit'
+  | 'explosion'
 type Shot = {
   x: number
   y: number

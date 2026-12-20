@@ -58,9 +58,28 @@ costs none, so you can retry. Losing the last helicopter ends the run.
 7. **Black Vein** — Follow the light through two low arches.
 8. **High Pass** — Bring three hikers back to the lookout before the cave seals after three minutes.
 
+### Fire Rescue
+
+Fly above the burning trees. Flames grow taller and move toward the cabin as the clock runs down.
+Starting with Bucket Run, residents stay inside until all marked fires are out.
+Hover below 40 metres above the blue lake for one second to fill the tank.
+Press F or tap Water to drop a load. Water carries your horizontal speed.
+Return to the lake after each drop, then land at the cabin and evacuate everyone.
+
+| Level | Flight      | Residents | Required drops |
+| ----- | ----------- | --------: | -------------: |
+| 1     | Pine Hollow |         2 |              0 |
+| 2     | Ash Road    |         3 |              0 |
+| 3     | Red Sky     |         4 |              0 |
+| 4     | Bucket Run  |         2 |              1 |
+| 5     | Firebreak   |         3 |              1 |
+| 6     | Twin Fronts |         3 |              2 |
+| 7     | Ember Lake  |         4 |              2 |
+| 8     | Inferno     |         4 |              3 |
+
 ### Military Service
 
-Completing High Pass unlocks this seven-level chapter.
+Completing Inferno unlocks this chapter.
 
 | Level | Mission       | Troopers | Starting tanks | Jets | Saucers |
 | ----- | ------------- | -------: | -------------: | ---: | ------: |

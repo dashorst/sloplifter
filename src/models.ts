@@ -116,7 +116,7 @@ export function lighthouseModel() {
   add(g, red, lighthouse, 6.68, -2, 1.8, 0.65, 1.7, new T.ConeGeometry(0.5, 1, 8))
   return g
 }
-export function island(home: boolean, shelter = false, alpine = false) {
+export function island(home: boolean, shelter = false, alpine = false, forest = false) {
   const g = new T.Group(),
     s = home ? -1 : 1
   const tower = lookoutX
@@ -128,7 +128,7 @@ export function island(home: boolean, shelter = false, alpine = false) {
     add(g, ink, i, -0.11, face + 0.01, 0.45, 0.18, 0.02).rotation.z = 0.35
   for (const x of [-3.55, 3.55]) add(g, white, x, 0.08, -1, 0.16, 0.17, 0.16)
   if (shelter) return g
-  if (!home) {
+  if (!home && !forest) {
     add(g, 0xe3aa60, 2, -1.7, 1.65, 14, 3.32, 0.2)
     add(g, 0xffdb94, 2, -0.26, 1.68, 14, 0.4, 0.21)
     add(g, 0xe3aa60, -5.7, -2.14, 1.65, 3, 3.3, 0.19).rotation.z = 0.5

@@ -1,3 +1,4 @@
+import { fireState, fightFire, blocked } from './fire'
 import { runToChopper } from './field'
 import { missions, type MissionId } from './missions'
 import { quayEdge, shoreline } from './coast'
@@ -33,6 +34,7 @@ export function initial(
     }
   })
   return {
+    fire: fireState(mission),
     random,
     nextShake: quakes ? Math.round(300 + random() * 240) : 0,
     shake: 0,
@@ -122,6 +124,7 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   f.x = Math.max(-11, Math.min(f.mission.reach + 13, f.x + f.vx * dt))
   f.y = Math.min(14, f.y + f.vy * dt)
   if (f.y === 14) f.vy = 0
+  fightFire(f, down, dt)
   combat(f, forward && !front, down, dt)
   if (f.end) return
   if (f.y < 1.5 && f.tanks.some(t => t.alive && Math.abs(t.x - f.x) < 2.45)) {
@@ -143,7 +146,8 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
       // Check once at touchdown, before anyone starts walking to the door.
       const nose = f.facing < 0 ? -1 : 1
       const victim = f.people.findIndex((person, i) => {
-        const onPad = pad === 1 ? i >= f.exited + f.aboard : i < f.exited && !person.safe
+        const onPad =
+          pad === 1 ? !blocked(f) && i >= f.exited + f.aboard : i < f.exited && !person.safe
         const offset = (person.x - f.x) * nose
         // Skid extends 1.475 aft and 1.69 forward. Allow for body width.
         return onPad && offset >= -1.475 - 0.23 && offset <= 1.69 + 0.23
@@ -171,7 +175,10 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
     f.collective = 0
   } else if (f.y <= ground)
     f.end =
-      f.mission.setting === 'cave' || f.x <= quayEdge || f.x >= shoreline(f.mission.pickup.x)
+      f.mission.setting === 'cave' ||
+      f.mission.fire ||
+      f.x <= quayEdge ||
+      f.x >= shoreline(f.mission.pickup.x)
         ? 'Rocky landing'
         : 'Lost at sea'
   if (!f.end) transfer(f, f.y === ground && Math.abs(f.vx) < 1 ? pad : -1)
@@ -195,7 +202,7 @@ function transfer(f: Flight, pad: number) {
     if (f.mission.military && i >= f.exited) return
     person.walking = false
     if (i >= f.exited && i < next) return
-    const approaching = pad === 1 && f.aboard < f.specs.capacity && i >= next
+    const approaching = !blocked(f) && pad === 1 && f.aboard < f.specs.capacity && i >= next
     const target =
       i < f.exited ? -7.5 + i * 0.78 : approaching ? door + (i - next) * 0.68 : person.origin
     const distance = target - person.x

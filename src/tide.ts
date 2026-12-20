@@ -35,7 +35,7 @@ export function surface(f: Flight, x: number) {
     return 0
   }
   if (x <= quayEdge) return quayHeight
-  if (m.military) return 0
+  if (m.military || m.fire) return 0
   if (x >= shoreline(m.pickup.x) || f.tanks.some(t => Math.abs(t.center - x) <= 5)) return 0
   return seaLevel(f)
 }

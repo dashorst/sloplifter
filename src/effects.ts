@@ -8,6 +8,7 @@ import { darkness } from './nightLight'
 export function battlefield(world: T.Scene) {
   const group = new T.Group()
   world.add(group)
+  const forests = Object.values(missions).map(m => m.military ?? m.fire)
   const levels = Object.values(missions).map(m => m.military)
   const tankCount = Math.max(
     ...levels.map(m => (m ? m.patrols.length + new Set(m.positions).size : 0)),
@@ -33,7 +34,7 @@ export function battlefield(world: T.Scene) {
   for (const t of patrols) group.add(t.body)
   const { land, trees } = woodland(
     Math.max(...Object.values(missions).map(m => m.reach)),
-    Math.max(...levels.map(m => m?.trees.length ?? 0)),
+    Math.max(...forests.map(m => m?.trees.length ?? 0)),
   )
   group.add(land)
   const ball = new T.SphereGeometry(1, 8, 6)
@@ -61,7 +62,7 @@ export function battlefield(world: T.Scene) {
       jet.position.set(j.x, j.y, 0)
       lane.position.set(j.x, j.y, -1)
     })
-    const field = f.mission.military
+    const field = f.mission.military ?? f.mission.fire
     land.visible = !!field
     if (field)
       trees.forEach((tree, i) => {

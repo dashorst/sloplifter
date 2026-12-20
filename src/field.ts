@@ -1,6 +1,11 @@
 import type { Flight } from './game'
 
 // Repeated positions are members of the same squad.
+export function forest(woods: number[]) {
+  return woods.flatMap(x =>
+    [-1.4, 0, 1.35].map((offset, i) => ({ x: x + offset, height: [3.5, 5.2, 4.2][i] })),
+  )
+}
 export function field(
   positions: number[],
   patrols: number[],
@@ -9,12 +14,7 @@ export function field(
   saucers: number[] = [],
 ) {
   const reach = Math.max(...positions)
-  const trees = woods.flatMap(x =>
-    [-1.4, 0, 1.35].map((offset, i) => ({
-      x: x + offset,
-      height: [3.5, 5.2, 4.2][i],
-    })),
-  )
+  const trees = forest(woods)
   return {
     reach,
     pickup: { x: reach, y: 0 },

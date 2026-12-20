@@ -1,3 +1,4 @@
+import { lake, lakeRadius } from './fire'
 import type { NightBeam } from './nightLight'
 import { quayEdge, shoreline, lighthouse } from './coast'
 import type { Flight } from './game'
@@ -69,7 +70,11 @@ export function routeMap(canvas: HTMLCanvasElement) {
       const pos = (i * span) / w - 14
       const level = y(terrainHeight(f, pos))
       const sea =
-        !m.military && m.setting !== 'cave' && pos > quayEdge && pos < shoreline(m.pickup.x)
+        !m.fire &&
+        !m.military &&
+        m.setting !== 'cave' &&
+        pos > quayEdge &&
+        pos < shoreline(m.pickup.x)
       ctx.fillStyle = sea ? '#216995' : '#407775'
       ctx.fillRect(i, level, 1, h)
       ctx.fillStyle = sea ? '#62ceff' : '#83d6be'
@@ -93,6 +98,13 @@ export function routeMap(canvas: HTMLCanvasElement) {
     } else {
       if (m.lighthouse) ctx.fillRect(x(lighthouse) - 5, y(10), 10, 70)
       ctx.fillRect(x(m.pickup.x + cottage) - 9, y(3), 18, 30)
+    }
+    if (m.fire) {
+      ctx.fillStyle = '#56d8ff'
+      ctx.fillRect(x(lake - lakeRadius), y(0), x(lakeRadius) - x(-lakeRadius), 12)
+      ctx.fillStyle = '#ff643c'
+      for (const front of f.fire.fronts)
+        if (!front.out) ctx.fillRect(x(front.x) - 6, y(4), 12, y(0) - y(4))
     }
     ctx.fillStyle = '#ffdc70'
     for (const pad of m.military ? [0] : [0, m.pickup.x])

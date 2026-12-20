@@ -421,7 +421,7 @@ describe('migration', () => {
     [{ daisy: 100 }, 'daisy'],
     [{ 'last-light': 400 }, 'below-the-rim'],
     [{ 'below-the-rim': 250 }, 'below-the-rim'],
-    [{ daisy: 200, 'high-pass': 400 }, 'breakwater'],
+    [{ daisy: 200, 'high-pass': 400 }, 'pine-hollow'],
   ])('paid %j unlocks up to %s', (paid, furthest) => {
     const legacy = JSON.stringify({ credits: 0, owned: [], active: [], paid })
     const run = loadRun(memory({ 'sloplifter.hangar.v1': legacy }).store, today)

@@ -21,7 +21,7 @@ import {
   type Store,
 } from './campaign'
 import { initial, step, type Flight } from './game'
-import type { MissionId } from './missions'
+import { missionIds, missions, type MissionId } from './missions'
 import { baseHeight } from './tide'
 import { loadout } from './upgrades'
 
@@ -95,7 +95,7 @@ describe('campaign order', () => {
     expect(selectable(run)).toEqual(['daisy', 'rising-tide'])
     settle(run, win('rising-tide', 3))
     settle(run, win('daisy', 1))
-    expect(selectable(run)).toEqual(['daisy', 'rising-tide', 'last-light'])
+    expect(selectable(run)).toEqual(['daisy', 'rising-tide', 'crew-change'])
   })
 
   test('the mission picker offers only unlocked missions', () => {
@@ -104,9 +104,9 @@ describe('campaign order', () => {
       primary: { id: 'rising-tide', label: 'Retry →' },
       alternatives: [{ id: 'daisy', label: '01 · Driving Miss Daisy' }],
     })
-    run.furthest = 'last-light'
+    run.furthest = 'crew-change'
     expect(actions(run, 'rising-tide', 'Mission complete')).toEqual({
-      primary: { id: 'last-light', label: 'Next mission →' },
+      primary: { id: 'crew-change', label: 'Next mission →' },
       alternatives: [
         { id: 'daisy', label: '01 · Driving Miss Daisy' },
         { id: 'rising-tide', label: 'Replay mission' },
@@ -116,29 +116,19 @@ describe('campaign order', () => {
 
   test('the briefing offers every other unlocked mission', () => {
     expect(others(newRun(today), 'daisy')).toEqual([])
-    expect(others(reached('last-light'), 'rising-tide')).toEqual([
+    expect(others(reached('crew-change'), 'rising-tide')).toEqual([
       { id: 'daisy', label: '01 · Driving Miss Daisy' },
-      { id: 'last-light', label: '03 · Last Light' },
+      { id: 'crew-change', label: '03 · Crew Change' },
     ])
   })
 
   test('completing the last mission wins the campaign', () => {
-    const run = reached('high-pass')
-    expect(settle(run, win('below-the-rim', 2)).status).toBe('running')
-    expect(settle(run, flight('high-pass', { delivered: 2 })).status).toBe('running')
-    for (const [id, count, next] of [
-      ['high-pass', 3, 'breakwater'],
-      ['breakwater', 2, 'ferry-road'],
-      ['ferry-road', 4, 'long-column'],
-      ['long-column', 6, 'crossfire'],
-      ['crossfire', 4, 'double-pass'],
-      ['double-pass', 5, 'steel-sky'],
-      ['steel-sky', 6, 'first-contact'],
-    ] as const) {
-      expect(settle(run, win(id, count)).status).toBe('running')
-      expect(run.furthest).toBe(next)
+    const run = newRun(today)
+    for (const [index, id] of missionIds.entries()) {
+      expect(run.furthest).toBe(id)
+      const result = settle(run, win(id, missions[id].passengers))
+      expect(result.status).toBe(index === missionIds.length - 1 ? 'won' : 'running')
     }
-    expect(settle(run, win('first-contact', 6))).toMatchObject({ status: 'won', helicopters: 3 })
   })
 })
 
@@ -182,7 +172,7 @@ describe('score', () => {
       flight('rising-tide', { complete: true, delivered: 2, losses: 1, ticksLeft: 5000 }),
     )
     expect(result).toMatchObject({ reward: 50, earned: 50, points: 200, bonus: 0 })
-    expect(selectable(run)).toContain('last-light')
+    expect(selectable(run)).toContain('crew-change')
   })
 
   test.each([
@@ -227,7 +217,7 @@ describe('high scores', () => {
 
   test('a finished run is recorded, survives reload and deletes the save', () => {
     const { store } = memory()
-    const run = reached('last-light', { rescued: 4 })
+    const run = reached('crew-change', { rescued: 4 })
     settle(run, win('daisy', 1, 120))
     saveRun(store, run)
     const standing = endRun(store, run, false, '2026-12-20')
@@ -243,7 +233,7 @@ describe('high scores', () => {
     const winner = reached('first-contact', { best: { daisy: 900 } })
     expect(endRun(store, winner, true, today)).toMatchObject({
       place: 0,
-      entry: { won: true, missions: 12 },
+      entry: { won: true, missions: missionIds.length },
     })
     expect(loadScores(store).map(e => e.score)).toEqual([900, 220])
   })
@@ -315,7 +305,7 @@ describe('saves', () => {
       null,
       entry(500),
       { ...entry(800), date: 'yesterday' },
-      { ...entry(700), missions: 13 },
+      { ...entry(700), missions: missionIds.length + 1 },
     ])
     expect(loadScores(memory({ 'sloplifter.scores.v1': text }).store)).toEqual([
       entry(500),

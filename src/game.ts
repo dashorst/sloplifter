@@ -113,6 +113,9 @@ function advance(f: Flight, x: number, y: number, forward: boolean, down: boolea
   } else {
     f.vx += (0.017 * speed * f.cyclic - drag * f.vx) * response
   }
+  if (f.mission.wind && f.x > quayEdge + 5 && f.x < f.mission.pickup.x - 10) {
+    f.vx += f.mission.wind * Math.sin(f.ticksLeft / 90) * dt
+  }
   const pitch = grounded ? 0 : (-0.04 * f.vx) / speed - 0.15 * f.cyclic
   f.bank += (pitch - f.bank) * 0.05 * response
   f.vy += (6 * f.collective - f.vy) * 0.026 * response

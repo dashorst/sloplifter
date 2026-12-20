@@ -335,3 +335,33 @@ export function woodland(reach: number, treeCount: number) {
   })
   return { land, trees }
 }
+
+export function offshoreDeck(rig: boolean) {
+  const g = island(false, true)
+  add(g, ink, 3, -0.38, 0, 18, 0.75, 3)
+  if (rig) {
+    for (const x of [-4, 2, 8]) {
+      add(g, 0xb64c2e, x, -2, -1, 0.85, 4, 1)
+      add(g, gold, x, -1.16, -1, 0.9, 0.4, 1.1)
+    }
+    for (const side of [-1, 1])
+      add(g, gold, 9 + side, 2, -1, 0.28, 4.2, 0.4).rotation.z = side * 0.25
+    for (let i = 0; i < 4; i++) add(g, 0xb84d25, 9, i + 0.45, -1, 3 - i * 0.46, 0.2, 0.4)
+  } else {
+    add(g, 0x9b362b, 3, -1.85, 0, 17, 2.7, 3)
+    add(g, white, 3, -0.82, 1.53, 17, 0.3, 0.05)
+    add(g, white, 9, 1.65, -1, 3.6, 3.3, 1.7)
+    add(g, ink, 9, 2.6, 0, 3.7, 0.68, 0.5)
+    add(g, red, 9, 3.55, -1, 3.85, 0.5, 2)
+  }
+  for (const x of [-3.55, 3.55, 9]) {
+    const lamp = new T.Mesh(
+      round,
+      new T.MeshBasicMaterial({ color: x === 9 ? 0xff4422 : 0xffe786 }),
+    )
+    lamp.position.set(x, x === 9 ? 4 : 0.14, 0)
+    lamp.scale.setScalar(0.3)
+    g.add(lamp)
+  }
+  return g
+}

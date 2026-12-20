@@ -26,14 +26,7 @@ import {
   type Store,
 } from './campaign'
 import { baseHeight, quayHeight, seaLevel } from './tide'
-import {
-  missions,
-  numberOf,
-  missionIds,
-  militaryLevel,
-  militaryLevels,
-  type MissionId,
-} from './missions'
+import { missions, numberOf, missionIds, briefingTitle, type MissionId } from './missions'
 import { banner, debrief, fleet, guide, progress, record, timer } from './hud'
 import { grotto, rockfalls, lastLight, nightGallery } from './grotto'
 import { createSound } from './audio'
@@ -43,7 +36,15 @@ import { battlefield, damageSmoke, surf, searchlight } from './effects'
 import './style.css'
 import * as T from 'three'
 import { initial, step, dt } from './game'
-import { helicopter, island, person, buoy, storefront, lighthouseModel } from './models'
+import {
+  offshoreDeck,
+  helicopter,
+  island,
+  person,
+  buoy,
+  storefront,
+  lighthouseModel,
+} from './models'
 import { paint, alpine } from './sky'
 const el = (id: string) => document.getElementById(id)!
 const updateDials = instruments(el('instruments'))
@@ -71,6 +72,9 @@ const civilian = helicopter(),
   transport = helicopter(true),
   base = island(true),
   house = island(false)
+const rig = offshoreDeck(true),
+  ship = offshoreDeck(false)
+world.add(rig, ship)
 const city = harbor(),
   airbase = harbor(true),
   birds = gulls()
@@ -287,13 +291,7 @@ function screenFor(m: Shown): Screen {
     }
     case 'briefing':
       return {
-        kicker: f.mission.military
-          ? f.mission.hud.banner +
-            ' / LEVEL ' +
-            militaryLevel(f.mission.id) +
-            ' OF ' +
-            militaryLevels.length
-          : 'MISSION BRIEFING / ' + numberOf(f.mission.id),
+        kicker: briefingTitle(f.mission.id),
         title: f.mission.name,
         message: f.mission.story,
         objective: f.mission.objective,
@@ -572,7 +570,10 @@ function frame(now: number) {
   birds.flock.visible = !cave
   lookout.visible = cave
   house.position.x = m.pickup.x
-  house.visible = !intro && !cave && !m.military
+  house.visible = !intro && !cave && !m.military && !m.offshore
+  rig.visible = m.offshore === 'rig'
+  ship.visible = m.offshore === 'ship'
+  rig.position.x = ship.position.x = m.pickup.x
   tunnel.visible = m.setting === 'cave' && m.route === passage
   twilight.visible = m.setting === 'cave' && m.route === gallery
   shelter.visible = cave

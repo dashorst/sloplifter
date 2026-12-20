@@ -30,6 +30,11 @@ function obstacle(x: number, y: number, { mission }: Flight) {
       (dx < 0.9 && y >= 6.35 && y <= 7.005 - (dx * 0.65) / 0.9))
   )
     return 'Lighthouse'
+  if (mission.offshore) {
+    if (Math.abs(x - pickup - 9) < 1.9 && y < 4)
+      return mission.offshore === 'rig' ? 'Derrick' : 'Wheelhouse'
+    return
+  }
   const house = Math.abs(x - pickup - cottage)
   if ((house <= 1.5 && y <= 2) || (house <= 1.42 && y <= 3.2 - house * 0.98)) return 'House'
   const distance = x < 0 ? -x : x - pickup

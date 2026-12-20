@@ -12,14 +12,36 @@ export const militaryLevels = [
   'first-contact',
 ] as const
 
-export const missionIds = [
+export const waterLevels = [
   'daisy',
   'rising-tide',
-  'last-light',
-  'below-the-rim',
-  'high-pass',
-  ...militaryLevels,
+  'crew-change',
+  'lifeboat',
+  'sandbar',
+  'night-watch',
+  'squall',
+  'mayday',
 ] as const
+export const caveLevels = ['last-light', 'below-the-rim', 'high-pass'] as const
+export const chapters = [
+  { name: 'Water Rescue', levels: waterLevels },
+  { name: 'Cave Rescue', levels: caveLevels },
+  { name: 'Military Service', levels: militaryLevels },
+] as const
+export const missionIds = chapters.flatMap(c => [...c.levels])
+export function chapterOf(id: MissionId) {
+  return chapters.find(c => (c.levels as readonly MissionId[]).includes(id))!
+}
+export function briefingTitle(id: MissionId) {
+  const { name, levels } = chapterOf(id)
+  return (
+    name.toUpperCase() +
+    ' / LEVEL ' +
+    ((levels as readonly MissionId[]).indexOf(id) + 1) +
+    ' OF ' +
+    levels.length
+  )
+}
 export type MissionId = (typeof missionIds)[number]
 
 // A deadline ends the flight. Tide and collapse strand whoever is still waiting.
@@ -36,6 +58,8 @@ type Common = {
   // Past this x only the cabin light shows the cave, and the map charts only what it struck.
   dark?: number
   clock?: Clock
+  offshore?: 'rig' | 'ship'
+  wind?: number
   military?: ReturnType<typeof field>['military']
   client?: { arrived: string; missed: string }
   hud: {
@@ -76,6 +100,51 @@ const service = {
     timer: () => '',
   },
 } as const
+
+function crossing(
+  id: (typeof waterLevels)[number],
+  name: string,
+  story: string,
+  x: number,
+  passengers: number,
+  seconds: number,
+  offshore?: 'ship' | 'rig',
+  wind = 0,
+  night = false,
+): Mission {
+  const destination = offshore === 'ship' ? 'SHIP' : offshore ? 'RIG' : 'BEACH'
+  return {
+    id,
+    name,
+    story,
+    objective:
+      'Return all ' +
+      passengers +
+      ' to the dock' +
+      (offshore ? ' before the weather closes in.' : ' before the tide covers the beach.'),
+    setting: 'coast',
+    lighthouse: x > 80,
+    shops: false,
+    offshore,
+    wind,
+    pickup: { x, y: 0 },
+    reach: x,
+    passengers,
+    lighting: night ? 'night' : 'day',
+    clock: {
+      kind: offshore ? 'deadline' : 'tide',
+      ticks: seconds * 60,
+      failure: offshore ? 'Storm front' : 'Beach flooded',
+    },
+    hud: {
+      banner: 'WATER RESCUE',
+      destination,
+      over: destination,
+      home: 'BASE',
+      timer: countdown(offshore ? 'STORM' : 'TIDE'),
+    },
+  }
+}
 
 export const missions: Record<MissionId, Mission> = {
   daisy: {
@@ -128,6 +197,67 @@ export const missions: Record<MissionId, Mission> = {
       timer: countdown('RISING TIDE'),
     },
   },
+  'crew-change': crossing(
+    'crew-change',
+    'Crew Change',
+    'The supply boat is overdue. Two engineers have finished their shift on the offshore rig.',
+    65,
+    2,
+    110,
+    'rig',
+  ),
+  lifeboat: crossing(
+    'lifeboat',
+    'Dead in the Water',
+    'A research ship has lost power. Two scientists are waiting on its stern. Gusts will push you across the channel.',
+    86,
+    2,
+    125,
+    'ship',
+    0.75,
+  ),
+  sandbar: crossing(
+    'sandbar',
+    'Vanishing Sand',
+    'Four campers are cut off on a sandbar. The channel is windy and the water is rising.',
+    92,
+    4,
+    210,
+    undefined,
+    1,
+  ),
+  'night-watch': crossing(
+    'night-watch',
+    'Night Watch',
+    'Three lighthouse technicians need a night transfer from the service ship. Look for its running lights.',
+    98,
+    3,
+    160,
+    'ship',
+    1,
+    true,
+  ),
+  squall: crossing(
+    'squall',
+    'Squall Line',
+    'A storm is bearing down on the outer rig. Three drillers are still aboard. Expect strong gusts over open water.',
+    112,
+    3,
+    180,
+    'rig',
+    1.7,
+  ),
+  mayday: crossing(
+    'mayday',
+    'Mayday',
+    'Four sailors have abandoned the engine room of a listing ship. The gale is strengthening after dark.',
+    124,
+    4,
+    245,
+    'ship',
+    2,
+    true,
+  ),
   'last-light': {
     id: 'last-light',
     name: 'Last Light',

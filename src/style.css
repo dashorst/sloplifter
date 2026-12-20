@@ -676,6 +676,9 @@ dialog li {
   padding-inline: 7px;
 }
 #missions:not([hidden]) {
+  max-height: 28dvh;
+  overflow-y: auto;
+  touch-action: pan-y;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

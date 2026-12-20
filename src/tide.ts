@@ -21,9 +21,10 @@ export function advanceTide(f: Flight) {
 export const quayHeight = 3
 export const baseHeight = (m: Mission) => (m.setting === 'cave' ? 0 : quayHeight)
 export const seaLevel = (f: Flight) =>
-  f.mission.setting === 'city' || f.mission.military
+  f.mission.setting === 'city' || f.mission.military || f.mission.offshore
     ? -2.5
-    : 1.25 - (3.75 * f.ticksLeft) / tideTicks
+    : 1.25 -
+      (3.75 * f.ticksLeft) / (f.mission.clock?.kind === 'tide' ? f.mission.clock.ticks : tideTicks)
 export function surface(f: Flight, x: number) {
   const m = f.mission
   if (m.setting === 'cave') {

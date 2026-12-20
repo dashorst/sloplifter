@@ -308,6 +308,160 @@ exports[`breakwater shows the recorded HUD 1`] = `
 ]
 `;
 
+exports[`crew-change replays the recorded flights 1`] = `
+[
+  {
+    "armor": 3,
+    "end": "Storm front",
+    "hash": "97f6b2469f47c736",
+    "name": "stock",
+    "pilot": "ferry",
+    "saved": 1,
+    "ticks": 6600,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "5d50cf89c5315a91",
+    "name": "stock",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "997a6f710e02540f",
+    "name": "stock",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 1608,
+  },
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "b9f584bb2fcd1cdf",
+    "name": "rescue",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 3548,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "55c999f11e7ac703",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "997a6f710e02540f",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 1608,
+  },
+  {
+    "armor": 4,
+    "end": "Storm front",
+    "hash": "6477f0d7ae3ea401",
+    "name": "combat",
+    "pilot": "ferry",
+    "saved": 1,
+    "ticks": 6600,
+  },
+  {
+    "armor": 4,
+    "end": "",
+    "hash": "656a62d32c327e67",
+    "name": "combat",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 1,
+    "end": "",
+    "hash": "99943cb9abea85a5",
+    "name": "combat",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 3000,
+  },
+]
+`;
+
+exports[`crew-change shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "e43e5b145cf1a9b8",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "1 of 2 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "351e25273a8d3873",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "8798447ebfa7a72c",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "0 of 2 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "ac75121ff44987fd",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "2 of 2 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "13426e6023bfb3a2",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "8798447ebfa7a72c",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "0 of 2 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "0ec4b9e0019fcc1c",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "1 of 2 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "24d5f6983fcbb562",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "5d0fc94fb002cb45",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "",
+  },
+]
+`;
+
 exports[`crossfire replays the recorded flights 1`] = `
 [
   {
@@ -1386,6 +1540,160 @@ exports[`last-light shows the recorded HUD 1`] = `
 ]
 `;
 
+exports[`lifeboat replays the recorded flights 1`] = `
+[
+  {
+    "armor": 3,
+    "end": "Storm front",
+    "hash": "a19bd6d53bf03599",
+    "name": "stock",
+    "pilot": "ferry",
+    "saved": 1,
+    "ticks": 7500,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "7e5a1f0d547db057",
+    "name": "stock",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "d21561e112fc245b",
+    "name": "stock",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 1630,
+  },
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "66e2df2ad024c576",
+    "name": "rescue",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 4026,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "dbdfbf4325f1812b",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "d21561e112fc245b",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 1630,
+  },
+  {
+    "armor": 4,
+    "end": "Storm front",
+    "hash": "970e72d4159237f4",
+    "name": "combat",
+    "pilot": "ferry",
+    "saved": 1,
+    "ticks": 7500,
+  },
+  {
+    "armor": 4,
+    "end": "",
+    "hash": "753ae45d3e86a1bb",
+    "name": "combat",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 1,
+    "end": "",
+    "hash": "00475c4a0d57c012",
+    "name": "combat",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 3000,
+  },
+]
+`;
+
+exports[`lifeboat shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "6cc7becd6ab7f077",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "1 of 2 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "323172a2aa4b9eba",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "17b1f24fa4f3dbd7",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "0 of 2 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "f17d0c5045bf05a2",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "2 of 2 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "54f3671afe210eac",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "17b1f24fa4f3dbd7",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "0 of 2 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "3f40f496d6e66f86",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "1 of 2 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "a2494dbf4dfc72f7",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "6812680a67a0d798",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "",
+  },
+]
+`;
+
 exports[`long-column replays the recorded flights 1`] = `
 [
   {
@@ -1540,6 +1848,314 @@ exports[`long-column shows the recorded HUD 1`] = `
 ]
 `;
 
+exports[`mayday replays the recorded flights 1`] = `
+[
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "e27b551a274d73ee",
+    "name": "stock",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 12000,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "273591b4cb910c44",
+    "name": "stock",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "358de3ce362747dc",
+    "name": "stock",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 2117,
+  },
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "ff395545f9cf8c45",
+    "name": "rescue",
+    "pilot": "ferry",
+    "saved": 4,
+    "ticks": 9405,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "273591b4cb910c44",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "358de3ce362747dc",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 2117,
+  },
+  {
+    "armor": 4,
+    "end": "",
+    "hash": "a6aa5ed4f461264e",
+    "name": "combat",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 12000,
+  },
+  {
+    "armor": 4,
+    "end": "",
+    "hash": "41cbd306dc49e986",
+    "name": "combat",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "c0d2765cfb60c87e",
+    "name": "combat",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 2176,
+  },
+]
+`;
+
+exports[`mayday shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "bac5216d07a5f697",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "c93031b14d7f6d1f",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "8c9d48f0cf18461a",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "0 of 4 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "b9800ed8f4cfdcc0",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "4 of 4 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "c93031b14d7f6d1f",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "8c9d48f0cf18461a",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "0 of 4 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "420c626698159580",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "069fc7942144c13c",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "79641b19a90b07c7",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "0 of 4 rescued",
+  },
+]
+`;
+
+exports[`night-watch replays the recorded flights 1`] = `
+[
+  {
+    "armor": 3,
+    "end": "Storm front",
+    "hash": "4f04a793efff8ad1",
+    "name": "stock",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 9600,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "7b9b047d0e228c8d",
+    "name": "stock",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "2805a47b259d6e63",
+    "name": "stock",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "d6f5f5644827c5b0",
+    "name": "rescue",
+    "pilot": "ferry",
+    "saved": 3,
+    "ticks": 4269,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "2d819cf1c07de01b",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "19f73bfa6f3488a8",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 4,
+    "end": "Storm front",
+    "hash": "6878dbe5e39254b1",
+    "name": "combat",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 9600,
+  },
+  {
+    "armor": 4,
+    "end": "",
+    "hash": "fb1e56a0698bfbd6",
+    "name": "combat",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "0accbbe239f52858",
+    "name": "combat",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 3000,
+  },
+]
+`;
+
+exports[`night-watch shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "379e80b7ca327059",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "2 of 3 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "cae54f5e3ec82d62",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "a6b61704d308d42e",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "9039d094315f1130",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "3 of 3 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "a84b232b2763a12f",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "5c3528b0fbd98918",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "917211454c8ad9ef",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "2 of 3 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "6a021263fbee6439",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "10b82a54f17daa1e",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "",
+  },
+]
+`;
+
 exports[`rising-tide replays the recorded flights 1`] = `
 [
   {
@@ -1687,6 +2303,314 @@ exports[`rising-tide shows the recorded HUD 1`] = `
   {
     "banner": "///  COASTAL RESCUE",
     "hash": "19d037ef54f1e76d",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "",
+  },
+]
+`;
+
+exports[`sandbar replays the recorded flights 1`] = `
+[
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "07155afe8d409a98",
+    "name": "stock",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 12000,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "7bc47122af12d78c",
+    "name": "stock",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "abff7592c38cdec4",
+    "name": "stock",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 2113,
+  },
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "acc0671abc0951ba",
+    "name": "rescue",
+    "pilot": "ferry",
+    "saved": 4,
+    "ticks": 8149,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "400c75538d44c14d",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 0,
+    "end": "Hard landing",
+    "hash": "abff7592c38cdec4",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 2113,
+  },
+  {
+    "armor": 4,
+    "end": "",
+    "hash": "acadc0ce29b41ca2",
+    "name": "combat",
+    "pilot": "ferry",
+    "saved": 3,
+    "ticks": 12000,
+  },
+  {
+    "armor": 4,
+    "end": "",
+    "hash": "6b13d405b8b2fdab",
+    "name": "combat",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 1,
+    "end": "",
+    "hash": "00a77952abc9ac24",
+    "name": "combat",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 3000,
+  },
+]
+`;
+
+exports[`sandbar shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "2ff26ae903150745",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "23e5642a8cc48b58",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "582e9159d54948d5",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "0 of 4 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "dfb3069b93004325",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "4 of 4 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "96493cda904f62b4",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "582e9159d54948d5",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "0 of 4 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "3e92e70fc1b94101",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "39d3a729470ce203",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "295301a79dcfc197",
+    "name": "combat",
+    "pilot": "wander 59",
+    "summary": "",
+  },
+]
+`;
+
+exports[`squall replays the recorded flights 1`] = `
+[
+  {
+    "armor": 3,
+    "end": "Storm front",
+    "hash": "580a9c0b62c5a9af",
+    "name": "stock",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 10800,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "0fc1056d29befd21",
+    "name": "stock",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "d61176e74f0cf11f",
+    "name": "stock",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 3,
+    "end": "Mission complete",
+    "hash": "e6ce2935c09a8c0d",
+    "name": "rescue",
+    "pilot": "ferry",
+    "saved": 3,
+    "ticks": 4526,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "3604ee71bd2c3fb9",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 3,
+    "end": "",
+    "hash": "93b7faf07d50e6c0",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 4,
+    "end": "Storm front",
+    "hash": "98c1777abbf5a424",
+    "name": "combat",
+    "pilot": "ferry",
+    "saved": 2,
+    "ticks": 10800,
+  },
+  {
+    "armor": 4,
+    "end": "",
+    "hash": "66af66b7476c5b2b",
+    "name": "combat",
+    "pilot": "wander 23",
+    "saved": 0,
+    "ticks": 3000,
+  },
+  {
+    "armor": 1,
+    "end": "",
+    "hash": "6091a88ab09c138e",
+    "name": "combat",
+    "pilot": "wander 59",
+    "saved": 0,
+    "ticks": 3000,
+  },
+]
+`;
+
+exports[`squall shows the recorded HUD 1`] = `
+[
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "af44437cdbe785ee",
+    "name": "stock",
+    "pilot": "ferry",
+    "summary": "2 of 3 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "0891d6521a34f6b8",
+    "name": "stock",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "5e3302fa88c230f8",
+    "name": "stock",
+    "pilot": "wander 59",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "371b1a0aae9649e8",
+    "name": "rescue",
+    "pilot": "ferry",
+    "summary": "3 of 3 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "a476e8fedcfce87c",
+    "name": "rescue",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "c522379f796d29c7",
+    "name": "rescue",
+    "pilot": "wander 59",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "ce4a09faeac4670c",
+    "name": "combat",
+    "pilot": "ferry",
+    "summary": "2 of 3 rescued",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "ef35f26b6bcbb6c5",
+    "name": "combat",
+    "pilot": "wander 23",
+    "summary": "",
+  },
+  {
+    "banner": "///  WATER RESCUE",
+    "hash": "36b22d7dfce33c17",
     "name": "combat",
     "pilot": "wander 59",
     "summary": "",

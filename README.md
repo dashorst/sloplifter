@@ -36,11 +36,22 @@ You start with three helicopters, shown in the header. A crash destroys one.
 A missed deadline, a flooded beach, a sealed cave or losing every civilian
 costs none, so you can retry. Losing the last helicopter ends the run.
 
+### Water Rescue
+
 1. **Driving Miss Daisy** — Pick up Daisy on the island and bring her back to the city dock. She must walk to the shop before 17:30. The clock starts at 17:28:30.
 2. **Rising Tide** — Fly over the lighthouse and return all three tourists to the city. The tide reaches the beach after 120 seconds for every helicopter.
-3. **Last Light** — Cross the chasm and return three tourists to the lookout before daylight fades in two minutes. Past the chasm the cave is pitch dark and only your light shows the way. The floodlight reaches further.
-4. **Below the Rim** — Return at night and descend through the broken bridge to a lower shelf. Bring two more tourists home. Hold V or Face to turn toward the viewer and aim the light down. The standard light reaches 100 metres. The 150-credit floodlight reaches 150 metres.
-5. **High Pass** — Bring three hikers back to the lookout before the cave seals after three minutes.
+3. **Crew Change** — Collect two engineers from an offshore rig.
+4. **Dead in the Water** — Fly two scientists off a disabled ship in crosswinds.
+5. **Vanishing Sand** — Rescue four campers before the sandbar floods.
+6. **Night Watch** — Transfer three technicians from a ship at night.
+7. **Squall Line** — Evacuate three drillers in strong gusts.
+8. **Mayday** — Rescue four sailors from a distant ship at night.
+
+### Cave Rescue
+
+1. **Last Light** — Cross the chasm and return three tourists to the lookout before daylight fades in two minutes. Past the chasm the cave is pitch dark and only your light shows the way. The floodlight reaches further.
+2. **Below the Rim** — Return at night and descend through the broken bridge to a lower shelf. Bring two more tourists home. Hold V or Face to turn toward the viewer and aim the light down. The standard light reaches 100 metres. The 150-credit floodlight reaches 150 metres.
+3. **High Pass** — Bring three hikers back to the lookout before the cave seals after three minutes.
 
 ### Military Service
 

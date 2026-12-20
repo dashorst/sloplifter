@@ -58,7 +58,7 @@ export function wreckage(world: T.Scene, heli: ReturnType<typeof helicopter>) {
   let time = 0
   const axis = new T.Vector3(0, 0, 1)
   return (f: Flight, elapsed: number) => {
-    root.visible = f.armor === 0
+    root.visible = f.armor === 0 && heli.military === f.specs.armed
     if (!root.visible) {
       time = 0
       return false

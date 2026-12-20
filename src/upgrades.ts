@@ -150,6 +150,7 @@ export function loadout(active: Upgrade[] = []) {
     descent += e.descent ?? 0
   }
   return {
+    armed: false,
     capacity: Math.max(1, capacity),
     maxHealth,
     speed,
@@ -159,6 +160,14 @@ export function loadout(active: Upgrade[] = []) {
     light,
     landing: { drift: thresholds(drift), descent: thresholds(descent) },
   }
+}
+export function aircraft(specs: ReturnType<typeof loadout>, military: boolean) {
+  return military
+    ? { ...specs, armed: true, capacity: 16, maxHealth: 4 }
+    : { ...specs, armed: false }
+}
+export function compatible(id: Upgrade, military: boolean) {
+  return military ? byId.get(id)?.category !== 'Airframe' : id !== 'weapons'
 }
 export function slotOf(id: Upgrade) {
   return byId.get(id)!.slot

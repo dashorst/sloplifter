@@ -67,7 +67,8 @@ const drawSurf = surf(world)
 const sun = new T.DirectionalLight(0xffebc3, 2.4)
 sun.position.set(6, 10, 5)
 world.add(sun, new T.HemisphereLight(0xfffaff, 0x9397bb, 1.85))
-const heli = helicopter(),
+const civilian = helicopter(),
+  transport = helicopter(true),
   base = island(true),
   house = island(false)
 const city = harbor(),
@@ -94,8 +95,9 @@ const troopers = people.map(() => person(false, true))
 world.add(...troopers.map(p => p.body))
 const daisy = person(true)
 world.add(daisy.body)
-const wreck = wreckage(world, heli)
-world.add(heli.body, base, house, ...people.map(p => p.body))
+const civilianWreck = wreckage(world, civilian)
+const militaryWreck = wreckage(world, transport)
+world.add(civilian.body, transport.body, base, house, ...people.map(p => p.body))
 
 type Debrief = { kind: 'end'; run: Run; result: Settlement }
 type Over = { kind: 'over'; result: Settlement; standing: Standing }
@@ -139,6 +141,7 @@ let f = initial(missionIds[0]),
 const shop = hangar(
   () => ('run' in mode ? mode.run : undefined),
   () => (mode.kind === 'refit' ? f : undefined),
+  () => f.specs.armed,
   () => {
     if (!('run' in mode)) return
     save(mode.run)
@@ -236,6 +239,9 @@ function change(next: Mode) {
   el('health').hidden = !cockpit
   el('objective').hidden = !briefingOpen
   el('tide').hidden = !cockpit || timer(f).hidden
+  document.querySelectorAll<HTMLElement>('[data-weapon]').forEach(control => {
+    control.hidden = !f.specs.armed
+  })
   el('front').hidden = f.mission.setting !== 'cave'
   el('pause').hidden = document.querySelector('section')!.hidden = !flying
   if (cockpit || kind === 'crash') return
@@ -533,6 +539,8 @@ function frame(now: number) {
     if (simulate(mode.run)) updateInstruments()
   }
   if (intro || mode.kind === 'fly') spin += elapsed * 23
+  const heli = f.specs.armed ? transport : civilian
+  civilian.body.visible = transport.body.visible = false
   heli.rotor.rotation.y = spin
   heli.tail.rotation.z = -spin * 2
   const m = f.mission,
@@ -546,7 +554,9 @@ function frame(now: number) {
   )
   heli.body.rotation.set(0, intro ? -0.42 : yaw(f.facing), intro ? -0.065 : f.bank, 'ZXY')
   heli.body.visible = f.armor > 0 && (!f.flash || Math.floor(f.flash * 12) % 2 === 0 || !!f.end)
-  if (wreck(f, elapsed) && mode.kind === 'crash') change(mode.after)
+  const civilDone = civilianWreck(f, elapsed)
+  const militaryDone = militaryWreck(f, elapsed)
+  if ((civilDone || militaryDone) && mode.kind === 'crash') change(mode.after)
   beam(f)
   smoke(f, mode.kind === 'fly' ? elapsed : 0)
   drawRocks(f)

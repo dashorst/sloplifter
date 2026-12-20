@@ -139,3 +139,18 @@ test('unpaid damage counts against the credits for new parts', () => {
   repair(flush.run, flush.f)
   expect(flush.run.credits).toBe(0)
 })
+
+test('the issued airframe survives repairs and equipment changes without altering civilian seats', () => {
+  const { run, f } = setup(['seats', 'seat3', 'armor'], 600, 'breakwater')
+  expect(f.specs).toMatchObject({ capacity: 16, maxHealth: 4, armed: true })
+  touchdown(run, f)
+  refit(run, f, 'armor')
+  refit(run, f, 'weapons')
+  expect(f.specs).toMatchObject({ capacity: 16, maxHealth: 4, armed: true, cooldownScale: 0.75 })
+  expect(f.armor).toBe(3)
+  repair(run, f)
+  expect(f.armor).toBe(4)
+  expect(run.credits).toBe(200)
+  const civilian = initial('daisy', loadout(run.active))
+  expect(civilian.specs).toMatchObject({ capacity: 2, maxHealth: 4, armed: false })
+})

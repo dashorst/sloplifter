@@ -1,13 +1,14 @@
 import { afterRepairs, repairCost, type Run } from './campaign'
 import type { Flight } from './game'
 import { blocker, refit, repair } from './refit'
-import { equipment, canPurchase, loadout, equip, slotOf } from './upgrades'
+import { aircraft, compatible, equipment, canPurchase, loadout, equip, slotOf } from './upgrades'
 
 // Sells and fits parts for the current run, and refits docked(), the flight standing
 // on the home pad, if there is one. changed() must store the run and call refresh().
 export function hangar(
   current: () => Run | undefined,
   docked: () => Flight | undefined,
+  military: () => boolean,
   changed: () => void,
 ) {
   const dialog = document.querySelector('dialog')!
@@ -32,6 +33,7 @@ export function hangar(
       active = new Set(run.active)
     const query = search.value.trim().toLowerCase()
     const matches = catalog.filter(({ item, text }) => {
+      if (!compatible(item.id, military())) return false
       if (category.value && item.category !== category.value) return false
       if (ownership.value === 'Installed' && !active.has(item.id)) return false
       if (ownership.value === 'Owned' && !owned.has(item.id)) return false
@@ -150,7 +152,7 @@ export function hangar(
     open.textContent = 'Hangar · ' + run.credits + ' cr'
     if (!dialog.open) return
     const f = docked()
-    const stats = f?.specs ?? loadout(run.active)
+    const stats = f?.specs ?? aircraft(loadout(run.active), military())
     summary.textContent =
       run.credits +
       ' credits   /   ' +
@@ -159,7 +161,8 @@ export function hangar(
       '   /   ' +
       (f ? f.armor + '/' : '') +
       stats.maxHealth +
-      ' health'
+      ' health' +
+      (stats.armed ? ' · Gun + bombs' : ' · Unarmed')
     mend.hidden = !f || f.armor === f.specs.maxHealth
     if (f) mend.textContent = 'Repair · ' + repairCost(f.specs.maxHealth, f.armor) + ' cr'
     render(run, f)

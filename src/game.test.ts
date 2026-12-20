@@ -3,6 +3,12 @@ import { arsenal } from './combat'
 import { rock } from './cave'
 import { expect, test } from 'vitest'
 import { initial, step } from './game'
+// Exercise projectile physics against the established coast and cave fixtures.
+function armedFixture(id?: Parameters<typeof initial>[0]) {
+  const f = initial(id)
+  f.specs.armed = true
+  return f
+}
 test('round trip with expanded cabin', () => {
   const f = initial('rising-tide', loadout(['seats', 'seat3']))
   function fly(ticks: number, x = 0, y = 0) {
@@ -54,13 +60,13 @@ test('partial deliveries cannot duplicate passengers', () => {
   expect(f.aboard).toBe(1)
 })
 test('forward shots destroy a patrol and expire', () => {
-  const f = { ...initial(), ...arsenal([28]), x: 23, y: 0.4 }
+  const f = { ...armedFixture(), ...arsenal([28]), x: 23, y: 0.4 }
   for (let i = 0; i < 60; i++) step(f, 0, 0, i === 0)
   expect(f.tanks[0].alive).toBe(false)
   expect(f.shots).toHaveLength(0)
 })
 test('hover bomb hits the patrol', () => {
-  const f = { ...initial(), ...arsenal([28]), x: 28, y: 7 }
+  const f = { ...armedFixture(), ...arsenal([28]), x: 28, y: 7 }
   for (let i = 0; i < 48; i++) step(f, 0, 0, false, true)
   expect(f.tanks[0].alive).toBe(false)
   expect(f.bursts.length).toBe(1)
@@ -105,7 +111,7 @@ test('sound cues track shots, impacts and the final crash once', () => {
   expect(cues).toEqual(['cannon', 'hit', 'cannon', 'hit', 'cannon', 'explosion'])
 })
 test('bomb release and detonation each play once', () => {
-  const f = { ...initial(), ...arsenal([28]), x: 28, y: 7 }
+  const f = { ...armedFixture(), ...arsenal([28]), x: 28, y: 7 }
   const cues: string[] = []
   for (let i = 0; i < 55; i++) {
     step(f, 0, 0, false, i < 4)
@@ -114,7 +120,15 @@ test('bomb release and detonation each play once', () => {
   expect(cues).toEqual(['release', 'explosion'])
 })
 test('return flight gets a warning and can shoot down the jet', () => {
-  const f = { ...initial(), ...arsenal([], 1), x: 40, y: 8, aboard: 3, heading: -1, facing: -1 }
+  const f = {
+    ...armedFixture(),
+    ...arsenal([], 1),
+    x: 40,
+    y: 8,
+    aboard: 3,
+    heading: -1,
+    facing: -1,
+  }
   step(f, 0, 0)
   expect(f.cues).toContain('alert')
   for (let i = 0; i < 80; i++) step(f, 0, 0, true)
@@ -132,7 +146,7 @@ test('an altitude change avoids a return attack', () => {
   }
 })
 test('a forward shot can kill a waiting islander before boarding', () => {
-  const f = { ...initial(), x: 72, y: 0, timer: 23 }
+  const f = { ...armedFixture(), x: 72, y: 0, timer: 23 }
   step(f, 0, 0, true)
   expect(f.people).toHaveLength(2)
   expect(f.end).toBe('')
@@ -141,14 +155,14 @@ test('a forward shot can kill a waiting islander before boarding', () => {
 })
 test('bomb blast affects waiting islanders but spares passengers aboard', () => {
   for (const aboard of [0, 3]) {
-    const f = { ...initial(), x: 74, y: 5, aboard }
+    const f = { ...armedFixture(), x: 74, y: 5, aboard }
     for (let i = 0; i < 50; i++) step(f, 0, 0, false, i === 0)
     expect(f.people).toHaveLength(aboard ? 3 : 2)
     expect(f.end).toBe('')
   }
 })
 test('shots above the group do not interrupt rescue', () => {
-  const f = { ...initial(), x: 72, y: 2 }
+  const f = { ...armedFixture(), x: 72, y: 2 }
   for (let i = 0; i < 20; i++) step(f, 0, 0, true)
   expect(f.end).toBe('')
 })
@@ -182,7 +196,7 @@ test.each([
   [27, 2],
   [42, -1],
 ])('friendly fire follows the queue after %i ticks', (ticks, victim) => {
-  const f = { ...initial(), x: 72, y: 0 }
+  const f = { ...armedFixture(), x: 72, y: 0 }
   for (let i = 0; i < ticks; i++) step(f, 0, 0)
   step(f, 0, 0, true)
   expect(f.people.map(p => p.origin)).toEqual([74, 74.68, 75.36].filter((_, i) => i !== victim))
@@ -264,7 +278,7 @@ test.each([false, true])('each passenger triggers one cue per stage, cave=%s', c
   expect(f.end).toBe('Mission complete')
 })
 test.each([-1, 1])('cannon follows nose pitch in direction %i', heading => {
-  const f = { ...initial(), heading, facing: heading, vx: heading * 10, y: 6 }
+  const f = { ...armedFixture(), heading, facing: heading, vx: heading * 10, y: 6 }
   step(f, heading, 0, true)
   const shot = f.shots[0]
   expect(shot.vx * heading).toBeGreaterThan(0)
@@ -274,7 +288,14 @@ test.each([-1, 1])('cannon follows nose pitch in direction %i', heading => {
 test.each([-1, 0, 1])(
   'bomb keeps release velocity in direction %i while helicopter turns',
   direction => {
-    const f = { ...initial(), y: 6, vx: direction * 7.5, cyclic: direction, collective: 1, vy: 6 }
+    const f = {
+      ...armedFixture(),
+      y: 6,
+      vx: direction * 7.5,
+      cyclic: direction,
+      collective: 1,
+      vy: 6,
+    }
     step(f, direction, 1, false, true)
     const bomb = f.shots[0]
     const start = f.x
@@ -286,7 +307,7 @@ test.each([-1, 0, 1])(
   },
 )
 test('rock intercepts falling bombs above the cave floor', () => {
-  const f = { ...initial('high-pass'), x: 33, y: 9 }
+  const f = { ...armedFixture('high-pass'), x: 33, y: 9 }
   for (let i = 0; i < 40; i++) step(f, 0, 0, false, i === 0)
   expect(f.bursts[0].y).toBeGreaterThan(6)
   expect(f.shots).toHaveLength(0)
@@ -295,7 +316,7 @@ test.each([
   [72, true],
   [70, false],
 ] as const)('blast range near the rescue pad at %s', (x, hit) => {
-  const f = { ...initial(), x, y: 5 }
+  const f = { ...armedFixture(), x, y: 5 }
   for (let i = 0; i < 50; i++) step(f, 0, 0, false, i === 0)
   expect(f.people.length === 2).toBe(hit)
 })
@@ -304,7 +325,7 @@ test.each([
   [1.5, 3, true],
   [3, 3, false],
 ] as const)('hover bomb at altitude %s scales knockback and damage', (y, armor, pushed) => {
-  const f = { ...initial(), y: y + 3 }
+  const f = { ...armedFixture(), y: y + 3 }
   for (let i = 0; i < 60 && !f.bursts.length; i++) step(f, 0, 0, false, i === 0)
   expect(f.bursts).toHaveLength(1)
   expect(f.armor).toBe(armor)
@@ -320,7 +341,7 @@ test('an offset blast pushes away from the detonation without stacking damage', 
   expect(f.armor).toBe(3)
 })
 test('the last point of armor can be lost to a single self-inflicted blast', () => {
-  const f = { ...initial(), y: 3.5, armor: 1 }
+  const f = { ...armedFixture(), y: 3.5, armor: 1 }
   for (let i = 0; i < 60 && !f.end; i++) step(f, 0, 0, false, i === 0)
   expect(f.end).toBe('Bomb blast')
   expect(f.armor).toBe(0)

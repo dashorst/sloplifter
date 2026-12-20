@@ -110,3 +110,31 @@ test('the forest is solid but a cleared tank position is landable', () => {
   step(clear, 0, 0)
   expect(clear.end).toBe('')
 })
+
+test.each(['daisy', 'rising-tide', 'last-light', 'below-the-rim', 'high-pass'] as const)(
+  '%s never fires even with weapon feeds from a saved run',
+  id => {
+    const f = initial(id, loadout(['weapons']))
+    f.y = 6
+    step(f, 0, 0, true, true)
+    expect(f.shots).toEqual([])
+    expect(f.cues).not.toContain('gun')
+    expect(f.cues).not.toContain('release')
+  },
+)
+
+test('the military transport can collect two squads before returning', () => {
+  const f = initial('long-column')
+  expect(f.armor).toBe(4)
+  expect(f.specs.capacity).toBe(16)
+  for (const x of [39, 72]) {
+    f.x = x
+    f.y = 2
+    for (let i = 0; i < 80; i++) step(f, 0, 0)
+    f.y = 0.001
+    f.vy = -0.2
+    for (let i = 0; i < 110; i++) step(f, 0, 0)
+  }
+  expect(f.aboard).toBe(6)
+  expect(f.people).toHaveLength(6)
+})

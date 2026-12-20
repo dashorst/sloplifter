@@ -136,7 +136,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     return b.life > 0
   })
   f.cooldown = Math.max(0, f.cooldown - dt)
-  if (forward && !f.cooldown) {
+  if (f.specs.armed && forward && !f.cooldown) {
     const c = Math.cos(f.bank),
       s = Math.sin(f.bank)
     const dx = c * f.heading,
@@ -152,7 +152,7 @@ export function combat(f: Flight, forward: boolean, down: boolean, dt: number) {
     f.cooldown = 0.14 * f.specs.cooldownScale
   }
   f.bombDelay = Math.max(0, f.bombDelay - dt)
-  if (down && !f.bombDelay && f.y > surface(f, f.x)) {
+  if (f.specs.armed && down && !f.bombDelay && f.y > surface(f, f.x)) {
     shots.push({ x: f.x, y: f.y + 0.2, vx: f.vx, vy: f.vy, enemy: false, bomb: true })
     f.cues.push('release')
     f.bombDelay = 0.8 * f.specs.cooldownScale

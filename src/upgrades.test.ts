@@ -45,7 +45,7 @@ test('speed and handling have independent effects', () => {
   expect(nimble.vx).toBeLessThan(standard.vx)
 })
 test('weapon feeds shorten both cooldowns', () => {
-  const f = initial('rising-tide', loadout(['weapons', 'light']))
+  const f = initial('breakwater', loadout(['weapons', 'light']))
   f.y = 8
   step(f, 0, 0, true, true)
   expect(f.cooldown).toBeCloseTo(0.105)

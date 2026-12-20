@@ -3,12 +3,17 @@ import { missions, type MissionId } from './missions'
 import { quayEdge, shoreline } from './coast'
 import { hazards, quake } from './quake'
 import { loseCivilian } from './rescue'
-import { loadout } from './upgrades'
+import { aircraft, loadout } from './upgrades'
 import { advanceTide, baseHeight, surface } from './tide'
 import { arsenal, combat } from './combat'
 import { collision } from './obstacles'
-export function initial(id: MissionId = 'rising-tide', specs = loadout(), random = Math.random) {
+export function initial(
+  id: MissionId = 'rising-tide',
+  equipment = loadout(),
+  random = Math.random,
+) {
   const mission = missions[id]
+  const specs = aircraft(equipment, !!mission.military)
   const cave = mission.setting === 'cave'
   const quakes = mission.clock?.kind === 'collapse'
   const pickup = mission.pickup.x

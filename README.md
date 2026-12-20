@@ -56,6 +56,10 @@ Completing High Pass unlocks this seven-level chapter.
 | 6     | Steel Sky     |        6 |     4 |    3 |       0 |
 | 7     | First Contact |        6 |     4 |    3 |       2 |
 
+The military issues a camouflaged transport with 16 seats, 4 HP, a gun and
+a bomb bay. Its cabin and armor are fixed. Flight, landing gear and light upgrades
+carry over. Weapon feeds are available only in the military hangar.
+
 Troopers patrol in groups behind enemy lines. Fly low and slow near a group
 to call them over. Land anywhere clear of trees, troops and tanks to board.
 Take off and the remaining troops scatter. You can visit groups in any order.
@@ -69,7 +73,7 @@ Return passengers to the airbase. You can evade enemies or destroy them with gun
 
 ### Equipment and rewards
 
-The helicopter starts with one passenger seat. Seats two, three and four cost 400, 800 and 800 credits respectively. Armor uses one seat but always leaves room for one passenger.
+The civilian helicopter is unarmed and starts with one passenger seat. Seats two, three and four cost 400, 800 and 800 credits respectively. Armor uses one seat but always leaves room for one passenger.
 
 Each mission pays only the increase over your best previous reward. Repairs
 cost 100 credits per health point lost. Land on the home pad and open the

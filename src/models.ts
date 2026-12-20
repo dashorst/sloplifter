@@ -27,7 +27,7 @@ function add(
   return m
 }
 const round = new T.SphereGeometry(0.5, 16, 10)
-export function helicopter() {
+export function helicopter(military = false) {
   const body = new T.Group()
   add(body, gold, 0, 1.15, 0, 3.55, 1.88, 1.65, round)
   add(body, ink, 0.12, 0.62, 0, 3.1, 0.98, 1.54, round)
@@ -54,7 +54,48 @@ export function helicopter() {
   const rotor = add(body, ink, 0, 2.59, 0, 7.36, 0.055, 0.17)
   const tail = add(body, ink, -4, 1.88, 0.27, 0.12, 1.32, 0.08)
   add(body, white, -4, 1.88, 0.33, 0.23, 0.23, 0.15, round)
-  return { body, rotor, tail }
+  if (military) {
+    // A repeatable woodland pattern wraps the curved hull and engine housing.
+    const cloth = document.createElement('canvas')
+    cloth.width = 256
+    cloth.height = 128
+    const ctx = cloth.getContext('2d')!
+    ctx.fillStyle = '#748151'
+    ctx.fillRect(0, 0, 256, 128)
+    for (let i = 0; i < 80; i++) {
+      ctx.fillStyle = ['#394735', '#b4a16a', '#505e36', '#242f29'][i % 4]
+      ctx.beginPath()
+      ctx.ellipse(
+        (i * 73) % 256,
+        (i * i * 31) % 133,
+        12 + (i % 18),
+        6 + (i % 9),
+        Math.sin(i),
+        0,
+        Math.PI * 2,
+      )
+      ctx.fill()
+    }
+    const paint = new T.CanvasTexture(cloth)
+    paint.colorSpace = T.SRGBColorSpace
+    for (const mesh of body.children) {
+      if (!(mesh instanceof T.Mesh)) continue
+      const color = mesh.material.color.getHex()
+      if (color === gold) {
+        mesh.material.color.setHex(0xffffff)
+        mesh.material.map = paint
+      } else if (color === red || color === white) mesh.material.color.setHex(0x414832)
+    }
+    add(body, 0x35402d, 0, 0.42, 0, 1.65, 0.32, 1.18)
+    add(body, ink, 1.56, 0.96, 0, 0.94, 0.14, 0.16)
+    add(body, 0x444c43, 1.31, 0.94, 0, 0.54, 0.44, 0.48, round)
+    for (const side of [-1, 1]) {
+      add(body, 0x303b27, -0.65, 0.73, side * 0.83, 1.13, 0.33, 0.09)
+      add(body, 0xb7b58b, -0.65, 0.73, side * 0.89, 0.48, 0.08, 0.03)
+      add(body, 0x424931, -1.23, 1.47, side * 0.55, 0.48, 0.85, 0.42, round)
+    }
+  }
+  return { body, rotor, tail, military }
 }
 export function lighthouseModel() {
   const g = new T.Group()
